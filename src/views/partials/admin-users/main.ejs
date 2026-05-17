@@ -1,0 +1,50 @@
+<section class="section-card admin-section">
+    <div class="section-heading admin-users-heading">
+      <div>
+        <p class="section-kicker">Users & Access</p>
+        <h2>用户与权限</h2>
+        <p class="muted-text">用户当前权益、请求余量、文字额度和关键限制集中展示，便于快速核对账号状态。</p>
+      </div>
+      <div class="section-actions section-actions--stack">
+        <label class="search-field search-field--large">
+          <span>筛选用户</span>
+          <input type="search" placeholder="用户名 / 昵称 / 邮箱 / 手机 / 权益" data-admin-filter data-filter-target="users-list" />
+        </label>
+      </div>
+    </div>
+
+    <div class="permission-layout">
+      <aside class="permission-guide-card">
+        <p class="section-kicker">Guardrails</p>
+        <h3>权限调整前确认</h3>
+        <ul>
+          <li>授予管理员会开放后台入口，请确认账号归属。</li>
+          <li>切换权益会立即影响模型可见范围、倍率和额度；卡片内余量按当前权益周期实时计算。</li>
+          <li>联系方式为空时，优先用用户名或公开 ID 识别用户。</li>
+          <li>禁用会阻止账号继续登录；删除会级联移除该用户角色、会话、订阅和用量日志。</li>
+        </ul>
+      </aside>
+
+      <div class="user-card-list" id="users-list">
+        <% if (!adminUsers.length) { %>
+          <div class="empty-state">
+            <strong>还没有用户</strong>
+            <span>等第一个用户注册后，这里会出现权限卡片。</span>
+          </div>
+        <% } %>
+
+        <% adminUsers.forEach(u => { %>
+          <%
+            const usernameForFilter = [u.public_id || '', u.username, u.nickname || '', u.email || '', u.phone || '', u.plan_name || '', u.plan_code || '', u.role || '', u.status || '', u.country_type || ''].join(' ');
+            const isAdmin = u.role === 'admin';
+            const isActive = u.status === 'active';
+          %>
+          <%- include('user-card', { u, usernameForFilter, isAdmin, isActive, roleLabel, statusLabel, quotaPeriodLabel, billingModeLabel, quotaTone, formatNum }) %>
+        <% }) %>
+        <div class="empty-state admin-filter-empty">
+          <strong>没有匹配的用户</strong>
+          <span>换个用户名、邮箱、手机或权益关键词试试。</span>
+        </div>
+      </div>
+    </div>
+  </section>

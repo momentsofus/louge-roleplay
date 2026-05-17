@@ -1,0 +1,85 @@
+<section class="section-card admin-section">
+    <div class="toolbar-row toolbar-row--between">
+      <div>
+        <p class="section-kicker">Result</p>
+        <h2><%= t('角色卡列表') %></h2>
+      </div>
+      <div class="admin-pagination">
+        <% if (characterResult.page > 1) { %>
+          <a class="quick-link" href="<%= buildPageUrl(characterResult.page - 1) %>"><%= t('上一页') %></a>
+        <% } %>
+        <span class="meta-chip"><strong><%= characterResult.page %></strong> / <%= characterResult.totalPages %></span>
+        <% if (characterResult.page < characterResult.totalPages) { %>
+          <a class="quick-link" href="<%= buildPageUrl(characterResult.page + 1) %>"><%= t('下一页') %></a>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (!characterResult.characters.length) { %>
+      <div class="empty-state">
+        <strong><%= t('没查到角色卡') %></strong>
+        <span class="muted-text"><%= t('换个用户、状态或关键词试试。') %></span>
+      </div>
+    <% } %>
+
+    <div class="admin-log-list">
+      <% characterResult.characters.forEach(character => { %>
+        <% const ownerLabel = character.nickname ? `${character.username}（${character.nickname}）` : character.username; %>
+        <article class="admin-item admin-character-card">
+          <div class="admin-conversation-summary">
+            <div class="admin-item-main">
+              <span class="pill pill--brand">#<%= character.id %></span>
+              <strong><%= character.name %></strong>
+              <span class="pill <%= character.status === 'blocked' ? 'pill--level-warn' : '' %>"><%= character.status %></span>
+              <span class="pill"><%= character.visibility || 'public' %></span>
+              <% if (Number(character.is_nsfw || 0) === 1) { %><span class="pill pill--level-warn">NSFW</span><% } %>
+            </div>
+            <div class="admin-item-meta">
+              <span class="meta-chip"><%= t('对话 {count}', { count: character.conversation_count }) %></span>
+              <span class="meta-chip"><%= t('更新 {updatedAt}', { updatedAt: character.display_updated_at }) %></span>
+              <a class="quick-link" href="/admin/characters/<%= character.id %>"><%= t('查看详情') %></a>
+              <a class="quick-link" href="/admin/conversations?characterId=<%= character.id %>"><%= t('查看全部对话') %></a>
+            </div>
+          </div>
+
+          <div class="admin-log-meta-grid">
+            <span><strong><%= t('创建者') %></strong><%= ownerLabel %></span>
+            <span><strong><%= t('创建时间') %></strong><%= character.display_created_at %></span>
+            <span><strong><%= t('最近对话') %></strong><%= character.display_latest_conversation_at %></span>
+            <span><strong><%= t('点赞') %></strong><%= character.like_count %></span>
+            <span><strong><%= t('评论') %></strong><%= character.comment_count %></span>
+            <span><strong><%= t('使用') %></strong><%= character.usage_count %></span>
+          </div>
+
+          <p class="admin-conversation-preview"><%= character.summary_preview || t('这个角色还没有写简介。') %></p>
+          <% if (Array.isArray(character.tags) && character.tags.length) { %>
+            <div class="tag-list">
+              <% character.tags.forEach(tag => { %><span class="tag-chip">#<%= tag.name %></span><% }) %>
+            </div>
+          <% } %>
+
+          <div class="toolbar-row toolbar-row--admin">
+            <form class="compact-admin-form compact-admin-form--inline" method="POST" action="/admin/characters/<%= character.id %>/status">
+              <input type="hidden" name="keyword" value="<%= characterResult.filters.keyword || '' %>" />
+              <input type="hidden" name="userId" value="<%= characterResult.filters.userId || '' %>" />
+              <input type="hidden" name="status" value="<%= character.status === 'blocked' ? 'published' : 'blocked' %>" />
+              <input type="hidden" name="visibility" value="<%= characterResult.filters.visibility || '' %>" />
+              <input type="hidden" name="page" value="<%= characterResult.page %>" />
+              <input type="hidden" name="pageSize" value="<%= characterResult.pageSize %>" />
+              <button type="submit"><%= t(character.status === 'blocked' ? '恢复发布' : '禁用角色卡') %></button>
+            </form>
+
+            <form class="compact-admin-form compact-admin-form--danger compact-admin-form--inline" method="POST" action="/admin/characters/<%= character.id %>/delete" data-confirm-message="<%= t('确认删除这个角色卡吗？关联对话、消息、点赞、评论和使用记录会一并删除，且不可恢复。') %>">
+              <input type="hidden" name="keyword" value="<%= characterResult.filters.keyword || '' %>" />
+              <input type="hidden" name="userId" value="<%= characterResult.filters.userId || '' %>" />
+              <input type="hidden" name="status" value="<%= characterResult.filters.status || '' %>" />
+              <input type="hidden" name="visibility" value="<%= characterResult.filters.visibility || '' %>" />
+              <input type="hidden" name="page" value="<%= characterResult.page %>" />
+              <input type="hidden" name="pageSize" value="<%= characterResult.pageSize %>" />
+              <button class="danger-button" type="submit"><%= t('删除角色卡') %></button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>

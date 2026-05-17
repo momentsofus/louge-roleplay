@@ -1,0 +1,15 @@
+<section class="hero-card admin-hero">
+    <div class="admin-hero-copy">
+      <p class="section-kicker">User Management</p>
+      <h1>用户管理</h1>
+      <p class="muted-text">搜索、筛选用户，管理角色、状态、权益套餐与权限。每个用户卡片展示实时配额余量和当前权益快照。</p>
+    </div>
+    <div class="metrics metrics--compact">
+      <div class="metric"><strong><%= adminUsers.length %></strong><span>总用户</span></div>
+      <div class="metric"><strong><%= adminCount %></strong><span>管理员</span></div>
+      <div class="metric"><strong><%= activeCount %></strong><span>正常</span></div>
+      <div class="metric"><strong><%= planBoundCount %></strong><span>已开通</span></div>
+      <div class="metric"><strong><%= inactiveCount %></strong><span>受限</span></div>
+      <div class="metric"><strong><%= stackedCount %></strong><span>叠加权益</span></div>
+    </div>
+  </section>

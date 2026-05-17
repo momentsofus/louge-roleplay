@@ -10,6 +10,7 @@ function registerAuthSiteMessageRoutes(app, ctx) {
     requireAuth,
     listInboxMessagesForUser,
     getSiteMessageRealtimeSnapshot,
+    getSupportTicketRealtimeSnapshot,
     markSiteMessageRead,
     markAllSiteMessagesRead,
     renderPage,
@@ -27,8 +28,14 @@ function registerAuthSiteMessageRoutes(app, ctx) {
 
   app.get('/api/site-messages/status', requireAuth, async (req, res, next) => {
     try {
-      const snapshot = await getSiteMessageRealtimeSnapshot(req.session.user.id);
-      res.json(apiOk(snapshot));
+      const [siteMessages, supportTickets] = await Promise.all([
+        getSiteMessageRealtimeSnapshot(req.session.user.id),
+        getSupportTicketRealtimeSnapshot ? getSupportTicketRealtimeSnapshot(req.session.user.id) : Promise.resolve({ unreadCount: 0, latest: [] }),
+      ]);
+      res.json(apiOk({
+        ...siteMessages,
+        supportTickets,
+      }));
     } catch (error) {
       next(error);
     }

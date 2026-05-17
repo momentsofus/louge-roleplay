@@ -65,13 +65,18 @@
   gap: 12px;
 }
 
-.field-grid--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.font-admin-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
 }
 
-.profile-font-preview-list {
-  display: grid;
-  gap: 10px;
+.font-admin-actions .submit-btn,
+.font-admin-actions .text-danger-btn {
+  min-width: 112px;
 }
 
 .profile-font-option {
@@ -113,5 +118,14 @@
   .font-admin-layout,
   .field-grid--two {
     grid-template-columns: 1fr;
+  }
+
+  .font-admin-actions {
+    justify-content: stretch;
+  }
+
+  .font-admin-actions .submit-btn,
+  .font-admin-actions .text-danger-btn {
+    flex: 1 1 140px;
   }
 }

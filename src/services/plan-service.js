@@ -3,7 +3,20 @@
  * @description 套餐与用户订阅服务兼容门面；具体 CRUD、订阅和配额逻辑位于 `src/services/plan/`。
  */
 
-'use strict';
+const {
+  getEffectiveEntitlementsForUser,
+  getEffectiveSubscriptionForUser,
+  getEntitlementQuotaSnapshot,
+  assertEntitlementQuotaAvailable,
+  consumeEntitlementsForUsage,
+  grantPlanToUser,
+  grantCustomEntitlementToUser,
+  ensureEntitlementsForUser,
+  getSubscriptionModelConfig,
+  buildPlanModelOptions,
+  listUserEntitlementDetails,
+  cancelPlanInstance,
+} = require('./entitlement-ledger-service');
 
 const {
   listPlans,
@@ -18,8 +31,6 @@ const {
   getCurrentUsageForUser,
   getUserQuotaSnapshot,
   assertUserQuotaAvailable,
-  getSubscriptionModelConfig,
-  buildPlanModelOptions,
   updateUserPlan,
 } = require('./plan/subscriptions');
 
@@ -37,4 +48,13 @@ module.exports = {
   getSubscriptionModelConfig,
   buildPlanModelOptions,
   updateUserPlan,
+  getEffectiveEntitlementsForUser,
+  getEffectiveSubscriptionForUser,
+  getEntitlementQuotaSnapshot,
+  consumeEntitlementsForUsage,
+  grantPlanToUser,
+  grantCustomEntitlementToUser,
+  ensureEntitlementsForUser,
+  listUserEntitlementDetails,
+  cancelPlanInstance,
 };

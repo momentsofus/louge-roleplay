@@ -39,7 +39,7 @@
     if (modal) modal.remove();
     activeConversationId = '';
     document.body.classList.remove('has-conversation-actions-modal');
-    document.querySelectorAll('.conversation-manager-card.is-actions-active').forEach((card) => card.classList.remove('is-actions-active'));
+    document.querySelectorAll('.conversations-card.is-actions-active').forEach((card) => card.classList.remove('is-actions-active'));
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
       previousActiveElement.focus({ preventScroll: true });
     }
@@ -48,7 +48,7 @@
 
   function renderConversationActions(trigger) {
     const actionWrap = trigger.closest('.conversation-card-actions');
-    const card = trigger.closest('.conversation-manager-card');
+    const card = trigger.closest('.conversations-card');
     const template = actionWrap?.querySelector('template[data-conversation-actions-template]');
     if (!template) return;
 

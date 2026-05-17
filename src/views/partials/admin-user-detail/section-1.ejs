@@ -1,0 +1,12 @@
+<section class="hero-card admin-hero">
+    <div class="admin-hero-copy">
+      <p class="section-kicker">User Detail</p>
+      <h1><%= detailUser.nickname || detailUser.username %></h1>
+      <p class="muted-text"><strong>@<%= detailUser.username %></strong> · <% if (detailUser.public_id) { %>ID <%= detailUser.public_id %> · <% } %><%= detailUser.role %> · <%= detailUser.status %> · <%= detailUser.country_type || 'domestic' %> · <%= detailUser.email || '未绑定邮箱' %></p>
+    </div>
+    <div class="metrics metrics--compact">
+      <div class="metric"><strong><%= instances.filter((item) => item.status === 'active').length %></strong><span>当前有效权益</span></div>
+      <div class="metric"><strong><%= instances.length %></strong><span>权益实例</span></div>
+      <div class="metric"><strong><%= accounts.length %></strong><span>权益账户</span></div>
+    </div>
+  </section>

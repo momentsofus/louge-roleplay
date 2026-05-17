@@ -94,7 +94,13 @@
         console.error(error);
         const fallbackMessage = error && error.message ? String(t(error.message)) : t('操作失败，请稍后重试。');
         if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-          window.LougeNotifications.showSupport({ reason: 'chat-action-exception' });
+          window.LougeNotifications.showSupport({
+            reason: 'chat-action-exception',
+            bugId: error && error.bugId ? error.bugId : '',
+            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            endpoint: endpoint || '',
+            error,
+          });
         }
         if (streamBubble) {
           setBubbleFinalState(streamBubble, fallbackMessage, {

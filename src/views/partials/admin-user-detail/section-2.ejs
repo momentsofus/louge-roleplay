@@ -1,0 +1,43 @@
+<section class="section-card admin-section">
+    <div class="section-heading"><h2>基础套餐</h2></div>
+    <% if (baseInstance) { %>
+      <div class="provider-card provider-card--flat">
+        <div class="inline-grid">
+          <span><strong><%= baseInstance.title || baseInstance.plan_name %></strong><span class="muted-text">（<%= baseInstance.plan_code || '自定义' %>）</span></span>
+          <span>开始 <%= baseInstance.starts_at || '即时' %></span>
+          <span>到期 <%= baseInstance.ends_at || '无期限' %></span>
+          <span>状态 <span class="pill pill--success"><%= baseInstance.status %></span></span>
+        </div>
+        <div class="toolbar-row toolbar-row--tight">
+          <form method="post" action="/admin/users/<%= detailUser.id %>/plan" class="inline-form">
+            <input type="hidden" name="returnTo" value="1" />
+            <label>切换为主套餐
+              <select name="planId">
+                <% planList.filter((p) => p.status === 'active').forEach((plan) => { %>
+                  <option value="<%= plan.id %>" <%= baseInstance.plan_id === plan.id ? 'selected' : '' %>><%= plan.name %> (<%= plan.code %>)</option>
+                <% }) %>
+              </select>
+            </label>
+            <label>开始时间<input type="datetime-local" name="startsAt" /></label>
+            <label>结束时间<input type="datetime-local" name="endsAt" /></label>
+            <button type="submit">保存</button>
+          </form>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="empty-state"><strong>没有基础套餐</strong><span>为用户分配主套餐。</span></div>
+      <form method="post" action="/admin/users/<%= detailUser.id %>/plan" class="inline-form">
+        <input type="hidden" name="returnTo" value="1" />
+        <label>主套餐
+          <select name="planId">
+            <% planList.filter((p) => p.status === 'active').forEach((plan) => { %>
+              <option value="<%= plan.id %>"><%= plan.name %> (<%= plan.code %>)</option>
+            <% }) %>
+          </select>
+        </label>
+        <label>开始时间<input type="datetime-local" name="startsAt" /></label>
+        <label>结束时间<input type="datetime-local" name="endsAt" /></label>
+        <button type="submit">设置主套餐</button>
+      </form>
+    <% } %>
+  </section>

@@ -1,0 +1,20 @@
+<section class="hero-card admin-hero">
+    <div class="admin-hero-copy">
+      <p class="section-kicker">LLM</p>
+      <h1>LLM 配置</h1>
+      <p class="muted-text">模型服务用于配置上游接入、鉴权、模型发现、上下文、并发、超时和价格。用户可见模型在权益方案中设置。</p>
+    </div>
+
+    <div class="metrics metrics--compact">
+      <div class="metric"><strong><%= overview.activeProviders %></strong><span>启用中的 Provider</span></div>
+      <div class="metric"><strong><%= overview.totalProviders %></strong><span>Provider 总数</span></div>
+      <div class="metric">
+        <strong><%= overview.queuedJobs %></strong>
+        <span>实时队列</span>
+        <small class="metric-subtle"><%= '运行' %> <%= overview.runtimeQueueActive || 0 %> / <%= '等待' %> <%= overview.runtimeQueuePending || 0 %></small>
+        <% if (overview.staleRunningJobs) { %>
+          <small class="metric-warning"><%= overview.staleRunningJobs %> 个历史挂起任务未计入</small>
+        <% } %>
+      </div>
+    </div>
+  </section>

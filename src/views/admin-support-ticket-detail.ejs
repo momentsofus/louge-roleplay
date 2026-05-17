@@ -1,0 +1,22 @@
+<!-- @file src/views/admin-support-ticket-detail.ejs
+     @description 管理后台工单详情与回复页。调用说明：GET /admin/support-tickets/:ticketId 渲染。
+-->
+<%
+  const vm = (typeof viewModel !== 'undefined' ? viewModel : locals.viewModel) || {};
+  const formatDate = vm.formatDateTime || ((value) => String(value || '—').replace('T', ' ').slice(0, 19));
+  const messageList = Array.isArray(messages) ? messages : [];
+  const adminUsers = Array.isArray(users) ? users : [];
+%>
+<div class="admin-shell admin-support-ticket-shell support-ticket-detail-shell">
+  <%- include('partials/admin-hero', {
+    kicker: 'Ticket ' + ticket.ticket_code,
+    title: ticket.title,
+    description: t('查看用户上下文、处理进度、公开回复与内部备注。公开回复会进入用户的“帮助与反馈”详情页。')
+  }) %>
+
+  <%- include('partials/admin-support-ticket-detail/section-1') %>
+  <%- include('partials/admin-support-ticket-detail/section-2') %>
+  <%- include('partials/admin-support-ticket-detail/section-3') %>
+  <%- include('partials/admin-support-ticket-detail/section-4') %>
+  <%- include('partials/admin-support-ticket-detail/section-5') %>
+</div>

@@ -54,7 +54,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--border-strong);
-  background: linear-gradient(135deg, var(--brand), var(--accent-blue));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.22));
   color: #fff;
   font-weight: 700;
 }
@@ -89,8 +89,8 @@
   transition: border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
 }
 .command-card:hover { transform: translateY(-1px); border-color: var(--border-hover); }
-.command-card--primary { border-color: rgba(124, 107, 240, 0.2); background: var(--brand-subtle); }
-.command-card span { color: var(--brand-hover); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.command-card--primary { border-color: var(--border-hover); background: rgba(255, 255, 255, 0.04); }
+.command-card span { color: var(--text-soft); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .command-card strong { color: var(--text); font-size: 16px; }
 
 .dashboard-stats {

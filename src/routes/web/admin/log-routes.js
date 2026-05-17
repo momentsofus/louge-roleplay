@@ -16,6 +16,7 @@ function registerAdminLogRoutes(app, ctx) {
         file: req.query.file,
         errorType: req.query.errorType,
         functionName: req.query.functionName,
+        q: req.query.q,
         page: parseIntegerField(req.query.page, { fieldLabel: '页码', defaultValue: 1, min: 1 }),
         pageSize: parseIntegerField(req.query.pageSize, { fieldLabel: '分页大小', defaultValue: 50, min: 1 }),
       });

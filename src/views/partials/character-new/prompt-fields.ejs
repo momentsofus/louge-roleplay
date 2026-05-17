@@ -1,0 +1,40 @@
+<div class="field-group">
+        <label>补充规则</label>
+        <div class="mini-note">这里用于补充设定或特殊要求。支持拖动排序；空内容和停用项会自动忽略。</div>
+        <div class="drag-tip">拖住每一块就能改顺序；下面的预览会实时更新。</div>
+      </div>
+
+      <div id="prompt-items">
+        <% (extraPromptItems || []).forEach((item, index) => { %>
+          <div class="prompt-item" draggable="true">
+            <div class="prompt-grid">
+              <label>
+                key
+                <input type="text" name="extraPromptItemKey" maxlength="5000" value="<%= item.key %>" placeholder="比如：禁忌 / 世界规则 / 特殊要求" />
+              </label>
+              <label>
+                value
+                <textarea name="extraPromptItemValue" rows="4" maxlength="5000" placeholder="写这个补充片段的内容"><%= item.value %></textarea>
+              </label>
+              <label>
+                启用
+                <select name="extraPromptItemEnabled">
+                  <option value="1" <%= item.isEnabled ? 'selected' : '' %>>启用</option>
+                  <option value="0" <%= item.isEnabled ? '' : 'selected' %>>停用</option>
+                </select>
+              </label>
+            </div>
+            <div class="prompt-actions">
+              <button type="button" class="ghost-btn" data-action="remove">删除这项</button>
+              <span class="mini-note">当前顺序：<span data-order><%= index + 1 %></span></span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="prompt-actions">
+        <button class="ghost-btn" type="button" id="add-prompt-item">新增额外片段</button>
+        <button class="ghost-btn" type="button" id="preview-character-prompt">刷新预览</button>
+      </div>
+
+      <div id="character-prompt-preview" class="preview-box live"></div>

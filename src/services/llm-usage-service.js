@@ -57,7 +57,7 @@ async function createUsageLog({
   latencyMs = 0,
   errorMessage = null,
 }) {
-  await query(
+  const result = await query(
     `INSERT INTO llm_usage_logs (
       request_id, user_id, conversation_id, provider_id, plan_id, prompt_kind, status,
       model_key, model_id, request_multiplier, token_multiplier, billable_request_units, billable_tokens,
@@ -85,6 +85,7 @@ async function createUsageLog({
       errorMessage,
     ],
   );
+  return result.insertId;
 }
 
 async function recoverInterruptedLlmJobs(reason = 'Job interrupted by application restart before completion') {

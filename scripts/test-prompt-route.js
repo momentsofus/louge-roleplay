@@ -51,6 +51,11 @@ Module._load = function patchedLoad(request, parent, isMain) {
       assertUserQuotaAvailable: async () => {},
     };
   }
+  if (request === './entitlement-ledger-service') {
+    return {
+      consumeEntitlementsForUsage: async () => {},
+    };
+  }
   if (request === './llm-provider-service') {
     return {
       getActiveProvider: async () => ({
@@ -99,7 +104,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
       createUsageLog: async () => {},
     };
   }
-  if (request === './prompt-engineering-service') {
+  if (request === './prompt-engineering-service' || request === '../prompt-engineering-service') {
     return {
       listPromptBlocks: async () => [],
       buildCharacterPromptItems: (character) => [

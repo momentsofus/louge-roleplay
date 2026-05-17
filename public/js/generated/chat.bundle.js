@@ -1135,9 +1135,19 @@
             });
           }
           if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-            window.LougeNotifications.showSupport({ reason: 'chat-error' });
+            window.LougeNotifications.showSupport({
+              reason: 'chat-error',
+              bugId: packet.bugId || '',
+              requestId: packet.requestId || packet.bugId || '',
+              endpoint: request.endpoint || '',
+              status: 200,
+              error: { name: 'ChatStreamError', message },
+            });
           }
-          throw new Error(message);
+          const streamError = new Error(message);
+          streamError.bugId = packet.bugId || '';
+          streamError.requestId = packet.requestId || packet.bugId || '';
+          throw streamError;
         }
       };
 
@@ -1786,7 +1796,13 @@
           ? t('生成中断，已保留这段回复。')
           : (error && error.message ? String(t(error.message)) : t('AI 回复失败，请稍后重试。'));
         if (!isAbortError && window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-          window.LougeNotifications.showSupport({ reason: 'chat-exception' });
+          window.LougeNotifications.showSupport({
+            reason: 'chat-exception',
+            bugId: error && error.bugId ? error.bugId : '',
+            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            endpoint: streamEndpoint || '',
+            error,
+          });
         }
         if (streamBubble && streamBubble.rich) {
           setBubbleFinalState(streamBubble, fallbackMessage, {
@@ -2044,7 +2060,13 @@
         console.error(error);
         const fallbackMessage = error && error.message ? String(t(error.message)) : t('操作失败，请稍后重试。');
         if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-          window.LougeNotifications.showSupport({ reason: 'chat-action-exception' });
+          window.LougeNotifications.showSupport({
+            reason: 'chat-action-exception',
+            bugId: error && error.bugId ? error.bugId : '',
+            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            endpoint: endpoint || '',
+            error,
+          });
         }
         if (streamBubble) {
           setBubbleFinalState(streamBubble, fallbackMessage, {

@@ -31,6 +31,14 @@ function testNormalizationAndBilling() {
   assert.equal(models[1].tokenMultiplier, 3);
   assert.equal(getBillableRequestUnits(models[1]), 3);
   assert.equal(getBillableTokenUnits(101, models[1]), 303);
+
+  const freeModels = normalizePlanModels([
+    { modelKey: 'free', label: '免费模型', providerId: 1, modelId: 'vendor/free', requestMultiplier: '0', tokenMultiplier: '0', isDefault: true },
+  ]);
+  assert.equal(freeModels[0].requestMultiplier, 0);
+  assert.equal(freeModels[0].tokenMultiplier, 0);
+  assert.equal(getBillableRequestUnits(freeModels[0]), 0);
+  assert.equal(getBillableTokenUnits(101, freeModels[0]), 0);
 }
 
 function testSerializationAndFallback() {
@@ -53,8 +61,8 @@ function testFormParsing() {
   ];
   const parsed = parsePlanModelsFromBody({
     planModelPresetId: ['1', '2', ''],
-    planModelRequestMultiplier: ['1', '3', '1'],
-    planModelTokenMultiplier: ['1', '3', '1'],
+    planModelRequestMultiplier: ['1', '0', '1'],
+    planModelTokenMultiplier: ['1', '0', '1'],
     planModelDefaultPresetId: '2',
   }, presetModels);
 
@@ -67,7 +75,8 @@ function testFormParsing() {
   assert.equal(parsed[1].modelKey, 'premium');
   assert.equal(parsed[1].isDefault, true);
   assert.equal(parsed[1].providerId, 2);
-  assert.equal(parsed[1].requestMultiplier, 3);
+  assert.equal(parsed[1].requestMultiplier, 0);
+  assert.equal(parsed[1].tokenMultiplier, 0);
 }
 
 testNormalizationAndBilling();

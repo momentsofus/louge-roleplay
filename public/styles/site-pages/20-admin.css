@@ -1,9 +1,0 @@
-/* Admin stylesheet aggregator.
- * Feature styles live under ./admin/; keep this import order aligned with the previous monolithic file. */
-
-@import url("./admin/00-core.css");
-@import url("./admin/10-lists-forms.css");
-@import url("./admin/20-config.css");
-@import url("./admin/30-audit.css");
-@import url("./admin/40-plans-responsive.css");
-@import url("./admin/50-users-permissions.css");

@@ -44,7 +44,7 @@ function parsePlanModelsFromBody(body = {}, presetModels = []) {
       providerId: preset.provider_id,
       modelId: preset.model_id,
       requestMultiplier: requestMultipliers[index],
-      tokenMultiplier: tokenMultipliers[index] || requestMultipliers[index],
+      tokenMultiplier: tokenMultipliers[index] === undefined || tokenMultipliers[index] === '' ? requestMultipliers[index] : tokenMultipliers[index],
       isDefault: defaultPresetIds.has(presetModelId) || (!defaultPresetIds.size && items.length === 0),
       sortOrder: index * 10,
     });

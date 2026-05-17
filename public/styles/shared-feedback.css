@@ -25,7 +25,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--brand);
+  background: rgba(255, 255, 255, 0.20);
   border-radius: 2px 2px 0 0;
 }
 
@@ -86,13 +86,9 @@
   margin-bottom: 4px;
 }
 
-.feedback-field-group { margin-bottom: 16px; }
-
 .feedback-submit-btn {
   margin-top: 8px;
   width: 100%;
-  padding: 12px 18px;
-  font-size: 14px;
 }
 
 .feedback-foot-note {
@@ -101,8 +97,8 @@
   font-size: 13px;
   text-align: center;
 }
-.feedback-foot-note a { color: var(--brand); font-weight: 500; }
-.feedback-foot-note a:hover { color: var(--brand-hover); }
+.feedback-foot-note a { color: var(--text-soft); font-weight: 500; }
+.feedback-foot-note a:hover { color: var(--text-soft); }
 
 .feedback-meta {
   margin-top: 20px;
@@ -123,21 +119,6 @@
   font-weight: 500;
 }
 
-.feedback-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  color: var(--text-soft);
-  transition: all var(--duration-fast) ease;
-}
-.feedback-back-link:hover {
-  border-color: var(--border-hover);
-  color: var(--text);
-}
 .feedback-back-link::before { content: '\2190'; font-size: 14px; }
 
 .feedback-actions {
@@ -147,4 +128,3 @@
   margin-top: 16px;
 }
 .feedback-actions .feedback-back-link { width: auto; cursor: pointer; }
-.feedback-actions button.feedback-back-link::before { content: ''; }

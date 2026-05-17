@@ -1,0 +1,38 @@
+<section class="dashboard-command-grid" aria-label="快捷操作">
+    <a class="command-card command-card--primary" href="/characters/new">
+      <span>New</span>
+      <strong>创建角色</strong>
+      <small>填写设定、完善行为规则，并创建新的会话。</small>
+    </a>
+    <a class="command-card" href="/characters/public">
+      <span>Explore</span>
+      <strong>公开角色</strong>
+      <small>看看其他公开角色，找点灵感。</small>
+    </a>
+    <% if (latestConversation) { %>
+      <a class="command-card" href="/chat/<%= latestConversation.id %>">
+        <span>Continue</span>
+        <strong>继续会话</strong>
+        <small><%= latestConversation.character_name %> · <%= latestConversation.title || t('未命名对话') %></small>
+      </a>
+    <% } else { %>
+      <a class="command-card" href="/characters/new">
+        <span>Start</span>
+        <strong>开始首次对话</strong>
+        <small>先创建角色，再开始第一段独立会话。</small>
+      </a>
+    <% } %>
+    <% if (isAdmin) { %>
+      <a class="command-card" href="/admin">
+        <span>Admin</span>
+        <strong>管理后台</strong>
+        <small>管理用户、权益、日志和模型服务配置。</small>
+      </a>
+    <% } else { %>
+      <a class="command-card" href="/profile">
+        <span>Profile</span>
+        <strong>完善资料</strong>
+        <small>绑定邮箱/手机号，维护登录方式。</small>
+      </a>
+    <% } %>
+  </section>

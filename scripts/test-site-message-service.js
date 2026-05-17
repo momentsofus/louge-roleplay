@@ -77,8 +77,8 @@ function assert(condition, message) {
   laterInbox = await listInboxMessagesForUser(laterUserId, { limit: 20 });
   assert(!laterInbox.some((message) => Number(message.id) === Number(created.messageId)), 'revoked message should be hidden from new user inbox');
 
-  const unreadAfterRevoke = await getUnreadSiteMessageCount(laterUserId);
-  assert(unreadAfterRevoke === 0, 'revoked message should be excluded from unread count');
+  const unreadAfterRevoke = await listInboxMessagesForUser(laterUserId, { unreadOnly: true, limit: 20 });
+  assert(!unreadAfterRevoke.some((message) => Number(message.id) === Number(created.messageId)), 'revoked message should be excluded from unread inbox');
 
   console.log('site-message-service regression checks passed');
 })().catch((error) => {

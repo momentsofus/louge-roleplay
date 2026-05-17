@@ -1,0 +1,21 @@
+<section class="public-hero-card">
+    <div>
+      <div class="section-kicker">Public Characters</div>
+      <h1>公开角色</h1>
+      <p>公开角色支持点赞、评论、使用量统计、标签筛选和综合热度排序。NSFW 角色默认隐藏，只有登录并在个人资料开启后才会显示。</p>
+      <div class="public-hero-meta">
+        <span><strong><%= pager.total %></strong> 个公开角色</span>
+        <span>每页 <strong><%= pager.pageSize %></strong> 个</span>
+        <span>第 <strong><%= pager.page %></strong> / <strong><%= pager.totalPages %></strong> 页</span>
+        <span>NSFW：<strong><%= nsfwVisible ? '已显示' : '默认隐藏' %></strong></span>
+      </div>
+    </div>
+    <div class="public-hero-actions">
+      <% if (currentUser) { %>
+        <a class="quick-link" href="/characters/new">创建新角色</a>
+      <% } else { %>
+        <a class="quick-link" href="/register">注册并创建角色</a>
+      <% } %>
+      <a class="quick-link" href="/">回首页</a>
+    </div>
+  </section>

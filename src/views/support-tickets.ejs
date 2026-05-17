@@ -1,0 +1,148 @@
+<!-- @file src/views/support-tickets.ejs
+     @description 用户侧帮助与反馈列表与提交页。调用说明：GET /support 渲染，POST /support 创建工单。
+-->
+<%
+  const ticketList = Array.isArray(tickets) ? tickets : [];
+  const vm = (typeof viewModel !== 'undefined' ? viewModel : locals.viewModel) || {};
+  const formatDate = vm.formatDateTime || ((value) => String(value || '—').replace('T', ' ').slice(0, 19));
+  const openCount = ticketList.filter((ticket) => ticket.isOpen).length;
+  const unreadCount = ticketList.reduce((sum, ticket) => sum + Number(ticket.unread_for_user || 0), 0);
+  const prefillData = (typeof prefill !== 'undefined' && prefill) ? prefill : null;
+  const bugId = prefillData ? String(prefillData.bugId || '') : '';
+  const bugTitle = bugId ? `页面异常反馈：${bugId}` : '';
+  const bugOccurredAt = prefillData ? String(prefillData.occurredAt || '') : '';
+  const bugRelatedUrl = prefillData ? String(prefillData.relatedUrl || '') : '';
+  const bugBody = bugId ? [
+    '系统检测到这次操作可能没有正常完成，已自动生成追踪编号。',
+    '',
+    `追踪编号：${bugId}`,
+    bugOccurredAt ? `发生时间：${bugOccurredAt}` : '',
+    bugRelatedUrl ? `发生页面：${bugRelatedUrl}` : '',
+    '',
+    '我刚才在做：',
+    '实际情况：页面提示异常或操作没有按预期完成。',
+    '期望结果：',
+    '是否可以复现：',
+  ].filter(Boolean).join('\n') : '';
+  const bugEnv = bugId ? '系统会自动补充浏览器、系统、屏幕尺寸、语言和提交时间。' : '';
+%>
+<div class="dashboard-shell support-ticket-shell">
+  <section class="dashboard-hero-card support-ticket-hero">
+    <div class="dashboard-welcome">
+      <div class="section-kicker">Help & Feedback</div>
+      <h1><%= t('帮助与反馈') %></h1>
+      <p><%= t('遇到问题、想提建议、需要人工协助，都可以在这里提交。我们会把处理过程、管理员回复和后续补充保存在同一个工单里。') %></p>
+      <div class="dashboard-actions">
+        <a class="quick-link" href="/dashboard"><%= t('回控制台') %></a>
+        <a class="quick-link" href="#new-ticket"><%= t('提交新反馈') %></a>
+        <button type="button" class="quick-link" data-open-support><%= t('备用联系入口') %></button>
+      </div>
+    </div>
+    <aside class="dashboard-account-card support-ticket-stats-card">
+      <div><span><%= t('进行中') %></span><strong><%= openCount %></strong></div>
+      <div><span><%= t('待读回复') %></span><strong><%= unreadCount %></strong></div>
+    </aside>
+  </section>
+
+  <% if (formMessage) { %>
+    <section class="panel dashboard-section">
+      <div class="admin-notice admin-notice--<%= formMessage.type || 'info' %>"><%= formMessage.text %></div>
+    </section>
+  <% } %>
+
+  <section class="panel dashboard-section" id="new-ticket">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Create</p>
+        <h2><%= t('提交反馈或求助') %></h2>
+        <p class="muted-text"><%= t('请尽量写清楚发生了什么、你期望的结果、相关页面或请求编号。信息越完整，处理越快。') %></p>
+      </div>
+    </div>
+
+    <% if (bugId) { %>
+      <div class="admin-notice admin-notice--info"><%= t('已为这次错误生成 BUG ID，并预填了工单草稿。你可以直接提交，也可以补充复现步骤。') %> <strong><%= bugId %></strong></div>
+    <% } %>
+
+    <form method="post" action="/support" class="support-ticket-form admin-form-grid" data-support-prefill-form>
+      <input type="hidden" name="bugId" value="<%= bugId %>" />
+      <input type="hidden" name="bugOccurredAt" value="<%= prefillData ? (prefillData.occurredAt || '') : '' %>" />
+      <% if (bugId) { %><input type="hidden" name="requestId" value="<%= prefillData ? (prefillData.requestId || bugId) : bugId %>" /><% } %>
+      <label><%= t('问题分类') %>
+        <select name="category" required>
+          <option value="bug" <%= bugId ? 'selected' : '' %>><%= t('故障/报错') %></option>
+          <option value="account"><%= t('账号与登录') %></option>
+          <option value="billing"><%= t('套餐/额度') %></option>
+          <option value="model"><%= t('模型与回复') %></option>
+          <option value="content"><%= t('内容/角色卡') %></option>
+          <option value="suggestion"><%= t('建议反馈') %></option>
+          <option value="other" <%= bugId ? '' : 'selected' %>><%= t('其他') %></option>
+        </select>
+      </label>
+      <label><%= t('优先级') %>
+        <select name="priority" required>
+          <option value="low"><%= t('低') %></option>
+          <option value="normal" <%= bugId ? '' : 'selected' %>><%= t('普通') %></option>
+          <option value="high" <%= bugId ? 'selected' : '' %>><%= t('高') %></option>
+          <option value="urgent"><%= t('紧急') %></option>
+        </select>
+      </label>
+      <label><%= t('标题') %>
+        <input name="title" maxlength="160" required value="<%= bugTitle %>" placeholder="<%= t('例如：角色回复一直失败 / 希望增加某功能') %>" />
+      </label>
+      <label><%= t('联系方式（可选）') %>
+        <input name="contactMethod" maxlength="160" placeholder="<%= t('微信、邮箱或其他方便联系的方式') %>" />
+      </label>
+      <label><%= t('相关页面（可选）') %>
+        <input name="relatedUrl" maxlength="600" value="<%= prefillData ? (prefillData.relatedUrl || '') : '' %>" placeholder="https://..." />
+      </label>
+      <% if (!bugId) { %>
+        <label><%= t('请求编号/错误码（可选）') %>
+          <input name="requestId" maxlength="120" value="<%= prefillData ? (prefillData.requestId || '') : '' %>" placeholder="<%= t('如果页面显示 request id，请贴在这里') %>" />
+        </label>
+      <% } %>
+      <label class="admin-form-grid__wide"><%= t('详细说明') %>
+        <textarea name="body" rows="8" maxlength="8000" required placeholder="<%= t('请描述：你做了什么、发生了什么、你期望什么、是否可以复现。支持 Markdown。') %>"><%= bugBody %></textarea>
+      </label>
+      <label class="admin-form-grid__wide"><%= t('设备/环境信息（可选）') %>
+        <textarea name="environment" rows="3" maxlength="2000" placeholder="<%= t('例如：iPhone Safari / Windows Chrome / 使用的模型 / 大概时间') %>"><%= bugEnv %></textarea>
+      </label>
+      <div class="toolbar-row toolbar-row--admin admin-form-grid__wide">
+        <button type="submit"><%= t('提交帮助与反馈') %></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel dashboard-section">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">History</p>
+        <h2><%= t('我的工单') %></h2>
+        <p class="muted-text"><%= t('管理员回复后，这里会显示未读提醒；你也可以继续补充信息或关闭已解决的问题。') %></p>
+      </div>
+    </div>
+
+    <% if (!ticketList.length) { %>
+      <div class="empty-panel dashboard-empty-state"><%= t('还没有提交过反馈。') %></div>
+    <% } %>
+
+    <div class="support-ticket-list">
+      <% ticketList.forEach(ticket => { %>
+        <article class="support-ticket-card <%= ticket.isOpen ? 'is-open' : 'is-closed' %> <%= Number(ticket.unread_for_user || 0) > 0 ? 'is-unread' : '' %>">
+          <div class="support-ticket-card__main">
+            <div class="support-ticket-card__meta">
+              <span class="pill pill--level-raw"><%= ticket.ticket_code %></span>
+              <span class="pill pill--level-info"><%= t(ticket.statusLabel) %></span>
+              <span class="pill"><%= t(ticket.categoryLabel) %></span>
+              <span class="pill <%= ticket.priority === 'urgent' || ticket.priority === 'high' ? 'pill--level-warn' : 'pill--level-raw' %>"><%= t(ticket.priorityLabel) %></span>
+              <% if (Number(ticket.unread_for_user || 0) > 0) { %><span class="pill pill--brand"><%= t('有新回复') %></span><% } %>
+            </div>
+            <h3><a href="/support/<%= ticket.id %>"><%= ticket.title %></a></h3>
+            <p class="muted-text"><%= t('最近更新') %> <%= formatDate(ticket.updated_at) %> · <%= t('回复数') %> <%= Number(ticket.reply_count || 0) %></p>
+          </div>
+          <a class="quick-link" href="/support/<%= ticket.id %>"><%= t('查看详情') %></a>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/support-ticket-prefill.js') %>" defer></script>

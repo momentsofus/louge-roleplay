@@ -24,10 +24,10 @@ function normalizeModelKey(value, fallback = '') {
 
 function normalizeMultiplier(value, fallback = 1) {
   const normalized = Number(value ?? fallback);
-  if (!Number.isFinite(normalized) || normalized <= 0) {
-    return Number(fallback) > 0 ? Number(fallback) : 1;
+  if (!Number.isFinite(normalized) || normalized < 0) {
+    return Number(fallback) >= 0 ? Number(fallback) : 1;
   }
-  return Math.max(0.01, Math.round(normalized * 100) / 100);
+  return Math.round(normalized * 100) / 100;
 }
 
 function normalizeProviderId(value, fallback = null) {
@@ -154,8 +154,8 @@ function findPlanModel(planModels = [], selectedModelKey = '') {
   }
   if (key === DEFAULT_MODEL_KEY) {
     return [...normalized].sort((a, b) => (
-      Number(a.requestMultiplier || 1) - Number(b.requestMultiplier || 1)
-      || Number(a.tokenMultiplier || 1) - Number(b.tokenMultiplier || 1)
+      Number(a.requestMultiplier ?? 1) - Number(b.requestMultiplier ?? 1)
+      || Number(a.tokenMultiplier ?? 1) - Number(b.tokenMultiplier ?? 1)
       || Number(a.sortOrder || 0) - Number(b.sortOrder || 0)
       || a.modelKey.localeCompare(b.modelKey)
     ))[0] || null;
@@ -166,7 +166,7 @@ function findPlanModel(planModels = [], selectedModelKey = '') {
 }
 
 function getBillableRequestUnits(modelConfig = null) {
-  return Math.max(1, Math.ceil(normalizeMultiplier(modelConfig?.requestMultiplier ?? modelConfig?.request_multiplier, 1)));
+  return Math.max(0, Math.ceil(normalizeMultiplier(modelConfig?.requestMultiplier ?? modelConfig?.request_multiplier, 1)));
 }
 
 function getBillableTokenUnits(tokens = 0, modelConfig = null) {

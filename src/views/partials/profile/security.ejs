@@ -1,0 +1,17 @@
+<section class="profile-section">
+        <div class="profile-section-head">
+          <h2>安全设置</h2>
+          <p>修改密码需要先验证当前密码。</p>
+        </div>
+        <form method="POST" action="/profile" class="profile-form">
+          <input type="hidden" name="action" value="password" />
+          <div class="profile-password-grid">
+            <input name="currentPassword" type="password" maxlength="100" required placeholder="当前密码" class="profile-input" />
+            <input name="newPassword" type="password" maxlength="100" required placeholder="新密码（至少 6 位）" class="profile-input" />
+            <input name="confirmPassword" type="password" maxlength="100" required placeholder="确认新密码" class="profile-input" />
+          </div>
+          <div class="profile-form-actions">
+            <button class="submit-btn" type="submit">更新密码</button>
+          </div>
+        </form>
+      </section>

@@ -1,0 +1,24 @@
+<section class="section-card">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Recent Batches</p>
+        <h2>最近导入批次</h2>
+      </div>
+    </div>
+    <% if (!recentBatches.length) { %>
+      <p class="muted-text">还没有导入记录。</p>
+    <% } else { %>
+      <div class="admin-list">
+        <% recentBatches.forEach(batch => { %>
+          <details class="admin-fold">
+            <summary>#<%= batch.id %> · <%= batch.status %> · 成功 <%= batch.success_count %> / 失败 <%= batch.failed_count %> / 跳过 <%= batch.skipped_count %></summary>
+            <div class="admin-fold-body">
+              <% (batch.items || []).forEach(item => { %>
+                <p class="muted-text"><strong><%= item.status %></strong> · <%= item.file_name %> <%= item.error_message ? `— ${item.error_message}` : '' %></p>
+              <% }) %>
+            </div>
+          </details>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>

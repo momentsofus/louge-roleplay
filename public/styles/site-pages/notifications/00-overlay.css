@@ -29,7 +29,7 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 14px;
   padding: 24px;
-  border: 1px solid rgba(124, 92, 252, 0.22);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-2xl);
   background: linear-gradient(180deg, rgba(40, 40, 54, 0.98), rgba(22, 22, 29, 0.98));
   box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
@@ -43,7 +43,7 @@
 }
 
 .site-notification-kicker {
-  color: var(--brand-hover);
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -121,22 +121,7 @@
 
 .site-notification-actions button,
 .site-notification-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-height: 40px;
   padding: 9px 16px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(124, 92, 252, 0.28);
-  background: rgba(124, 92, 252, 0.12);
-  color: var(--text);
-  font: inherit;
   font-weight: 700;
-  cursor: pointer;
-}
-
-.site-notification-actions button:hover,
-.site-notification-action:hover {
-  border-color: rgba(124, 92, 252, 0.44);
-  background: rgba(124, 92, 252, 0.2);
 }

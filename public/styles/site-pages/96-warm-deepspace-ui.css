@@ -3,7 +3,7 @@
  *
  * Design principles:
  * - Restrained dark palette, content-first
- * - Purple accent only on interactive elements
+ * - Neutral glass controls; color accents are used only where semantic
  * - Generous whitespace, no decorative overlays
  * - Subtle transitions, no shimmer/glow/aurora effects
  */
@@ -13,12 +13,12 @@
 }
 
 ::selection {
-  background: rgba(124, 107, 240, 0.28);
+  background: rgba(255, 255, 255, 0.18);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid rgba(255, 255, 255, 0.36);
   outline-offset: 2px;
 }
 
@@ -34,6 +34,11 @@ body {
   line-height: 1.6;
   color: var(--text-secondary);
   overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.035), transparent 50%),
+    radial-gradient(ellipse at 80% 0%, rgba(96, 165, 250, 0.06), transparent 50%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
 h1, h2, h3, h4 {
@@ -47,7 +52,6 @@ h3 { font-size: clamp(16px, 2vw, 20px); font-weight: 600; }
 
 p, li { color: var(--text-secondary); }
 a { color: inherit; }
-a:hover { color: var(--text); }
 
 /* --- Page shells --- */
 .home-shell, .public-characters-shell, .dashboard-shell,
@@ -59,63 +63,7 @@ a:hover { color: var(--text); }
   animation: fadeIn var(--duration-slow) var(--ease-out) both;
 }
 
-/* --- Surface system --- */
-.card, .panel, .section-card, .feedback-card, .auth-card,
-.editor-card, .register-panel, .compose-card, .message-list,
-.sidebar-card, .chat-head, .character-card, .public-character-card,
-.stat-card, .command-card, .profile-card, .hint-card,
-.timeline-card, .character-dashboard-card, .dashboard-account-card,
-.provider-card, .admin-item, .prompt-block-card,
-.support-preview-card, .hero-card, .public-hero-card,
-.dashboard-hero-card, .subscription-card, .field-card,
-.contact-card, .danger-zone, .preview-box,
-.message-actions-card, .more-menu-body, .sidebar-details,
-.compose-details, .tool-details, .draft-box,
-.site-notification-card, .admin-hub-card, .prompt-block-item,
-.metric, .admin-users-summary-card, .permission-guide-card,
-.user-permission-card, .user-info-panel, .user-quota-panel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  transition: border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
-}
-
-.card:hover, .character-card:hover, .public-character-card:hover,
-.stat-card:hover, .command-card:hover, .timeline-card:hover,
-.character-dashboard-card:hover, .admin-item:hover,
-.admin-hub-card:hover, .provider-card:hover, .contact-card:hover {
-  border-color: var(--border-hover);
-  transform: translateY(-1px);
-}
-
-/* --- Hero cards --- */
-.hero-card, .public-hero-card, .dashboard-hero-card,
-.public-character-detail-hero, .profile-hero-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-2xl);
-  border-color: var(--border-strong);
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(124, 107, 240, 0.08), transparent 50%),
-    var(--surface);
-}
-
-.hero-card h1, .public-hero-card h1, .dashboard-hero-card h1,
-.public-character-detail-hero h1, .profile-hero-card h1 {
-  color: var(--text);
-}
-
-.hero-card p, .public-hero-card p, .dashboard-hero-card p {
-  color: var(--text-secondary);
-  font-size: 15px;
-  line-height: 1.7;
-  max-width: 640px;
-}
-
-.public-hero-card, .dashboard-hero-card {
-  padding: clamp(24px, 4vw, 40px);
-}
+/* Surface primitives live in 03-surfaces.css. */
 
 /* --- Home hero --- */
 .home-shell .hero-card {
@@ -156,26 +104,7 @@ a:hover { color: var(--text); }
   border-color: rgba(239, 96, 96, 0.2);
 }
 
-/* --- Form elements --- */
-input, textarea, select {
-  min-height: 42px;
-  padding: 10px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: rgba(8, 8, 14, 0.5);
-  color: var(--text);
-}
-textarea { padding: 12px 14px; line-height: 1.7; }
-input::placeholder, textarea::placeholder { color: var(--text-tertiary); }
-input:hover, textarea:hover, select:hover { border-color: var(--border-hover); }
-input:focus, textarea:focus, select:focus {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-subtle);
-}
-label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
-
-/* --- PLACEHOLDER_CHUNK2 --- */
+/* Form primitives live in 02-forms.css. */
 
 /* --- Character cards --- */
 .character-grid, .public-character-grid, .character-card-grid {
@@ -209,7 +138,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
 .dashboard-character-avatar, .profile-avatar {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--brand), var(--accent-blue));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.22));
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
 }
@@ -247,7 +176,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
 
 .status-pill--ok { color: var(--accent-green); border-color: rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.08); }
 .status-pill--warn { color: var(--danger); border-color: rgba(239, 96, 96, 0.2); background: var(--danger-subtle); }
-.status-pill--admin { color: var(--brand-hover); border-color: rgba(124, 107, 240, 0.2); background: var(--brand-subtle); }
+.status-pill--admin { color: var(--text-soft); border-color: var(--border-strong); background: rgba(255, 255, 255, 0.04); }
 
 /* --- Public characters --- */
 .public-hero-card { padding: clamp(24px, 4vw, 40px); }
@@ -284,7 +213,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
   color: inherit;
 }
 .command-card span {
-  color: var(--brand-hover);
+  color: var(--text-soft);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -303,7 +232,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
 .dashboard-avatar { width: 64px; height: 64px; border-radius: var(--radius-xl); }
 
 .timeline-dot {
-  box-shadow: 0 0 0 4px var(--brand-subtle);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.055);
 }
 
 /* --- Chat --- */
@@ -343,9 +272,9 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
   justify-self: end;
   margin-left: auto;
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
-  border-color: rgba(124, 107, 240, 0.3);
-  background: var(--brand);
-  color: #fff;
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
 }
 
 .bubble-character, .chat-message--assistant, .chat-message--character {
@@ -450,7 +379,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
 }
 .chat-streaming-indicator::after, .typing-indicator::after, [data-streaming-indicator]::after {
   content: '...';
-  color: var(--brand);
+  color: var(--text-soft);
 }
 
 /* --- Notifications / modals --- */
@@ -464,11 +393,7 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
   background: var(--bg-elevated);
   box-shadow: var(--shadow-lg);
 }
-.site-notification-actions button, .site-notification-action {
-  color: var(--text);
-  border-color: var(--border-strong);
-  background: rgba(255, 255, 255, 0.04);
-}
+/* Notification actions use the global button system; notification files keep layout only. */
 
 /* --- Code --- */
 code, pre {
@@ -498,15 +423,10 @@ code, pre {
 
 /* --- Scrollbar --- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.14); }
 
 /* --- Responsive: tablet --- */
 @media (max-width: 1120px) {
-  .dashboard-command-grid, .dashboard-stats { grid-template-columns: repeat(2, 1fr); }
   .chat-shell--linear, .chat-shell, .public-character-detail-hero { grid-template-columns: 1fr; }
-  .chat-side { position: static; max-height: none; overflow: visible; }
 }
 
 /* --- Responsive: mobile --- */
@@ -521,7 +441,6 @@ code, pre {
     border-radius: var(--radius-lg);
   }
   .brand { margin-right: 0; }
-  .brand-url { display: none; }
 
   h1 { font-size: clamp(24px, 8vw, 36px); }
   h2 { font-size: clamp(18px, 6vw, 26px); }
@@ -550,11 +469,4 @@ code, pre {
 
   .home-shell, .public-characters-shell, .dashboard-shell,
   .admin-shell, .profile-shell, .editor-shell { gap: 16px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }

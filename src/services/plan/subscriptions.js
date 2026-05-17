@@ -36,6 +36,13 @@ async function assignDefaultPlanToUser(conn, userId) {
 }
 
 async function getActiveSubscriptionForUser(userId) {
+  try {
+    const { getEffectiveSubscriptionForUser } = require('../entitlement-ledger-service');
+    const effective = await getEffectiveSubscriptionForUser(userId);
+    if (effective) return effective;
+  } catch (_) {
+    // Legacy fallback keeps the app tolerant while entitlement schema migrations are running.
+  }
   const rows = await query(
     `SELECT
        us.id, us.user_id, us.plan_id, us.status, us.started_at, us.ended_at,
@@ -43,10 +50,12 @@ async function getActiveSubscriptionForUser(userId) {
        p.billing_mode, p.quota_period, p.request_quota, p.token_quota,
        p.priority_weight, p.concurrency_limit, p.max_output_tokens,
        p.plan_models_json,
-       p.status AS plan_status
+       p.status AS plan_status,
+       NULL AS metadata_json
      FROM user_subscriptions us
      INNER JOIN plans p ON p.id = us.plan_id
      WHERE us.user_id = ? AND us.status = 'active' AND p.status = 'active'
+       AND (us.ended_at IS NULL OR us.ended_at > NOW())
      ORDER BY us.id DESC
      LIMIT 1`,
     [userId],
@@ -80,6 +89,13 @@ async function getCurrentUsageForUser(userId, subscription = null) {
 }
 
 async function getUserQuotaSnapshot(userId) {
+  try {
+    const { getEntitlementQuotaSnapshot } = require('../entitlement-ledger-service');
+    const snapshot = await getEntitlementQuotaSnapshot(userId);
+    if (snapshot) return snapshot;
+  } catch (_) {
+    // Legacy fallback.
+  }
   const subscription = await getActiveSubscriptionForUser(userId);
   if (!subscription) return null;
 
@@ -94,6 +110,14 @@ async function getUserQuotaSnapshot(userId) {
 }
 
 async function assertUserQuotaAvailable(userId, estimatedTokens = 0, modelConfig = null) {
+  try {
+    const { assertEntitlementQuotaAvailable } = require('../entitlement-ledger-service');
+    return await assertEntitlementQuotaAvailable(userId, estimatedTokens, modelConfig);
+  } catch (error) {
+    if (!['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) => String(error.code || error.message || '').includes(code))) {
+      throw error;
+    }
+  }
   const snapshot = await getUserQuotaSnapshot(userId);
   if (!snapshot) {
     throw new Error('User plan is not configured');
@@ -143,7 +167,24 @@ function buildPlanModelOptions(subscription) {
   }));
 }
 
-async function updateUserPlan(userId, planId) {
+async function updateUserPlan(userId, planId, options = {}) {
+  try {
+    const { grantPlanToUser } = require('../entitlement-ledger-service');
+    return await grantPlanToUser(userId, planId, {
+      instanceType: 'base',
+      replaceActiveBase: true,
+      startsAt: options.startsAt || null,
+      endsAt: options.endsAt || null,
+      autoRenew: options.autoRenew || false,
+      sourceType: options.sourceType || 'admin',
+      createdByAdminId: options.createdByAdminId || null,
+      note: options.note || null,
+    });
+  } catch (error) {
+    if (!['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) => String(error.code || error.message || '').includes(code))) {
+      throw error;
+    }
+  }
   await withTransaction(async (conn) => {
     await conn.execute(
       `UPDATE user_subscriptions

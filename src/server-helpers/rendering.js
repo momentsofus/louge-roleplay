@@ -8,9 +8,11 @@ const logger = require('../lib/logger');
 const { translate, translateHtml } = require('../i18n');
 const { getClientNotificationBootstrap, getNotificationBootstrapVersion } = require('../services/notification-service');
 const { getUnreadSiteMessageCount } = require('../services/site-message-service');
+const { getUnreadSupportTicketCountForUser } = require('../services/support-ticket-service');
 const { redisClient } = require('../lib/redis');
 const viewModel = require('./view-models');
 const { getAdminNavItems, getAdminHubItems, getLayoutNavItems } = require('./navigation');
+const { inferNotificationPageScope } = require('./notification-page-scopes');
 const { assetUrl, assetVersion } = require('./assets');
 
 function escapeHtml(value) {
@@ -50,16 +52,6 @@ function buildDefaultMeta(params = {}) {
   };
 }
 
-function inferNotificationPageScope(view) {
-  const normalized = String(view || '').trim();
-  if (normalized === 'home') return 'home';
-  if (normalized === 'dashboard') return 'dashboard';
-  if (normalized === 'chat') return 'chat';
-  if (normalized === 'profile') return 'profile';
-  if (normalized === 'public-characters' || normalized === 'public-character-detail' || normalized === 'character-new') return 'characters';
-  if (normalized.startsWith('admin')) return 'admin';
-  return 'global';
-}
 
 async function getCachedUnreadSiteMessageCount(userId, method = 'GET') {
   const normalizedUserId = Number(userId || 0);
@@ -74,6 +66,25 @@ async function getCachedUnreadSiteMessageCount(userId, method = 'GET') {
   } catch (_) {}
 
   const count = await getUnreadSiteMessageCount(normalizedUserId).catch(() => 0);
+  try {
+    await redisClient.setEx(cacheKey, 20, String(count));
+  } catch (_) {}
+  return count;
+}
+
+async function getCachedUnreadSupportTicketCount(userId, method = 'GET') {
+  const normalizedUserId = Number(userId || 0);
+  if (!normalizedUserId) return 0;
+  if (String(method || 'GET').toUpperCase() !== 'GET') {
+    return getUnreadSupportTicketCountForUser(normalizedUserId).catch(() => 0);
+  }
+  const cacheKey = `support-ticket:unread-count:${normalizedUserId}:v1`;
+  try {
+    const cached = await redisClient.get(cacheKey);
+    if (cached !== null && cached !== undefined) return Number(cached || 0);
+  } catch (_) {}
+
+  const count = await getUnreadSupportTicketCountForUser(normalizedUserId).catch(() => 0);
   try {
     await redisClient.setEx(cacheKey, 20, String(count));
   } catch (_) {}
@@ -120,12 +131,13 @@ async function renderPage(res, view, params = {}) {
     layoutNavItems: getLayoutNavItems(res.locals.currentUser, t),
   };
 
-  const [clientNotifications, unreadSiteMessageCount] = await Promise.all([
+  const [clientNotifications, unreadSiteMessageCount, unreadSupportTicketCount] = await Promise.all([
     getCachedClientNotificationBootstrap(res.locals.currentUser || null, {
       method: res.req?.method || 'GET',
       pageScope: params.notificationPageScope || inferNotificationPageScope(view),
     }),
     res.locals.currentUser?.id ? getCachedUnreadSiteMessageCount(res.locals.currentUser.id, res.req?.method || 'GET') : 0,
+    res.locals.currentUser?.id ? getCachedUnreadSupportTicketCount(res.locals.currentUser.id, res.req?.method || 'GET') : 0,
   ]);
   const fontStylesheetUrls = Array.isArray(params.fontStylesheetUrls) ? params.fontStylesheetUrls : [];
 
@@ -155,6 +167,7 @@ async function renderPage(res, view, params = {}) {
         navigation,
         clientNotifications,
         unreadSiteMessageCount,
+        unreadSupportTicketCount,
         fontStylesheetUrls,
         assetUrl,
         assetVersion,

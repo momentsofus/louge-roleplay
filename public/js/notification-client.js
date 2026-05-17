@@ -241,33 +241,55 @@
       });
   }
 
+  function buildClientBugId() {
+    if (window.LougeClientErrorReporter && typeof window.LougeClientErrorReporter.buildClientBugId === 'function') {
+      return window.LougeClientErrorReporter.buildClientBugId();
+    }
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const random = Math.random().toString(16).slice(2, 10).toUpperCase().padEnd(8, '0');
+    return 'BUG-' + date + '-C' + random.slice(0, 7);
+  }
+
+  function buildSupportTarget(options) {
+    const params = new URLSearchParams();
+    const bugId = text(options && options.bugId) || buildClientBugId();
+    if (window.LougeClientErrorReporter && typeof window.LougeClientErrorReporter.report === 'function' && options && options.reason && options.reason !== 'manual') {
+      window.LougeClientErrorReporter.report({
+        ...(options || {}),
+        bugId,
+        errorCode: text(options && options.errorCode) || text(options && options.reason) || 'CLIENT_ERROR',
+        source: text(options && options.source) || 'support-redirect',
+      });
+    }
+    params.set('bugId', bugId);
+    params.set('requestId', text(options && options.requestId) || bugId);
+    params.set('errorCode', text(options && options.errorCode) || text(options && options.reason) || 'CLIENT_ERROR');
+    params.set('from', text(options && options.from) || (window.location ? window.location.href : ''));
+    params.set('occurredAt', new Date().toISOString());
+    return '/support?' + params.toString() + '#new-ticket';
+  }
+
+  function openSupportTicketDraft(options) {
+    window.location.href = buildSupportTarget(options);
+    return true;
+  }
+
   async function showSupport(options) {
-    const local = notifications.find((item) => text(item.notificationType) === 'support');
-    if (local) {
-      return showNotification({ ...local, showOnce: false, forceDisplay: false, displayPosition: 'modal' }, { supportMode: true, ...(options || {}) });
+    if (options && options.reason && options.reason !== 'manual') {
+      return openSupportTicketDraft(options);
     }
-    try {
-      const response = await fetch('/api/support-notification', { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('support notification unavailable');
-      const payload = await response.json();
-      const data = payload && payload.ok && payload.data ? payload.data : payload;
-      const notification = data && data.notification;
-      if (notification) {
-        return showNotification({ ...notification, showOnce: false, forceDisplay: false, displayPosition: 'modal' }, { supportMode: true, ...(options || {}) });
-      }
-    } catch (_) {
-      // fall through to built-in support fallback
-    }
+    const target = buildSupportTarget({ ...(options || {}), reason: 'manual' });
     return showNotification({
-      id: 'support-fallback',
+      id: 'support-ticket-entry',
       title: t('需要客服协助？'),
-      body: t('如果页面报错或当前状态不对，可以使用微信扫码联系客服。'),
+      body: t('遇到报错或页面状态不对时，请提交帮助与反馈工单。系统会自动带上 BUG ID、页面和设备信息。'),
       notificationType: 'support',
       displayPosition: 'modal',
-      supportQrUrl: 'https://work.weixin.qq.com/u/vc4a43a573988025fe?v=5.0.7.68221&bb=66637a4084',
+      actionUrl: target,
+      actionLabel: t('打开帮助与反馈'),
       showOnce: false,
       forceDisplay: false,
-    }, { supportMode: true, ...(options || {}) });
+    }, { supportMode: false, ...(options || {}) });
   }
 
   window.LougeNotifications = {

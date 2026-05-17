@@ -56,7 +56,7 @@
 .branch-switcher-chip.is-active {
   color: #fff7e8;
   border-color: rgba(196, 181, 253, 0.34);
-  background: linear-gradient(135deg, rgba(124, 107, 240, 0.55), rgba(96, 165, 250, 0.34));
+  background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 14px rgba(96, 165, 250, 0.14);
 }
 

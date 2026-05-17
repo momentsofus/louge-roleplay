@@ -146,7 +146,7 @@
 .public-character-head { display: flex; gap: 12px; align-items: center; }
 .public-character-head h2 { margin: 0; font-size: 17px; }
 .public-character-head h2 a { color: inherit; }
-.public-character-head h2 a:hover { color: var(--brand-hover); }
+.public-character-head h2 a:hover { color: var(--text-soft); }
 .public-character-head .character-avatar { margin-bottom: 0; }
 
 .public-character-summary { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }

@@ -2,12 +2,7 @@
 
 .admin-shell { display: grid; gap: 20px; }
 
-.hero-card, .section-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 22px;
-}
+.admin-shell .hero-card, .admin-shell .section-card { padding: 22px; }
 
 .admin-hero { gap: 20px; }
 .admin-hero-copy { display: grid; gap: 6px; align-content: start; }
@@ -31,9 +26,6 @@
   gap: 8px;
   min-width: min(280px, 100%);
 }
-
-.search-field { display: grid; gap: 4px; min-width: 0; margin: 0; }
-.search-field span { color: var(--text-tertiary); font-size: 12px; font-weight: 500; }
 
 .admin-section { display: grid; gap: 14px; }
 
@@ -102,7 +94,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 14px;
-  border-left: 2px solid var(--brand);
+  border-left: 2px solid var(--border-hover);
 }
 .metric:nth-child(2) { border-left-color: var(--accent-green); }
 .metric:nth-child(3) { border-left-color: var(--accent-blue); }

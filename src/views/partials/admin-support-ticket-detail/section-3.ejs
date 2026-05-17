@@ -1,0 +1,50 @@
+<section class="section-card admin-section">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Triage</p>
+        <h2><%= t('更新工单属性') %></h2>
+      </div>
+    </div>
+    <form method="post" action="/admin/support-tickets/<%= ticket.id %>/update" class="admin-form-grid">
+      <label><%= t('状态') %>
+        <select name="status">
+          <option value="open" <%= ticket.status === 'open' ? 'selected' : '' %>><%= t('新建') %></option>
+          <option value="pending_admin" <%= ticket.status === 'pending_admin' ? 'selected' : '' %>><%= t('待管理员处理') %></option>
+          <option value="pending_user" <%= ticket.status === 'pending_user' ? 'selected' : '' %>><%= t('待用户补充') %></option>
+          <option value="resolved" <%= ticket.status === 'resolved' ? 'selected' : '' %>><%= t('已解决') %></option>
+          <option value="closed" <%= ticket.status === 'closed' ? 'selected' : '' %>><%= t('已关闭') %></option>
+        </select>
+      </label>
+      <label><%= t('优先级') %>
+        <select name="priority">
+          <option value="urgent" <%= ticket.priority === 'urgent' ? 'selected' : '' %>><%= t('紧急') %></option>
+          <option value="high" <%= ticket.priority === 'high' ? 'selected' : '' %>><%= t('高') %></option>
+          <option value="normal" <%= ticket.priority === 'normal' ? 'selected' : '' %>><%= t('普通') %></option>
+          <option value="low" <%= ticket.priority === 'low' ? 'selected' : '' %>><%= t('低') %></option>
+        </select>
+      </label>
+      <label><%= t('分类') %>
+        <select name="category">
+          <option value="bug" <%= ticket.category === 'bug' ? 'selected' : '' %>><%= t('故障/报错') %></option>
+          <option value="account" <%= ticket.category === 'account' ? 'selected' : '' %>><%= t('账号与登录') %></option>
+          <option value="billing" <%= ticket.category === 'billing' ? 'selected' : '' %>><%= t('套餐/额度') %></option>
+          <option value="model" <%= ticket.category === 'model' ? 'selected' : '' %>><%= t('模型与回复') %></option>
+          <option value="content" <%= ticket.category === 'content' ? 'selected' : '' %>><%= t('内容/角色卡') %></option>
+          <option value="suggestion" <%= ticket.category === 'suggestion' ? 'selected' : '' %>><%= t('建议反馈') %></option>
+          <option value="other" <%= ticket.category === 'other' ? 'selected' : '' %>><%= t('其他') %></option>
+        </select>
+      </label>
+      <label><%= t('指派给') %>
+        <select name="assignedAdminUserId">
+          <option value=""><%= t('未指派') %></option>
+          <option value="me"><%= t('指派给我') %></option>
+          <% adminUsers.forEach(user => { %>
+            <option value="<%= user.id %>" <%= Number(ticket.assigned_admin_user_id || 0) === Number(user.id) ? 'selected' : '' %>>#<%= user.id %> <%= user.username %></option>
+          <% }) %>
+        </select>
+      </label>
+      <div class="toolbar-row toolbar-row--admin admin-form-grid__wide">
+        <button type="submit"><%= t('保存属性') %></button>
+      </div>
+    </form>
+  </section>

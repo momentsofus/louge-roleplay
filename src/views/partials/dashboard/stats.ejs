@@ -1,0 +1,35 @@
+<section class="dashboard-stats">
+    <article class="stat-card">
+      <span>我的角色</span>
+      <strong><%= formatNum(characterList.length) %></strong>
+      <small><%= t('公开 {publicCount} / 私有 {privateCount}', { publicCount: publicCharacterCount, privateCount: privateCharacterCount }) %></small>
+    </article>
+    <article class="stat-card">
+      <span>累计会话</span>
+      <strong><%= formatNum(conversationList.length) %></strong>
+      <small><%= latestConversation ? t('最近更新：{updatedAt}', { updatedAt: latestConversation.display_updated_at || latestConversation.updated_at }) : '还没有会话' %></small>
+    </article>
+    <article class="stat-card">
+      <span><%= t('未读站内信') %></span>
+      <strong><%= unreadSiteMessages %></strong>
+      <small><%= unreadSiteMessages > 0 ? t('有新的站内信待查看') : t('暂无未读站内信') %></small>
+    </article>
+    <article class="stat-card">
+      <span><%= t('工单新消息') %></span>
+      <strong><%= unreadSupportTickets %></strong>
+      <small><%= unreadSupportTickets > 0 ? t('有新的工单消息待查看') : t('暂无工单新消息') %></small>
+    </article>
+    <article class="stat-card stat-card--plan">
+      <span>当前权益</span>
+      <strong><%= hasSubscription ? subscription.plan_name : t('未配置') %></strong>
+      <% if (subscriptionDescription) { %>
+        <small class="stat-card-description"><%= subscriptionDescription %></small>
+      <% } %>
+      <small><%= hasSubscription ? t('计费：{billingMode} · {count}个权益包', { billingMode: subscription.billing_mode, count: entitlementInstances.length || 1 }) : t('需要管理员先为你开通权益') %></small>
+    </article>
+    <article class="stat-card">
+      <span>请求使用率</span>
+      <strong><%= requestUsagePercent %>%</strong>
+      <small><%= hasQuota ? t('剩余请求：{count}', { count: formatNum(quota.remainingRequests) }) : '暂无配额快照' %></small>
+    </article>
+  </section>

@@ -4,21 +4,15 @@
  */
 
 function registerAdminDashboardRoutes(app, ctx) {
-  const { requireAdmin, listPlans, listUsersWithPlans, getAdminOverview, getLlmRuntimeQueueState, renderPage } = ctx;
+  const { requireAdmin, getAdminOverview, getLlmRuntimeQueueState, renderPage } = ctx;
 
   app.get('/admin', requireAdmin, async (req, res, next) => {
     try {
-      const [overview, users, plans] = await Promise.all([
-        getAdminOverview({ runtimeQueueState: getLlmRuntimeQueueState ? getLlmRuntimeQueueState() : null }),
-        listUsersWithPlans(),
-        listPlans(),
-      ]);
-
+      const overview = await getAdminOverview({ runtimeQueueState: getLlmRuntimeQueueState ? getLlmRuntimeQueueState() : null });
       renderPage(res, 'admin', {
-        title: '管理员后台',
+        title: '系统总览 · 管理员后台',
         overview,
-        users,
-        plans,
+        activeAdminNav: 'dashboard',
       });
     } catch (error) {
       next(error);

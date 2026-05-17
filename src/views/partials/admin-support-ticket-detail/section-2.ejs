@@ -1,0 +1,22 @@
+<section class="section-card admin-section support-ticket-summary-panel">
+    <div class="support-ticket-summary-grid support-ticket-summary-grid--admin">
+      <div><span><%= t('工单编号') %></span><strong><%= ticket.ticket_code %></strong></div>
+      <% if (ticket.bug_id) { %><div><span>BUG ID</span><strong><a href="<%= ticket.bugLogUrl %>"><%= ticket.bug_id %></a></strong></div><% } %>
+      <div><span><%= t('状态') %></span><strong><%= t(ticket.statusLabel) %></strong></div>
+      <div><span><%= t('优先级') %></span><strong><%= t(ticket.priorityLabel) %></strong></div>
+      <div><span><%= t('分类') %></span><strong><%= t(ticket.categoryLabel) %></strong></div>
+      <div><span><%= t('用户') %></span><strong>#<%= ticket.user_id %> <%= ticket.username || '' %> <%= ticket.public_id ? '(' + ticket.public_id + ')' : '' %></strong></div>
+      <div><span><%= t('用户状态') %></span><strong><%= ticket.user_status || '—' %></strong></div>
+      <div><span><%= t('联系方式') %></span><strong><%= ticket.contact_method || ticket.email || ticket.phone || '—' %></strong></div>
+      <div><span><%= t('指派') %></span><strong><%= ticket.assigned_admin_username || t('未指派') %></strong></div>
+      <div><span><%= t('创建时间') %></span><strong><%= formatDate(ticket.created_at) %></strong></div>
+      <div><span><%= t('最近用户消息') %></span><strong><%= formatDate(ticket.last_user_message_at) %></strong></div>
+      <div><span><%= t('最近管理员回复') %></span><strong><%= formatDate(ticket.last_admin_message_at) %></strong></div>
+      <div><span><%= t('满意度') %></span><strong><%= ticket.satisfaction_rating ? ticket.satisfaction_rating + '/5' : '—' %></strong></div>
+      <% if (ticket.related_url) { %><div><span><%= t('相关页面') %></span><strong><a href="<%= ticket.related_url %>" target="_blank" rel="noopener noreferrer"><%= ticket.related_url %></a></strong></div><% } %>
+      <% if (ticket.request_id) { %><div><span><%= t('请求编号') %></span><strong><%= ticket.request_id %></strong></div><% } %>
+      <% if (ticket.bug_occurred_at) { %><div><span><%= t('发生时间') %></span><strong><%= formatDate(ticket.bug_occurred_at) %></strong></div><% } %>
+      <% if (ticket.environment) { %><div class="support-ticket-summary-grid__wide"><span><%= t('环境信息') %></span><strong><%= ticket.environment %></strong></div><% } %>
+      <% if (ticket.satisfaction_comment) { %><div class="support-ticket-summary-grid__wide"><span><%= t('评价备注') %></span><strong><%= ticket.satisfaction_comment %></strong></div><% } %>
+    </div>
+  </section>

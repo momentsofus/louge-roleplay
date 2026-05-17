@@ -1,0 +1,111 @@
+/* @file public/styles/site-pages/02-forms.css
+   @description 全站表单与输入控件系统：只放通用 field/input/select/textarea/message 视觉，页面文件保留布局差异。 */
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+input, textarea, select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(8, 8, 14, 0.52);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+textarea {
+  min-height: 96px;
+  padding: 12px 14px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+select {
+  cursor: pointer;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+input:hover, textarea:hover, select:hover {
+  border-color: var(--border-hover);
+  background: rgba(10, 10, 18, 0.66);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(10, 10, 18, 0.74);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.055);
+}
+
+input:disabled, textarea:disabled, select:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--text-soft);
+}
+
+input[type="file"] {
+  cursor: pointer;
+}
+
+.field-group, .feedback-field-group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-message {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  background: rgba(96, 165, 250, 0.06);
+  color: var(--accent-blue);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+.search-field span {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .field-grid, .field-grid--two { grid-template-columns: 1fr; }
+}
