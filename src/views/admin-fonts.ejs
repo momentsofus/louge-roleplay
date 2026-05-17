@@ -107,7 +107,7 @@
               <p><%= font.preview_text %></p>
             </div>
 
-            <form class="settings-form" method="POST" action="/admin/fonts/<%= font.id %>">
+            <form id="fontSaveForm<%= font.id %>" class="settings-form" method="POST" action="/admin/fonts/<%= font.id %>">
               <div class="field-grid field-grid--two">
                 <div class="field-group">
                   <label for="fontName<%= font.id %>">字体名称</label>
@@ -143,13 +143,12 @@
                   <input id="fontSort<%= font.id %>" name="sortOrder" type="number" step="1" value="<%= font.sort_order %>" />
                 </div>
               </div>
-              <div class="settings-form-actions settings-form-actions--split">
-                <button class="submit-btn" type="submit">保存字体</button>
-              </div>
             </form>
-            <form class="profile-danger-form" method="POST" action="/admin/fonts/<%= font.id %>/delete" data-confirm-message="确定删除这个字体？已选择它的用户会回到默认字体。">
-              <button class="text-danger-btn" type="submit">删除字体</button>
-            </form>
+            <form id="fontDeleteForm<%= font.id %>" class="profile-danger-form" method="POST" action="/admin/fonts/<%= font.id %>/delete" data-confirm-message="确定删除这个字体？已选择它的用户会回到默认字体。"></form>
+            <div class="font-admin-actions">
+              <button class="submit-btn" type="submit" form="fontSaveForm<%= font.id %>">保存字体</button>
+              <button class="text-danger-btn" type="submit" form="fontDeleteForm<%= font.id %>">删除字体</button>
+            </div>
           </article>
         <% }) %>
       </section>

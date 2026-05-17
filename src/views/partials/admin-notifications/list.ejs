@@ -1,0 +1,18 @@
+<section class="section-card admin-section">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Rules</p>
+      <h2><%= t('现有站内通知') %></h2>
+      <p class="muted-text"><%= t('按启用状态、优先级和创建顺序排序。客服入口已从列表中拆出去单独管理。') %></p>
+    </div>
+  </div>
+
+  <div class="admin-list">
+    <% if (!notifications.length) { %>
+      <p class="muted-text"><%= t('还没有站内通知。') %></p>
+    <% } %>
+    <% notifications.forEach(notification => { %>
+      <%- include('notification-item', { notification, displayScopeOptions, notificationHasScope, scopeLabel }) %>
+    <% }) %>
+  </div>
+</section>

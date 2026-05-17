@@ -10,20 +10,19 @@
     <p class="feedback-copy"><%= message %></p>
     <div class="feedback-copy feedback-support-hint">
       <strong><%= t('需要帮忙？') %></strong>
-      <% if (typeof supportNotification !== 'undefined' && supportNotification) { %>
-        <span><%= supportNotification.body || t('如果这个问题反复出现，可以微信扫码联系客服处理。') %></span>
-      <% } else { %>
-        <span><%= t('如果这个问题反复出现，可以微信扫码联系客服，并把请求编号一并发给工作人员。') %></span>
-      <% } %>
+      <span><%= t('系统已经生成错误追踪编号。点击下方按钮会跳转到帮助与反馈，并自动填好工单草稿。') %></span>
     </div>
     <div class="feedback-meta">
       <div class="feedback-code"><strong>错误码</strong><%= errorCode %></div>
+      <% if (typeof bugId !== 'undefined' && bugId) { %>
+        <div class="feedback-request-id"><strong>BUG ID</strong><%= bugId %></div>
+      <% } %>
       <% if (requestId) { %>
         <div class="feedback-request-id"><strong>请求编号</strong><%= requestId %></div>
       <% } %>
     </div>
     <div class="feedback-actions">
-      <button type="button" class="feedback-back-link" data-open-support data-support-reason="error-page">微信扫码联系客服</button>
+      <a class="feedback-back-link" href="/support?bugId=<%= encodeURIComponent((typeof bugId !== 'undefined' && bugId) ? bugId : (requestId || '')) %>&errorCode=<%= encodeURIComponent(errorCode || '') %>&requestId=<%= encodeURIComponent(requestId || '') %>&from=<%= encodeURIComponent(typeof originalUrl !== 'undefined' ? originalUrl : '') %>#new-ticket"><%= t('提交自动填好的工单') %></a>
       <a class="feedback-back-link" href="/">回到首页</a>
     </div>
   </div>

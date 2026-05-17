@@ -1,0 +1,79 @@
+<script nonce="<%= cspNonce || '' %>">
+  (() => {
+    const input = document.getElementById('cards');
+    const panel = document.querySelector('[data-import-file-panel]');
+    const count = document.querySelector('[data-import-file-count]');
+    const list = document.querySelector('[data-import-file-list]');
+    const clear = document.querySelector('[data-import-file-clear]');
+    if (!input || !panel || !count || !list || typeof DataTransfer === 'undefined') return;
+
+    const t = window.AI_ROLEPLAY_I18N?.t || ((key, vars = {}) => String(key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? `{${name}}`));
+    const selected = new Map();
+    const fileKey = (file) => [file.name, file.size, file.lastModified].join('::');
+    const formatFileSize = (size) => {
+      if (!Number.isFinite(size) || size <= 0) return '0 KB';
+      if (size >= 1024 * 1024) return `${(size / 1024 / 1024).toFixed(1)} MB`;
+      return `${Math.ceil(size / 1024)} KB`;
+    };
+    const syncInputFiles = () => {
+      const transfer = new DataTransfer();
+      selected.forEach((file) => transfer.items.add(file));
+      input.files = transfer.files;
+      input.required = selected.size === 0;
+    };
+    const renderSelectedFiles = () => {
+      panel.hidden = selected.size === 0;
+      count.textContent = t('已选择 {count} 个文件', { count: selected.size });
+      list.innerHTML = '';
+      selected.forEach((file, key) => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        const meta = document.createElement('small');
+        const remove = document.createElement('button');
+        name.textContent = file.name;
+        meta.textContent = formatFileSize(file.size);
+        remove.type = 'button';
+        remove.textContent = t('移除');
+        remove.addEventListener('click', () => {
+          selected.delete(key);
+          syncInputFiles();
+          renderSelectedFiles();
+        });
+        item.append(name, meta, remove);
+        list.append(item);
+      });
+    };
+
+    input.addEventListener('change', () => {
+      Array.from(input.files || []).forEach((file) => selected.set(fileKey(file), file));
+      syncInputFiles();
+      renderSelectedFiles();
+    });
+
+    clear?.addEventListener('click', () => {
+      selected.clear();
+      syncInputFiles();
+      renderSelectedFiles();
+    });
+  })();
+
+  document.getElementById('tavernImportConfirmForm')?.addEventListener('submit', (event) => {
+    const items = Array.from(document.querySelectorAll('[data-import-item]')).map((card) => {
+      const raw = { index: Number(card.getAttribute('data-index') || 0), ok: card.getAttribute('data-ok') === '1' };
+      const field = (name) => card.querySelector(`[data-field="${name}"]`);
+      if (!raw.ok) return { ...raw, selected: false };
+      return {
+        ...raw,
+        selected: Boolean(field('selected')?.checked),
+        name: field('name')?.value || '',
+        summary: field('summary')?.value || '',
+        tags: field('tags')?.value || '',
+        visibility: field('visibility')?.value || 'public',
+        isNsfw: field('isNsfw')?.value === '1',
+        duplicateAction: field('duplicateAction')?.value || 'copy',
+        duplicateId: Number(card.getAttribute('data-duplicate-id') || 0) || null,
+      };
+    });
+    document.getElementById('adjustmentsJson').value = JSON.stringify(items);
+  });
+</script>

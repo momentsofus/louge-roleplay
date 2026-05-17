@@ -1,0 +1,24 @@
+<section class="section-card admin-section">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Comments</p>
+        <h2><%= t('最新评论') %></h2>
+      </div>
+    </div>
+
+    <div class="admin-log-list">
+      <% if (!detail.recentComments.length) { %>
+        <div class="empty-state"><strong><%= t('还没有评论') %></strong></div>
+      <% } %>
+      <% detail.recentComments.forEach(comment => { %>
+        <% const commentOwner = comment.nickname ? `${comment.username}（${comment.nickname}）` : comment.username; %>
+        <article class="admin-character-comment-card">
+          <div class="toolbar-row toolbar-row--between">
+            <strong><%= commentOwner %></strong>
+            <span class="meta-chip"><%= comment.status %> · <%= comment.display_created_at %></span>
+          </div>
+          <p><%= comment.body %></p>
+        </article>
+      <% }) %>
+    </div>
+  </section>

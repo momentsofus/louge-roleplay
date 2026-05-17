@@ -1,0 +1,134 @@
+<section class="section-card admin-section">
+    <%- include('../admin-subnav', { activeAdminNav: 'logs' }) %>
+
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Filters</p>
+        <h2><%= t('筛选条件') %></h2>
+        <p class="muted-text"><%= t('可按等级、文件、错误类型、函数名和日期筛选；留空则不过滤。') %></p>
+      </div>
+    </div>
+
+    <form class="admin-log-filter" method="get" action="/admin/logs">
+      <label>
+        <%= t('日期') %>
+        <input type="date" name="date" value="<%= logResult.filters.date %>" />
+      </label>
+      <label>
+        <%= t('等级') %>
+        <select name="level">
+          <option value=""><%= t('全部等级') %></option>
+          <% logResult.levels.forEach(level => { %>
+            <option value="<%= level %>" <%= logResult.filters.level === level ? 'selected' : '' %>><%= level %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>
+        <%= t('文件报错') %>
+        <input list="log-source-files" type="search" name="file" value="<%= logResult.filters.file %>" placeholder="<%= t('如 src/routes/web-routes.js') %>" />
+      </label>
+      <label>
+        <%= t('类型报错') %>
+        <input list="log-error-types" type="search" name="errorType" value="<%= logResult.filters.errorType %>" placeholder="<%= t('如 TypeError / SyntaxError') %>" />
+      </label>
+      <label>
+        <%= t('函数报错') %>
+        <input list="log-function-names" type="search" name="functionName" value="<%= logResult.filters.functionName %>" placeholder="<%= t('如 renderPage') %>" />
+      </label>
+      <label>
+        <%= t('关键词') %>
+        <input type="search" name="q" value="<%= logResult.filters.q || '' %>" placeholder="BUG ID / requestId / 文本" />
+      </label>
+      <label>
+        <%= t('每页') %>
+        <select name="pageSize">
+          <% [25, 50, 100, 200].forEach(size => { %>
+            <option value="<%= size %>" <%= Number(logResult.pageSize) === size ? 'selected' : '' %>><%= size %></option>
+          <% }) %>
+        </select>
+      </label>
+      <div class="toolbar-row toolbar-row--admin admin-log-filter-actions">
+        <button type="submit"><%= t('查询日志') %></button>
+        <a class="quick-link" href="/admin/logs"><%= t('清空筛选') %></a>
+      </div>
+    </form>
+
+    <datalist id="log-source-files">
+      <% logResult.sourceFiles.forEach(item => { %><option value="<%= item %>"></option><% }) %>
+    </datalist>
+    <datalist id="log-error-types">
+      <% logResult.errorTypes.forEach(item => { %><option value="<%= item %>"></option><% }) %>
+    </datalist>
+    <datalist id="log-function-names">
+      <% logResult.functionNames.forEach(item => { %><option value="<%= item %>"></option><% }) %>
+    </datalist>
+
+    <details class="admin-fold">
+      <summary><%= t('扫描到的日志文件') %></summary>
+      <div class="admin-fold-body">
+        <div class="admin-log-file-list">
+          <% logResult.scannedFiles.forEach(file => { %>
+            <span class="meta-chip">
+              <strong><%= file.name %></strong>
+              <%= file.type %>
+              · <%= Math.ceil(file.size / 1024) %> KB
+              <%= file.truncated ? t('· 已按尾部截取') : '' %>
+            </span>
+          <% }) %>
+          <% if (!logResult.scannedFiles.length) { %>
+            <span class="muted-text"><%= t('还没有日志文件。') %></span>
+          <% } %>
+        </div>
+      </div>
+    </details>
+  </section>
+
+
+  <% if (logResult.bugContext && logResult.bugContext.bugId) { %>
+    <section class="section-card admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">BUG Context</p>
+          <h2><%= t('BUG 发生前后上下文') %></h2>
+          <p class="muted-text"><%= t('工单提交是事故之后的记录；这里按 BUGID 反查发生页面、时间和 IP，并额外展示 BUG 出现前后的相关请求/错误日志，过滤掉管理员日志页和轮询噪音。') %></p>
+        </div>
+      </div>
+      <div class="admin-log-meta-grid">
+        <span><strong>BUG ID</strong><%= logResult.bugContext.bugId %></span>
+        <span><strong><%= t('相关 IP') %></strong><%= (logResult.bugContext.hints && logResult.bugContext.hints.ips || []).join(', ') || '—' %></span>
+        <span><strong><%= t('相关页面') %></strong><%= (logResult.bugContext.hints && logResult.bugContext.hints.relatedPaths || []).slice(0, 3).join(' / ') || '—' %></span>
+        <span><strong><%= t('上下文条数') %></strong><%= logResult.bugContext.entries.length %></span>
+      </div>
+
+      <% if (!logResult.bugContext.entries.length) { %>
+        <div class="empty-state">
+          <strong><%= t('没有找到 BUG 前后的相关上下文') %></strong>
+          <span class="muted-text"><%= t('这通常说明当时只生成了客户端 BUGID，但没有同步上报真实异常；新版会额外写入 Client diagnostic report。') %></span>
+        </div>
+      <% } %>
+
+      <div class="admin-log-list">
+        <% logResult.bugContext.entries.forEach(entry => { %>
+          <details class="admin-item admin-log-entry" <%= entry.level === 'error' ? 'open' : '' %>>
+            <summary>
+              <div class="admin-item-main">
+                <span class="pill pill--level pill--level-<%= entry.level %>"><%= entry.level %></span>
+                <strong><%= entry.message %></strong>
+                <% if (entry.errorType) { %><span class="pill"><%= entry.errorType %></span><% } %>
+              </div>
+              <div class="admin-item-meta">
+                <span class="meta-chip"><%= entry.displayTime %></span>
+                <span class="meta-chip"><%= entry.logFile %>:<%= entry.lineNumber %></span>
+              </div>
+            </summary>
+            <div class="admin-item-body">
+              <% if (entry.metaText) { %>
+                <pre class="admin-log-pre"><%= entry.metaText %></pre>
+              <% } %>
+              <pre class="admin-log-pre"><%= entry.raw %></pre>
+            </div>
+          </details>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>

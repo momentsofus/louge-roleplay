@@ -1,0 +1,20 @@
+<section class="section-card admin-section">
+    <div class="section-heading"><h2>最近流水</h2></div>
+    <% if (ledger.length) { %>
+      <div class="admin-list">
+        <% ledger.slice(0, 30).forEach((entry) => { %>
+          <div class="admin-item admin-item--compact">
+            <div class="admin-item-main">
+              <strong><span class="pill"><%= entry.event_type %></span></strong>
+              <span class="meta-chip"><%= entry.delta_amount > 0 ? '+' : '' %><%= entry.delta_amount %></span>
+              <span class="meta-chip">余额 <%= entry.balance_after %></span>
+              <% if (entry.note) { %><span class="muted-text"><%= entry.note %></span><% } %>
+            </div>
+            <div class="admin-item-meta"><span class="meta-chip"><%= entry.created_at %></span></div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state"><strong>没有流水记录</strong></div>
+    <% } %>
+  </section>

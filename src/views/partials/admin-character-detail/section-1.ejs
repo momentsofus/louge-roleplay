@@ -1,0 +1,20 @@
+<section class="hero-card admin-hero admin-character-detail-hero">
+    <div class="admin-hero-copy">
+      <p class="section-kicker">Character Detail</p>
+      <h1><%= character.name %></h1>
+      <p class="muted-text"><%= character.summary || t('这个角色还没有写简介。') %></p>
+      <div class="toolbar-row toolbar-row--admin">
+        <a class="quick-link" href="/admin/characters"><%= t('返回角色卡列表') %></a>
+        <a class="quick-link" href="/admin/conversations?characterId=<%= character.id %>"><%= t('查看全部对话') %></a>
+        <% if (character.visibility === 'public' && character.status === 'published') { %>
+          <a class="quick-link" href="/characters/public/<%= character.id %>" target="_blank" rel="noopener"><%= t('打开公开页') %></a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="metrics metrics--compact">
+      <div class="metric"><strong><%= character.conversation_count %></strong><span><%= t('关联对话') %></span></div>
+      <div class="metric"><strong><%= character.message_count %></strong><span><%= t('消息总数') %></span></div>
+      <div class="metric"><strong><%= character.like_count %></strong><span><%= t('点赞') %></span></div>
+    </div>
+  </section>

@@ -9,6 +9,7 @@ const { registerAdminPlanRoutes } = require('./admin/plan-routes');
 const { registerAdminProviderRoutes } = require('./admin/provider-routes');
 const { registerAdminNotificationRoutes } = require('./admin/notification-routes');
 const { registerAdminSiteMessageRoutes } = require('./admin/site-message-routes');
+const { registerAdminSupportTicketRoutes } = require('./admin/support-ticket-routes');
 const { registerAdminFontRoutes } = require('./admin/font-routes');
 const { registerAdminPromptRoutes } = require('./admin/prompt-routes');
 const { registerAdminLogRoutes } = require('./admin/log-routes');
@@ -23,6 +24,7 @@ function registerAdminRoutes(app, ctx) {
   registerAdminProviderRoutes(app, ctx);
   registerAdminNotificationRoutes(app, ctx);
   registerAdminSiteMessageRoutes(app, ctx);
+  registerAdminSupportTicketRoutes(app, ctx);
   registerAdminFontRoutes(app, ctx);
   registerAdminPromptRoutes(app, ctx);
   registerAdminLogRoutes(app, ctx);

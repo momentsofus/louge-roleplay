@@ -1,0 +1,28 @@
+/* @file public/styles/site-pages/chat-polish/50-streaming.css
+   @description 聊天消息进入、错误提示与流式光标动画。 */
+
+.bubble {
+  animation: fadeIn var(--duration-normal) var(--ease-out) both;
+}
+
+.chat-error-banner {
+  animation: slideUp var(--duration-normal) var(--ease-out) both;
+}
+
+.bubble-text-streaming-tail {
+  display: inline-block;
+  color: var(--text-soft);
+}
+
+.bubble-text-streaming-tail::after {
+  content: '|';
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--text-soft);
+  animation: caretBlink 1s steps(1, end) infinite;
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}

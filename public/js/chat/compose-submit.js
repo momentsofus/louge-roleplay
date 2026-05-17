@@ -93,7 +93,13 @@
           ? t('生成中断，已保留这段回复。')
           : (error && error.message ? String(t(error.message)) : t('AI 回复失败，请稍后重试。'));
         if (!isAbortError && window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-          window.LougeNotifications.showSupport({ reason: 'chat-exception' });
+          window.LougeNotifications.showSupport({
+            reason: 'chat-exception',
+            bugId: error && error.bugId ? error.bugId : '',
+            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            endpoint: streamEndpoint || '',
+            error,
+          });
         }
         if (streamBubble && streamBubble.rich) {
           setBubbleFinalState(streamBubble, fallbackMessage, {

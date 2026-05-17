@@ -1,0 +1,51 @@
+<aside class="chat-side chat-side--assistant">
+    <section class="sidebar-card character-card">
+      <% if (conversation.avatar_image_path) { %>
+        <div class="sidebar-character-avatar"><img src="<%= conversation.avatar_image_path %>" alt="<%= conversation.character_name %>" loading="lazy" decoding="async" /></div>
+      <% } %>
+      <p class="eyebrow"><%= t('角色') %></p>
+      <h2><%= conversation.character_name %></h2>
+      <p><%= conversation.character_summary %></p>
+      <% if (conversation.composed_system_prompt) { %>
+        <div class="chat-meta chat-meta--spaced">
+          <span class="meta-pill"><%= t('已启用角色规则') %></span>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (chatModelSelector && chatModelSelector.options && chatModelSelector.options.length) { %>
+      <details class="sidebar-details">
+        <summary><%= t('回应风格') %></summary>
+        <div class="sidebar-details-body">
+          <p class="mini-note"><%= t('选择不同回应风格。真实模型 ID 不会展示在前台。') %></p>
+          <form method="POST" action="/chat/<%= conversation.id %>/model">
+            <div class="mode-option-list">
+              <% chatModelSelector.options.forEach((option, index) => { %>
+                <label class="mode-option <%= (conversation.selected_model_mode || 'standard') === option.mode ? 'active' : '' %>">
+                  <input type="radio" name="modelMode" value="<%= option.mode %>" <%= (conversation.selected_model_mode || 'standard') === option.mode ? 'checked' : '' %> />
+                  <div>
+                    <div><strong><%= index + 1 %>. <%= option.label %></strong></div>
+                    <% if (option.description) { %><div class="mini-note"><%= option.description %></div><% } %>
+                    <div class="mini-note">
+                      <%= t('计费倍率') %>：<%= t('请求') %> ×<%= option.requestMultiplier %> · <%= t('文字额度') %> ×<%= option.tokenMultiplier %>
+                    </div>
+                  </div>
+                </label>
+              <% }) %>
+            </div>
+            <button class="inline-btn primary" type="submit"><%= t('保存回应风格') %></button>
+          </form>
+        </div>
+      </details>
+    <% } %>
+
+    <section class="sidebar-card compact help-card">
+      <h2><%= t('怎么用') %></h2>
+      <ul>
+        <li><%= t('想继续：直接输入并发送。') %></li>
+        <li><%= t('不满意回复：点 AI 消息旁边的“重新生成”。') %></li>
+        <li><%= t('刚才说错了：点你的消息旁边的“修改并重发”。') %></li>
+        <li><%= t('需要改一段后续：在对应消息的“⋯”里选择“从这里重写”。') %></li>
+      </ul>
+    </section>
+  </aside>

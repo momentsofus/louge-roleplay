@@ -9,6 +9,8 @@ const { registerAuthSessionRoutes } = require('./auth/session-routes');
 const { registerAuthDashboardRoutes } = require('./auth/dashboard-routes');
 const { registerAuthProfileRoutes } = require('./auth/profile-routes');
 const { registerAuthSiteMessageRoutes } = require('./auth/site-message-routes');
+const { registerAuthSupportTicketRoutes } = require('./auth/support-ticket-routes');
+const { registerAuthClientErrorReportRoutes } = require('./auth/client-error-report-routes');
 const { registerAuthConversationManagementRoutes } = require('./auth/conversation-management-routes');
 
 function registerAuthRoutes(app, ctx) {
@@ -19,6 +21,8 @@ function registerAuthRoutes(app, ctx) {
   registerAuthConversationManagementRoutes(app, ctx);
   registerAuthProfileRoutes(app, ctx);
   registerAuthSiteMessageRoutes(app, ctx);
+  registerAuthClientErrorReportRoutes(app, ctx);
+  registerAuthSupportTicketRoutes(app, ctx);
 }
 
 module.exports = { registerAuthRoutes };

@@ -106,6 +106,7 @@ function createNdjsonResponder(req, res) {
       cleanup();
       logger.debug('[chat-stream] NDJSON write skipped after stream error', {
         requestId: req.requestId,
+        bugId: req.bugId || req.res?.locals?.bugId,
         error: error.message,
       });
       return false;
@@ -146,10 +147,23 @@ function createNdjsonResponder(req, res) {
       }
     },
     fail: (error) => {
+      const bugId = req.bugId || res.locals?.bugId || '';
+      logger.error('Chat stream request failed', {
+        requestId: req.requestId,
+        bugId,
+        method: req.method,
+        path: req.path,
+        error: error?.message || String(error || ''),
+        stack: error?.stack,
+        conversationId: req.params?.conversationId,
+        userId: req.session?.user?.id,
+      });
       if (!res.writableEnded) {
         safeWrite({
           type: 'error',
           message: mapLlmErrorToUserMessage(error),
+          bugId,
+          requestId: req.requestId,
         });
         res.end();
       }

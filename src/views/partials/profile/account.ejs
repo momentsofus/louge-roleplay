@@ -1,0 +1,14 @@
+<section class="profile-section">
+        <div class="profile-section-head">
+          <h2>账号信息</h2>
+          <p>修改用户名，不限三位以上，保持非空且不重名即可。</p>
+        </div>
+
+        <form method="POST" action="/profile" class="profile-form">
+          <input type="hidden" name="action" value="username" />
+          <div class="profile-form-row">
+            <input name="username" maxlength="50" required value="<%= currentName %>" placeholder="输入想使用的用户名" class="profile-input" />
+            <button class="submit-btn" type="submit">保存</button>
+          </div>
+        </form>
+      </section>

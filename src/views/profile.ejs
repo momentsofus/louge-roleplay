@@ -1,5 +1,5 @@
 <!-- @file src/views/profile.ejs
-     @description 个人资料页模板。调用说明：GET/POST /profile 渲染与处理用户名、联系方式、密码更新。
+     @description 个人资料页。
 -->
 <%
   const currentName = user?.username || '';
@@ -10,348 +10,40 @@
   const emailVerifiedText = user?.email_verified ? '已验证' : '未验证';
   const phoneVerifiedText = user?.phone_verified ? '已验证' : '未验证';
   const joinedAt = user?.created_at || '—';
-  const emailStatusClass = user?.email_verified ? 'status-pill status-pill--ok' : 'status-pill status-pill--muted';
-  const phoneStatusClass = user?.phone_verified ? 'status-pill status-pill--ok' : 'status-pill status-pill--muted';
+  const emailVerified = user?.email_verified;
+  const phoneVerified = user?.phone_verified;
   const statusClass = formStatus ? `form-message form-message--${formStatus}` : 'form-message';
   const replyLengthPreference = ['low', 'medium', 'high'].includes(String(user?.reply_length_preference || ''))
-    ? String(user.reply_length_preference)
-    : 'medium';
+    ? String(user.reply_length_preference) : 'medium';
   const chatVisibleMessageCount = Math.max(4, Math.min(80, Number.parseInt(String(user?.chat_visible_message_count || '8'), 10) || 8));
   const availableChatFonts = Array.isArray(typeof fonts !== 'undefined' ? fonts : []) ? fonts : [];
   const selectedChatFontId = Number(user?.chat_font_id || 0) || 0;
+  const showNsfw = Number(user?.show_nsfw || 0) === 1;
+  const accountInitial = currentName.slice(0, 1).toUpperCase() || 'L';
 %>
 
 <div class="profile-shell">
-  <section class="profile-hero-card">
-    <div class="profile-identity">
-      <div class="profile-avatar" aria-hidden="true"><%= currentName.slice(0, 1).toUpperCase() || 'L' %></div>
-      <div class="profile-identity-copy">
-        <div class="section-kicker">Profile</div>
-        <h1>个人资料</h1>
-        <p>管理登录身份、联系方式和安全设置。用户名只做唯一性校验，用户 ID 由系统随机生成。</p>
-        <div class="profile-actions">
-          <a class="quick-link" href="/dashboard">回控制台</a>
-          <a class="quick-link" href="/characters/new">新建角色</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="profile-id-card">
-      <span>唯一用户 ID</span>
-      <strong><%= publicId %></strong>
-      <small>三位起步 · 随机生成 · 无固定上限</small>
-    </div>
-  </section>
+  <%- include('partials/profile/hero', { accountInitial, currentName, currentRole, joinedAt, publicId }) %>
 
   <% if (formMessage) { %>
     <div class="<%= statusClass %>"><%= formMessage %></div>
   <% } %>
 
-  <section class="profile-overview panel">
-    <div class="profile-overview-item">
-      <span>当前用户名</span>
-      <strong><%= currentName %></strong>
-    </div>
-    <div class="profile-overview-item">
-      <span>账号身份</span>
-      <strong><%= currentRole %></strong>
-    </div>
-    <div class="profile-overview-item">
-      <span>注册时间</span>
-      <strong><%= joinedAt %></strong>
-    </div>
-    <div class="profile-overview-item">
-      <span>邮箱状态</span>
-      <strong><%= emailText %></strong>
-      <em class="<%= emailStatusClass %>"><%= emailVerifiedText %></em>
-    </div>
-    <div class="profile-overview-item">
-      <span>手机号状态</span>
-      <strong><%= phoneText %></strong>
-      <em class="<%= phoneStatusClass %>"><%= phoneVerifiedText %></em>
-    </div>
-  </section>
+  <div class="profile-grid">
+    <main class="profile-main">
+      <%- include('partials/profile/account', { currentName }) %>
 
-  <section class="settings-layout">
-    <aside class="settings-rail panel">
-      <div class="section-kicker">Settings</div>
-      <h2>资料设置</h2>
-      <p>先在验证码区完成人机校验，再发送邮箱或短信验证码。提交绑定时只需要填写收到的 6 位验证码。</p>
-      <div class="settings-step-list">
-        <div class="settings-step">
-          <span>1</span>
-          <strong>填写目标邮箱或手机号</strong>
-        </div>
-        <div class="settings-step">
-          <span>2</span>
-          <strong>输入图形验证码并发送验证码</strong>
-        </div>
-        <div class="settings-step">
-          <span>3</span>
-          <strong>提交收到的验证码完成绑定</strong>
-        </div>
-      </div>
-    </aside>
+      <%- include('partials/profile/contacts', { captcha, emailText, phoneText, emailVerified, phoneVerified, emailVerifiedText, phoneVerifiedText, user }) %>
 
-    <div class="settings-main">
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Account</div>
-            <h2>账号信息</h2>
-            <p>用户名不再限制三位以上，只要非空、不重名即可。</p>
-          </div>
-        </div>
+      <%- include('partials/profile/preferences', { replyLengthPreference, chatVisibleMessageCount, showNsfw }) %>
 
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="username" />
-          <div class="field-group">
-            <label for="username">新用户名</label>
-            <input id="username" name="username" maxlength="50" required value="<%= currentName %>" placeholder="输入想使用的用户名" />
-            <div class="mini-note">最多 50 位；系统只校验非空和唯一性。</div>
-          </div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit">保存用户名</button>
-          </div>
-        </form>
-      </section>
+      <%- include('partials/profile/font', { selectedChatFontId, availableChatFonts }) %>
 
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Contact</div>
-            <h2>联系方式</h2>
-            <p>邮箱和手机号都可以单独绑定、切换或解绑，并保持唯一。</p>
-          </div>
-        </div>
+      <%- include('partials/profile/security') %>
 
-        <div class="contact-grid">
-          <article class="contact-card">
-            <div class="contact-card-head">
-              <div>
-                <span class="contact-icon">@</span>
-                <h3><%= user?.email ? '切换邮箱' : '绑定邮箱' %></h3>
-              </div>
-              <em class="<%= emailStatusClass %>"><%= emailVerifiedText %></em>
-            </div>
-            <p>邮箱绑定后可以作为登录账号，切换时需要邮箱验证码确认。</p>
-            <form method="POST" action="/profile" class="settings-form">
-              <input type="hidden" name="action" value="email" />
-              <div class="field-group">
-                <label for="profileEmail">邮箱</label>
-                <input id="profileEmail" name="email" type="email" maxlength="120" value="<%= user?.email || '' %>" placeholder="name@example.com" />
-              </div>
-              <div class="field-group">
-                <label for="emailCode">邮箱验证码</label>
-                <div class="inline-row profile-inline-row">
-                  <input id="emailCode" name="emailCode" maxlength="6" placeholder="输入 6 位验证码" />
-                  <button class="btn-soft" type="button" data-send-profile-email-code>发送邮箱验证码</button>
-                </div>
-              </div>
-              <div class="settings-form-actions settings-form-actions--split">
-                <button class="submit-btn" type="submit"><%= user?.email ? '保存新邮箱' : '绑定邮箱' %></button>
-              </div>
-            </form>
-            <% if (user?.email) { %>
-              <form method="POST" action="/profile" class="profile-danger-form">
-                <input type="hidden" name="action" value="unbindEmail" />
-                <button class="text-danger-btn" type="submit">解绑邮箱</button>
-              </form>
-            <% } %>
-          </article>
+    </main>
 
-          <article class="contact-card">
-            <div class="contact-card-head">
-              <div>
-                <span class="contact-icon">☎</span>
-                <h3><%= user?.phone ? '切换手机号' : '绑定手机号' %></h3>
-              </div>
-              <em class="<%= phoneStatusClass %>"><%= phoneVerifiedText %></em>
-            </div>
-            <p>手机号需要短信验证码确认，绑定后也可以用来登录。</p>
-            <form method="POST" action="/profile" class="settings-form">
-              <input type="hidden" name="action" value="phone" />
-              <div class="field-group">
-                <label for="profilePhone">手机号</label>
-                <input id="profilePhone" name="phone" maxlength="30" value="<%= user?.phone || '' %>" placeholder="请输入国内手机号" />
-              </div>
-              <div class="field-group">
-                <label for="phoneCode">短信验证码</label>
-                <div class="inline-row profile-inline-row">
-                  <input id="phoneCode" name="phoneCode" maxlength="6" placeholder="输入 6 位验证码" />
-                  <button class="btn-soft" type="button" data-send-profile-phone-code>发送短信验证码</button>
-                </div>
-              </div>
-              <div class="settings-form-actions settings-form-actions--split">
-                <button class="submit-btn" type="submit"><%= user?.phone ? '保存新手机号' : '绑定手机号' %></button>
-              </div>
-            </form>
-            <% if (user?.phone) { %>
-              <form method="POST" action="/profile" class="profile-danger-form">
-                <input type="hidden" name="action" value="unbindPhone" />
-                <button class="text-danger-btn" type="submit">解绑手机号</button>
-              </form>
-            <% } %>
-          </article>
-        </div>
-      </section>
-
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Content Preference</div>
-            <h2>内容显示偏好</h2>
-            <p>NSFW 角色默认不会出现在公共角色大厅、搜索和详情接口里。开启后，仅你的账号可见。</p>
-          </div>
-        </div>
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="privacy" />
-          <label class="checkbox-row nsfw-toggle-row">
-            <input type="checkbox" name="showNsfw" value="1" <%= Number(user?.show_nsfw || 0) === 1 ? 'checked' : '' %> />
-            <span>显示 NSFW 公开角色</span>
-          </label>
-          <div class="mini-note">关闭时，未登录用户和你的账号都不会从公共 API 收到 NSFW 角色。</div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit">保存内容偏好</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Reply Length</div>
-            <h2><%= t('回复长度偏好') %></h2>
-            <p><%= t('控制角色回复时的展开程度。默认“适中”不会额外写入提示词；“简洁”和“详细”会随你的账号设置注入本次提示词。') %></p>
-          </div>
-        </div>
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="replyLength" />
-          <div class="field-group">
-            <label for="replyLengthPreference"><%= t('回复长度') %></label>
-            <select id="replyLengthPreference" name="replyLengthPreference">
-              <option value="low" <%= replyLengthPreference === 'low' ? 'selected' : '' %>><%= t('低 · 简洁回复，保留关键信息') %></option>
-              <option value="medium" <%= replyLengthPreference === 'medium' ? 'selected' : '' %>><%= t('中 · 默认适中，不额外约束') %></option>
-              <option value="high" <%= replyLengthPreference === 'high' ? 'selected' : '' %>><%= t('高 · 充分展开，尽力扩充细节') %></option>
-            </select>
-            <div class="mini-note"><%= t('低：更简短但不丢重点；中：遵循角色和系统默认；高：更饱满、更细腻、更高投入。') %></div>
-          </div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit"><%= t('保存回复长度') %></button>
-          </div>
-        </form>
-      </section>
-
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Chat Display</div>
-            <h2><%= t('聊天显示数量') %></h2>
-            <p><%= t('控制聊天页首次加载和连续对话时保留在浏览器里的最近消息数量。默认 8 条，前面的消息仍可点“查看更早的消息”加载。') %></p>
-          </div>
-        </div>
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="chatDisplay" />
-          <div class="field-group">
-            <label for="chatVisibleMessageCount"><%= t('默认显示最新消息数') %></label>
-            <input id="chatVisibleMessageCount" name="chatVisibleMessageCount" type="number" min="4" max="80" step="1" required value="<%= chatVisibleMessageCount %>" />
-            <div class="mini-note"><%= t('建议 8 到 24 条。数值越小，长对话页面越轻；需要回看时可以手动加载更早消息。') %></div>
-          </div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit"><%= t('保存聊天显示数量') %></button>
-          </div>
-        </form>
-      </section>
-
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Chat Typeface</div>
-            <h2>对话字体</h2>
-            <p>只影响聊天页面内消息正文的显示字体，不改变导航、按钮和代码块字体。</p>
-          </div>
-        </div>
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="chatFont" />
-          <div class="field-group">
-            <label>选择对话显示字体</label>
-            <div class="profile-font-preview-list">
-              <label class="profile-font-option <%= selectedChatFontId === 0 ? 'active' : '' %>">
-                <input type="radio" name="chatFontId" value="0" <%= selectedChatFontId === 0 ? 'checked' : '' %> />
-                <span class="profile-font-option-copy">
-                  <strong>默认字体 · 跟随站点</strong>
-                  <em class="profile-font-preview-text">楼阁里的一段对话，应该读起来安静、清楚，也有一点余温。</em>
-                </span>
-              </label>
-              <% availableChatFonts.forEach(font => { %>
-                <label class="profile-font-option <%= selectedChatFontId === Number(font.id) ? 'active' : '' %>">
-                  <input type="radio" name="chatFontId" value="<%= font.id %>" <%= selectedChatFontId === Number(font.id) ? 'checked' : '' %> />
-                  <span class="profile-font-option-copy">
-                    <strong><%= font.name %></strong>
-                    <em class="profile-font-preview-text" style="font-family: <%- font.css_declaration || font.css_stack %>;"><%= font.preview_text %></em>
-                  </span>
-                </label>
-              <% }) %>
-            </div>
-            <div class="mini-note">管理员可在管理中心维护可选字体；停用或删除后会自动回到默认字体。</div>
-          </div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit">保存对话字体</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="settings-section panel profile-captcha-card">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Verification</div>
-            <h2>验证码发送校验</h2>
-            <p>发送邮箱或短信验证码前，先完成这里的图形验证码。每次发送后会自动刷新。</p>
-          </div>
-        </div>
-        <div class="captcha-row profile-captcha-row">
-          <input type="hidden" name="captchaId" value="<%= captcha?.captchaId || '' %>" />
-          <input id="profileCaptchaText" maxlength="10" placeholder="输入图形验证码" autocomplete="off" />
-          <div class="captcha-box">
-            <img id="profileCaptchaImage" src="<%= captcha?.imageUrl || '' %>" alt="图形验证码" />
-          </div>
-          <button class="btn-soft" type="button" data-refresh-profile-captcha>刷新验证码</button>
-        </div>
-        <div class="subtle-note" id="profileCaptchaHint">图形验证码只用于发送验证码；提交绑定时只校验邮箱或短信收到的 6 位验证码。</div>
-      </section>
-
-      <section class="settings-section panel">
-        <div class="settings-section-head">
-          <div>
-            <div class="section-kicker">Security</div>
-            <h2>修改密码</h2>
-            <p>需要先验证当前密码，避免账号在已登录设备上被误改。</p>
-          </div>
-        </div>
-
-        <form method="POST" action="/profile" class="settings-form">
-          <input type="hidden" name="action" value="password" />
-          <div class="password-grid">
-            <div class="field-group">
-              <label for="currentPassword">当前密码</label>
-              <input id="currentPassword" name="currentPassword" type="password" maxlength="100" required placeholder="先输入当前密码" />
-            </div>
-            <div class="field-group">
-              <label for="newPassword">新密码</label>
-              <input id="newPassword" name="newPassword" type="password" maxlength="100" required placeholder="至少 6 位" />
-            </div>
-            <div class="field-group">
-              <label for="confirmPassword">确认新密码</label>
-              <input id="confirmPassword" name="confirmPassword" type="password" maxlength="100" required placeholder="再输一次新密码" />
-            </div>
-          </div>
-          <div class="mini-note">新密码不能和当前密码一样。</div>
-          <div class="settings-form-actions">
-            <button class="submit-btn" type="submit">更新密码</button>
-          </div>
-        </form>
-      </section>
-    </div>
-  </section>
+    <%- include('partials/profile/sidebar') %>
+  </div>
 </div>
 <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/profile-page.js') %>"></script>

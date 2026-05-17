@@ -31,7 +31,7 @@
   place-items: center;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-strong);
-  background: linear-gradient(135deg, var(--brand), var(--accent-blue));
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(96,165,250,0.22));
   color: #fff;
   font-size: 24px;
   font-weight: 700;
@@ -140,8 +140,8 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-full);
-  background: var(--brand-subtle);
-  color: var(--brand-hover);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
   font-size: 11px;
   font-weight: 600;
 }
@@ -191,7 +191,7 @@
 
 .profile-font-option input {
   margin-top: 5px;
-  accent-color: var(--brand);
+  accent-color: var(--text-soft);
 }
 
 .profile-font-option-copy {
@@ -247,8 +247,8 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: var(--brand-subtle);
-  color: var(--brand-hover);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
   font-weight: 600;
   font-size: 13px;
 }

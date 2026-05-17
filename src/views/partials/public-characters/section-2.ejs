@@ -1,0 +1,136 @@
+<section class="panel public-filter-panel">
+    <form method="GET" action="/characters/public" class="public-filter-form">
+      <div class="public-filter-main">
+        <div class="public-filter-fields-row">
+          <div class="field-group">
+            <label for="publicCharacterKeyword">搜索角色</label>
+            <input id="publicCharacterKeyword" name="q" value="<%= currentFilters.keyword || '' %>" maxlength="80" placeholder="搜索角色名、简介或创建者" />
+          </div>
+          <div class="field-group tag-field-group public-tag-filter-field">
+            <label for="publicCharacterTags">标签</label>
+            <input id="publicCharacterTags" name="tags" data-tag-input data-tag-placeholder="输入标签后按回车筛选" value="<%= activeTagsText %>" maxlength="160" placeholder="输入标签后按回车筛选" list="publicCharacterTagOptions" />
+            <datalist id="publicCharacterTagOptions">
+              <% tagOptions.forEach(tag => { %><option value="<%= tag.name %>"><% }) %>
+            </datalist>
+          </div>
+        </div>
+        <% if (tagOptions.length) { %>
+          <div class="public-filter-tag-suggestions" aria-label="常用标签">
+            <div class="public-filter-tag-suggestions-head">
+              <span><%= t('热门标签') %></span>
+              <small><%= t('点击标签可加入筛选') %></small>
+            </div>
+            <div class="public-tag-suggestion-row">
+              <% tagOptions.slice(0, 32).forEach(tag => { %>
+                <button class="tag-suggestion-chip" type="button" data-tag-suggestion="<%= tag.name %>">#<%= tag.name %><% if (tag.usage_count) { %><span><%= tag.usage_count %></span><% } %></button>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+      <div class="public-filter-toolbar">
+        <div class="field-group">
+          <label for="publicCharacterTagMode">标签模式</label>
+          <select id="publicCharacterTagMode" name="tagMode">
+            <option value="or" <%= currentFilters.tagMode !== 'and' ? 'selected' : '' %>>包含任一</option>
+            <option value="and" <%= currentFilters.tagMode === 'and' ? 'selected' : '' %>>包含全部</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="publicCharacterSort">排序</label>
+          <select id="publicCharacterSort" name="sort">
+            <% sortOptions.forEach(([value, label]) => { %>
+              <option value="<%= value %>" <%= currentFilters.sort === value ? 'selected' : '' %>><%= label %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="publicCharacterPageSize">每页数量</label>
+          <select id="publicCharacterPageSize" name="pageSize">
+            <% [12, 24, 36, 48].forEach(size => { %>
+              <option value="<%= size %>" <%= Number(pager.pageSize) === size ? 'selected' : '' %>><%= size %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="public-filter-actions">
+          <button class="btn-brand" type="submit">筛选</button>
+          <% if (currentFilters.keyword || activeTagsText || currentFilters.tagMode === 'and' || currentFilters.sort !== 'heat' || Number(pager.pageSize) !== 12) { %>
+            <a class="quick-link" href="/characters/public">清空</a>
+          <% } %>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <% if (characterList.length === 0) { %>
+    <section class="empty-card public-empty-state">
+      <h2>没有找到公开角色</h2>
+      <p>换个关键词试试，或者创建一个新的公开角色。</p>
+      <div class="dashboard-empty-actions">
+        <a class="quick-link" href="/characters/public">查看全部</a>
+        <% if (currentUser) { %>
+          <a class="quick-link" href="/characters/new">创建新角色</a>
+        <% } %>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="public-character-grid">
+      <% characterList.forEach(character => { %>
+        <article class="public-character-card">
+          <div class="public-character-head">
+            <% if (character.avatar_image_path) { %>
+              <div class="character-avatar character-avatar--image"><img src="<%= character.avatar_image_path %>" alt="<%= character.name %>" loading="lazy" decoding="async" /></div>
+            <% } %>
+            <div>
+              <h2><a href="/characters/public/<%= character.id %>"><%= character.name %></a></h2>
+            </div>
+          </div>
+          <p class="public-character-summary public-character-summary--clamped"><%= character.summary || '这个角色还没有写简介。' %></p>
+          <% if (Array.isArray(character.tags) && character.tags.length) { %>
+            <div class="tag-list">
+              <% character.tags.forEach(tag => { %>
+                <a class="tag-chip" href="/characters/public?tags=<%= encodeURIComponent(tag.name) %>">#<%= tag.name %></a>
+              <% }) %>
+            </div>
+          <% } %>
+          <div class="public-character-stats">
+            <span>热度 <strong><%= character.heat_score || 0 %></strong></span>
+            <span>赞 <strong><%= character.like_count || 0 %></strong></span>
+            <span>评论 <strong><%= character.comment_count || 0 %></strong></span>
+            <span>使用 <strong><%= character.usage_count || 0 %></strong></span>
+          </div>
+          <div class="public-character-meta">
+            <span class="meta-pill">公开</span>
+            <% if (Number(character.is_nsfw || 0) === 1) { %><span class="meta-pill meta-pill--danger">NSFW</span><% } %>
+            <span class="meta-pill"><%= character.created_at %></span>
+          </div>
+          <div class="public-character-actions public-character-actions--split">
+            <a class="btn-brand public-character-detail-link" href="/characters/public/<%= character.id %>">查看详情</a>
+            <% if (currentUser) { %>
+              <form method="POST" action="/characters/public/<%= character.id %>/like">
+                <button class="inline-btn" type="submit">点赞</button>
+              </form>
+            <% } else { %>
+              <a class="quick-link" href="/login">登录后开始聊天</a>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <% if (pager.totalPages > 1) { %>
+    <nav class="public-pagination" aria-label="公开角色分页">
+      <% if (pager.hasPrev) { %>
+        <a class="quick-link" href="<%= buildPageUrl(pager.page - 1) %>">上一页</a>
+      <% } else { %>
+        <span class="quick-link is-disabled">上一页</span>
+      <% } %>
+      <span class="public-pagination-current">第 <%= pager.page %> / <%= pager.totalPages %> 页</span>
+      <% if (pager.hasNext) { %>
+        <a class="quick-link" href="<%= buildPageUrl(pager.page + 1) %>">下一页</a>
+      <% } else { %>
+        <span class="quick-link is-disabled">下一页</span>
+      <% } %>
+    </nav>
+  <% } %>

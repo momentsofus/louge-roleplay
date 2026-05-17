@@ -1,0 +1,102 @@
+<main class="dashboard-main-column">
+      <section class="panel dashboard-section dashboard-section--featured">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <div class="section-kicker">Conversations</div>
+            <h2>最近会话</h2>
+            <p><%= t('只展示最近 3 个会话；更多对话可以进入会话管理页筛选和批量处理。') %></p>
+          </div>
+          <div class="dashboard-actions-row dashboard-heading-actions">
+            <% if (latestConversation) { %>
+              <a class="quick-link" href="/chat/<%= latestConversation.id %>"><%= t('继续最新会话') %></a>
+            <% } %>
+            <a class="secondary-button" href="/conversations"><%= t('管理全部会话') %></a>
+          </div>
+        </div>
+
+        <% if (conversationList.length === 0) { %>
+          <div class="empty-panel dashboard-empty-state">
+            还没有会话。挑一个角色，先说第一句话吧。
+            <div class="dashboard-empty-actions">
+              <a class="quick-link" href="/characters/new">先创建角色</a>
+              <a class="quick-link" href="/characters/public">逛公开角色</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="conversation-timeline">
+            <% recentConversations.forEach((conversation, index) => { %>
+              <article class="timeline-item <%= index === 0 ? 'is-latest' : '' %>">
+                <div class="timeline-dot" aria-hidden="true"></div>
+                <div class="timeline-card">
+                  <div class="timeline-card-head">
+                    <div>
+                      <h3><%= conversation.character_name %></h3>
+                      <p><%= conversation.title || t('未命名对话') %></p>
+                    </div>
+                    <span class="meta-pill"><%= index === 0 ? '最新' : t('对话 #{id}', { id: conversation.id }) %></span>
+                  </div>
+                  <div class="dashboard-item-meta">
+                    <span><%= t('最近更新：{updatedAt}', { updatedAt: conversation.display_updated_at || conversation.updated_at }) %></span>
+                  </div>
+                  <div class="dashboard-actions-row">
+                    <a class="quick-link" href="/chat/<%= conversation.id %>"><%= t('进入对话') %></a>
+                    <a class="secondary-button" href="/conversations?status=active&q=<%= encodeURIComponent(conversation.title || '') %>"><%= t('管理') %></a>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="panel dashboard-section">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <div class="section-kicker">Characters</div>
+            <h2>我的角色</h2>
+            <p>公开状态、编辑入口和开聊操作集中展示，便于维护角色。</p>
+          </div>
+          <a class="quick-link" href="/characters/new">新建角色</a>
+        </div>
+
+        <% if (characterList.length === 0) { %>
+          <div class="empty-panel dashboard-empty-state">
+            你还没有创建角色。可以先创建一个私有角色，确认设定后再决定是否公开。
+            <div class="dashboard-empty-actions">
+              <a class="quick-link" href="/characters/new">现在创建</a>
+              <a class="quick-link" href="/characters/public">浏览公开角色</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="character-card-grid">
+            <% characterList.forEach(character => { %>
+              <article class="character-dashboard-card">
+                <div class="character-dashboard-card-head">
+                  <% if (character.avatar_image_path) { %>
+                    <div class="dashboard-character-avatar"><img src="<%= character.avatar_image_path %>" alt="<%= character.name %>" loading="lazy" decoding="async" /></div>
+                  <% } %>
+                  <div class="character-card-topline">
+                    <span class="meta-pill"><%= t(character.visibility === 'private' ? '私有' : '公开') %></span>
+                    <span class="meta-pill"><%= t('角色 #{id}', { id: character.id }) %></span>
+                  </div>
+                </div>
+                <h3><%= character.name %></h3>
+                <p class="dashboard-character-summary dashboard-character-summary--clamped"><%= character.summary || t('这个角色还没有写简介。') %></p>
+                <div class="dashboard-item-meta">
+                  <span><%= t('创建时间：{createdAt}', { createdAt: character.created_at }) %></span>
+                </div>
+                <div class="dashboard-actions-row character-actions">
+                  <a class="quick-link" href="/characters/<%= character.id %>/edit"><%= t('编辑角色') %></a>
+                  <form method="POST" action="/conversations/start/<%= character.id %>">
+                    <button class="inline-btn" type="submit">进入对话</button>
+                  </form>
+                  <form method="POST" action="/characters/<%= character.id %>/delete" data-confirm-message="<%= t('确认删除这个角色吗？只有从未开过对话的角色才能删除。') %>">
+                    <button class="inline-btn is-danger" type="submit">删除角色</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </main>

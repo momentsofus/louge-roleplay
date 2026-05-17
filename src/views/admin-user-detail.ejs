@@ -1,0 +1,26 @@
+<!-- @file src/views/admin-user-detail.ejs
+     @description 管理员用户详情页：主套餐、叠加权益、自定义权益包、权益流水。
+-->
+<%
+  const esc = typeof escapeHtml === 'function'
+    ? escapeHtml
+    : (value) => String(value ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const detailUser = locals.user || {};
+  const planList = Array.isArray(locals.plans) ? locals.plans : [];
+  const entitlements = locals.entitlements || { instances: [], accounts: [], ledger: [] };
+  const instances = Array.isArray(entitlements.instances) ? entitlements.instances : [];
+  const accounts = Array.isArray(entitlements.accounts) ? entitlements.accounts : [];
+  const ledger = Array.isArray(entitlements.ledger) ? entitlements.ledger : [];
+  const baseInstance = instances.find((item) => item.instance_type === 'base' && item.status === 'active');
+  const addonInstances = instances.filter((item) => item.instance_type !== 'base' || item.status !== 'active');
+  const getColor = (attr, fallback) => typeof locals[attr] === 'function' ? locals[attr] : (value) => fallback || value;
+%>
+<div class="admin-shell">
+  <%- include('partials/admin-user-detail/section-1') %>
+  <%- include('partials/admin-user-detail/section-2') %>
+  <%- include('partials/admin-user-detail/section-3') %>
+  <%- include('partials/admin-user-detail/section-4') %>
+  <%- include('partials/admin-user-detail/section-5') %>
+</div>

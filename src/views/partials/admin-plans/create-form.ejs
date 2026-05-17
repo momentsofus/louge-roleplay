@@ -1,0 +1,66 @@
+<details class="admin-fold" <%= plans.length ? '' : 'open' %>>
+  <summary>新增方案</summary>
+  <div class="admin-fold-body">
+    <div class="provider-card provider-card--flat">
+      <form method="post" action="/admin/plans/new">
+        <div class="inline-grid">
+          <label>Code<input type="text" name="code" placeholder="free/basic/pro" /></label>
+          <label>名称<input type="text" name="name" placeholder="比如 企业版" /></label>
+        </div>
+        <label>描述<input type="text" name="description" placeholder="一句话描述方案" /></label>
+        <div class="inline-grid">
+          <label>
+            计费方式
+            <select name="billingMode" data-billing-mode>
+              <option value="per_request">per_request</option>
+              <option value="per_token">per_token</option>
+              <option value="hybrid">hybrid</option>
+            </select>
+          </label>
+          <label>
+            配额周期
+            <select name="quotaPeriod">
+              <option value="daily">daily</option>
+              <option value="monthly" selected>monthly</option>
+              <option value="lifetime">lifetime</option>
+            </select>
+          </label>
+        </div>
+        <div class="inline-grid" data-plan-quota-group>
+          <label data-request-quota-field>请求额度<input type="number" name="requestQuota" value="0" min="0" /></label>
+          <label data-token-quota-field>文字额度<input type="number" name="tokenQuota" value="0" min="0" /></label>
+        </div>
+        <div class="inline-grid">
+          <label>优先级<input type="number" name="priorityWeight" value="0" /></label>
+          <label>并发保障<input type="number" name="concurrencyLimit" value="1" min="1" /></label>
+        </div>
+        <div class="inline-grid">
+          <label>最大输出 Token<input type="number" name="maxOutputTokens" value="1024" min="1" /></label>
+          <label>排序<input type="number" name="sortOrder" value="0" /></label>
+        </div>
+        <h3>方案可用模型</h3>
+        <p class="mini-note">默认配置一个模型。需要更多模型时点击「添加模型」；名称和说明在预设模型中维护，这里只配置方案倍率。</p>
+        <%- renderPlanModelRows([]) %>
+        <div class="inline-grid">
+          <label>
+            状态
+            <select name="status">
+              <option value="active">active</option>
+              <option value="archived">archived</option>
+            </select>
+          </label>
+          <label>
+            默认方案
+            <select name="isDefault">
+              <option value="0">否</option>
+              <option value="1">是</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-row toolbar-row--admin">
+          <button type="submit">新增方案</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</details>

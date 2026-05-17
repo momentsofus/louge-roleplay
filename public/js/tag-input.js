@@ -94,9 +94,20 @@
 
     function addFromEditor() {
       const nextTags = parseTags(editor.value);
-      if (!nextTags.length) return;
+      if (!nextTags.length) return false;
       addTags(nextTags);
       editor.value = '';
+      return true;
+    }
+
+    const form = input.closest('form');
+    if (form && form.dataset.tagInputSubmitEnhanced !== '1') {
+      form.dataset.tagInputSubmitEnhanced = '1';
+      form.addEventListener('submit', () => {
+        form.querySelectorAll('[data-tag-input]').forEach((tagInput) => {
+          tagInput.__lougeTagInput?.flush?.();
+        });
+      });
     }
 
     editor.addEventListener('keydown', (event) => {
@@ -113,6 +124,7 @@
     wrapper.addEventListener('click', () => editor.focus());
     input.__lougeTagInput = {
       add: (value) => addTags(value),
+      flush: () => addFromEditor(),
       tags: () => tags.slice(),
       focus: () => editor.focus(),
     };

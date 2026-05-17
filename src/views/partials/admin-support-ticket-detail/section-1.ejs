@@ -1,0 +1,9 @@
+<section class="section-card admin-section">
+    <%- include('../admin-subnav', { activeAdminNav: 'support-tickets' }) %>
+    <% if (formMessage) { %>
+      <div class="admin-notice admin-notice--<%= formMessage.type || 'info' %>"><%= formMessage.text %></div>
+    <% } %>
+    <div class="toolbar-row toolbar-row--admin">
+      <a class="quick-link" href="/admin/support-tickets"><%= t('返回工单中心') %></a>
+    </div>
+  </section>

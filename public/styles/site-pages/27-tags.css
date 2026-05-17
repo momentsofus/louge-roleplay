@@ -18,8 +18,8 @@
 }
 
 .tag-input-shell:focus-within {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-subtle);
+  border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.055);
 }
 
 .tag-input-chip-list {
@@ -133,8 +133,8 @@
 }
 
 .public-filter-panel .public-tag-filter-field .tag-input-shell:focus-within {
-  border-color: rgba(124, 107, 240, 0.42);
-  box-shadow: 0 0 0 3px rgba(124, 107, 240, 0.12);
+  border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.055);
 }
 
 .public-filter-panel .public-tag-filter-field .tag-input-chip-list {

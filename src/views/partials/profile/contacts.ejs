@@ -1,0 +1,88 @@
+<section class="profile-section">
+        <div class="profile-section-head">
+          <h2>联系方式</h2>
+          <p>邮箱和手机号可独立绑定或解绑，验证后可作为登录账号。</p>
+        </div>
+
+        <div class="profile-captcha-inline">
+          <div class="profile-captcha-inline-head">
+            <span>图形验证码</span>
+            <small>发送邮箱或短信验证码前，先完成此校验</small>
+          </div>
+          <div class="profile-captcha-inline-row">
+            <input type="hidden" name="captchaId" value="<%= captcha?.captchaId || '' %>" />
+            <img id="profileCaptchaImage" src="<%= captcha?.imageUrl || '' %>" alt="验证码" />
+            <input id="profileCaptchaText" maxlength="10" placeholder="输入图形验证码" autocomplete="off" class="profile-input profile-input--sm" />
+            <button class="btn-soft btn-soft--sm" type="button" data-refresh-profile-captcha>刷新</button>
+          </div>
+          <div class="subtle-note" id="profileCaptchaHint">输入上方图形验证码后，再发送邮箱或短信验证码。</div>
+        </div>
+
+        <div class="contact-cards">
+          <div class="contact-card">
+            <div class="contact-card-top">
+              <div class="contact-card-label">
+                <span class="contact-card-icon">✉</span>
+                <div>
+                  <h3>邮箱</h3>
+                  <span class="profile-contact-value"><%= emailText %></span>
+                </div>
+              </div>
+              <span class="pill pill--sm <%= emailVerified ? 'pill--success' : 'pill--muted' %>"><%= emailVerifiedText %></span>
+            </div>
+            <details class="contact-card-form">
+              <summary><%= emailText === '未绑定' ? '绑定邮箱' : '更换邮箱' %></summary>
+              <form method="POST" action="/profile" class="profile-form">
+                <input type="hidden" name="action" value="email" />
+                <input name="email" type="email" maxlength="120" value="<%= user?.email || '' %>" placeholder="name@example.com" class="profile-input" />
+                <div class="profile-form-row">
+                  <input name="emailCode" maxlength="6" placeholder="6 位验证码" class="profile-input profile-input--sm" />
+                  <button class="btn-soft btn-soft--sm" type="button" data-send-profile-email-code>发送验证码</button>
+                </div>
+                <div class="profile-form-actions">
+                  <button class="submit-btn" type="submit"><%= user?.email ? '保存新邮箱' : '绑定' %></button>
+                </div>
+              </form>
+              <% if (user?.email) { %>
+                <form method="POST" action="/profile" class="profile-unbind-form">
+                  <input type="hidden" name="action" value="unbindEmail" />
+                  <button class="text-danger-btn" type="submit">解绑邮箱</button>
+                </form>
+              <% } %>
+            </details>
+          </div>
+
+          <div class="contact-card">
+            <div class="contact-card-top">
+              <div class="contact-card-label">
+                <span class="contact-card-icon">📱</span>
+                <div>
+                  <h3>手机号</h3>
+                  <span class="profile-contact-value"><%= phoneText %></span>
+                </div>
+              </div>
+              <span class="pill pill--sm <%= phoneVerified ? 'pill--success' : 'pill--muted' %>"><%= phoneVerifiedText %></span>
+            </div>
+            <details class="contact-card-form">
+              <summary><%= phoneText === '未绑定' ? '绑定手机号' : '更换手机号' %></summary>
+              <form method="POST" action="/profile" class="profile-form">
+                <input type="hidden" name="action" value="phone" />
+                <input name="phone" maxlength="30" value="<%= user?.phone || '' %>" placeholder="请输入国内手机号" class="profile-input" />
+                <div class="profile-form-row">
+                  <input name="phoneCode" maxlength="6" placeholder="6 位验证码" class="profile-input profile-input--sm" />
+                  <button class="btn-soft btn-soft--sm" type="button" data-send-profile-phone-code>发送验证码</button>
+                </div>
+                <div class="profile-form-actions">
+                  <button class="submit-btn" type="submit"><%= user?.phone ? '保存新手机号' : '绑定' %></button>
+                </div>
+              </form>
+              <% if (user?.phone) { %>
+                <form method="POST" action="/profile" class="profile-unbind-form">
+                  <input type="hidden" name="action" value="unbindPhone" />
+                  <button class="text-danger-btn" type="submit">解绑手机号</button>
+                </form>
+              <% } %>
+            </details>
+          </div>
+        </div>
+      </section>

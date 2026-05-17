@@ -149,9 +149,19 @@
             });
           }
           if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
-            window.LougeNotifications.showSupport({ reason: 'chat-error' });
+            window.LougeNotifications.showSupport({
+              reason: 'chat-error',
+              bugId: packet.bugId || '',
+              requestId: packet.requestId || packet.bugId || '',
+              endpoint: request.endpoint || '',
+              status: 200,
+              error: { name: 'ChatStreamError', message },
+            });
           }
-          throw new Error(message);
+          const streamError = new Error(message);
+          streamError.bugId = packet.bugId || '';
+          streamError.requestId = packet.requestId || packet.bugId || '';
+          throw streamError;
         }
       };
 

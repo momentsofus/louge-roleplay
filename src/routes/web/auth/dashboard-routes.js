@@ -11,6 +11,7 @@ function registerAuthDashboardRoutes(app, ctx) {
     getActiveSubscriptionForUser,
     getUserQuotaSnapshot,
     getUnreadSiteMessageCount,
+    getUnreadSupportTicketCountForUser,
     listUserConversations,
     renderPage,
   } = ctx;
@@ -26,8 +27,14 @@ function registerAuthDashboardRoutes(app, ctx) {
       const conversations = await listUserConversations(req.session.user.id);
       const subscription = await getActiveSubscriptionForUser(req.session.user.id);
       const quota = await getUserQuotaSnapshot(req.session.user.id);
+      const entitlements = {
+        instances: Array.isArray(quota?.activeInstances) ? quota.activeInstances : [],
+        accounts: Array.isArray(quota?.accounts) ? quota.accounts : [],
+        models: Array.isArray(quota?.models) ? quota.models : [],
+      };
       const unreadSiteMessages = getUnreadSiteMessageCount ? await getUnreadSiteMessageCount(req.session.user.id) : 0;
-      renderPage(res, 'dashboard', { title: '控制台', user, characters, conversations, subscription, quota, unreadSiteMessages });
+      const unreadSupportTickets = getUnreadSupportTicketCountForUser ? await getUnreadSupportTicketCountForUser(req.session.user.id) : 0;
+      renderPage(res, 'dashboard', { title: '控制台', user, characters, conversations, subscription, quota, entitlements, unreadSiteMessages, unreadSupportTickets });
     } catch (error) {
       next(error);
     }

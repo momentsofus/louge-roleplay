@@ -18,11 +18,12 @@ const { createUser, findUserByUsername, findUserByEmail, findUserByPhone, findUs
 const { listFontsForAdmin, listActiveFonts, createFont, updateFont, deleteFont } = require('../services/font-service');
 const { createCharacter, updateCharacter, listPublicCharacters, listFeaturedPublicCharacters, getPublicCharacterDetail, listUserCharacters, getCharacterById, deleteCharacterSafely, ensureCharacterImageColumns } = require('../services/character-service');
 const { toggleCharacterLike, addCharacterComment, listCharacterComments, markCharacterUsed } = require('../services/character-social-service');
-const { listPlans, findPlanById, createPlan, updatePlan, deletePlan, getActiveSubscriptionForUser, getUserQuotaSnapshot, updateUserPlan } = require('../services/plan-service');
+const { listPlans, findPlanById, createPlan, updatePlan, deletePlan, getActiveSubscriptionForUser, getUserQuotaSnapshot, updateUserPlan, grantPlanToUser, grantCustomEntitlementToUser, listUserEntitlementDetails, cancelPlanInstance } = require('../services/plan-service');
 const { listUsersWithPlans, getAdminOverview, safelyDeleteUserById } = require('../services/admin-service');
 const { listLogEntries } = require('../services/log-service');
 const { DEFAULT_SUPPORT_QR_URL, listNotificationsForAdmin, listActiveNotificationsForUser, createNotification, updateNotification, deleteNotification } = require('../services/notification-service');
 const { createSiteMessage, listSiteMessagesForAdmin, listInboxMessagesForUser, getUnreadSiteMessageCount, revokeSiteMessage, markSiteMessageRead, markAllSiteMessagesRead, getSiteMessageRealtimeSnapshot } = require('../services/site-message-service');
+const { createSupportTicket, listSupportTicketsForUser, getSupportTicketDetailForUser, addUserSupportTicketMessage, closeSupportTicketByUser, listSupportTicketsForAdmin, getSupportTicketStats, getUnreadSupportTicketCountForUser, getSupportTicketRealtimeSnapshot, getOpenSupportTicketCountForUser, getSupportTicketDetailForAdmin, adminUpdateSupportTicket, addAdminSupportTicketMessage } = require('../services/support-ticket-service');
 const { deleteAdminCharacter, ensureCharactersStatusEnumSupportsBlocked, getAdminCharacterDetail, getAdminCharacterById, listAdminCharacters, updateAdminCharacterStatus } = require('../services/admin-character-service');
 const { listPublicTags, listAllTags } = require('../services/character-tag-service');
 const { uploadTavernCards, previewTavernImport, saveImportPreview, loadImportPreview, deleteImportPreview, importPreviewExists, buildConfirmItemsFromPreview, confirmTavernImport, listImportBatches } = require('../services/tavern-card-import-service');
@@ -204,6 +205,10 @@ function registerWebRoutes(app) {
     getActiveSubscriptionForUser,
     getUserQuotaSnapshot,
     updateUserPlan,
+    grantPlanToUser,
+    grantCustomEntitlementToUser,
+    listUserEntitlementDetails,
+    cancelPlanInstance,
     listUsersWithPlans,
     getAdminOverview,
     safelyDeleteUserById,
@@ -222,6 +227,19 @@ function registerWebRoutes(app) {
     markSiteMessageRead,
     markAllSiteMessagesRead,
     getSiteMessageRealtimeSnapshot,
+    createSupportTicket,
+    listSupportTicketsForUser,
+    getSupportTicketDetailForUser,
+    addUserSupportTicketMessage,
+    closeSupportTicketByUser,
+    listSupportTicketsForAdmin,
+    getSupportTicketStats,
+    getUnreadSupportTicketCountForUser,
+    getSupportTicketRealtimeSnapshot,
+    getOpenSupportTicketCountForUser,
+    getSupportTicketDetailForAdmin,
+    adminUpdateSupportTicket,
+    addAdminSupportTicketMessage,
     deleteAdminCharacter,
     ensureCharactersStatusEnumSupportsBlocked,
     getAdminCharacterDetail,

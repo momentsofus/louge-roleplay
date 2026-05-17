@@ -1,0 +1,23 @@
+<section class="profile-hero">
+    <div class="profile-hero-left">
+      <div class="profile-hero-avatar" aria-hidden="true"><%= accountInitial %></div>
+      <div class="profile-hero-info">
+        <div class="section-kicker">Profile</div>
+        <h1><%= currentName %></h1>
+        <div class="profile-hero-pills">
+          <span class="status-pill status-pill--ok"><%= currentRole %></span>
+          <span class="meta-chip"><%= currentRole === '管理员' ? '可访问后台' : '普通账号' %></span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-hero-right">
+      <div class="profile-hero-stat">
+        <span>注册时间</span>
+        <strong><%= joinedAt %></strong>
+      </div>
+      <div class="profile-hero-stat">
+        <span>用户 ID</span>
+        <strong><%= publicId %></strong>
+      </div>
+    </div>
+  </section>

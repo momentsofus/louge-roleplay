@@ -4,6 +4,7 @@
  */
 
 const { apiOk } = require('../../../server-helpers/view-models');
+const { getNotificationPageScopeOptions } = require('../../../server-helpers/notification-page-scopes');
 
 function registerAdminNotificationRoutes(app, ctx) {
   const {
@@ -27,6 +28,7 @@ function registerAdminNotificationRoutes(app, ctx) {
         title: '通知中心',
         notifications,
         supportNotification,
+        displayScopeOptions: getNotificationPageScopeOptions(res.locals.t),
         defaultSupportQrUrl: DEFAULT_SUPPORT_QR_URL,
         formMessage: req.query.saved ? { type: 'success', text: '配置已经保存。' } : null,
       });

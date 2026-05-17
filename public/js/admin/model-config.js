@@ -28,6 +28,15 @@
     const keyInput = row.querySelector('[data-plan-model-key]');
     const defaultInput = row.querySelector('[data-plan-model-default]');
 
+    function syncDefaultValue() {
+      if (!defaultInput) return;
+      if (presetSelect) {
+        defaultInput.value = presetSelect.value || '';
+      } else if (keyInput) {
+        defaultInput.value = keyInput.value || '';
+      }
+    }
+
     function applyPresetPreview() {
       if (!presetSelect) return;
       const option = presetSelect.selectedOptions?.[0];
@@ -37,12 +46,8 @@
       const previewDesc = row.querySelector('[data-plan-model-preview-desc]');
       if (previewName) previewName.textContent = name;
       if (previewDesc) previewDesc.textContent = description;
-      if (defaultInput) defaultInput.value = presetSelect.value || '';
+      syncDefaultValue();
     }
-
-    const syncDefaultValue = () => {
-      if (defaultInput && keyInput) defaultInput.value = keyInput.value || '';
-    };
 
     providerSelect?.addEventListener('change', () => filterOptionsByProvider(providerSelect, modelSelect));
     presetSelect?.addEventListener('change', applyPresetPreview);

@@ -1,0 +1,32 @@
+<section class="section-card admin-section">
+  <%- include('../admin-subnav', { activeAdminNav: 'plans' }) %>
+
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Billing</p>
+      <h2>权益方案</h2>
+      <p class="muted-text">倍率会写入用量日志：按请求计费扣减次数，按文字额度计费扣减文字额度，混合计费会同时检查两类余量。</p>
+    </div>
+    <div class="section-actions section-actions--stack">
+      <label class="search-field">
+        <span>筛选方案</span>
+        <input type="search" placeholder="按名称 / code / 状态搜索" data-admin-filter data-filter-target="plans-list" />
+      </label>
+    </div>
+  </div>
+
+  <%- include('create-form', { plans, renderPlanModelRows }) %>
+
+  <% if (plans.length) { %>
+    <div id="plans-list" class="admin-list">
+      <% plans.forEach(plan => { %>
+        <%- include('plan-item', { plan, renderPlanModelRows }) %>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <strong>还没有权益方案</strong>
+      <span class="muted-text">先展开上面的新增表单建一个。</span>
+    </div>
+  <% } %>
+</section>

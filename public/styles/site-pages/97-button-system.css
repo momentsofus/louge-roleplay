@@ -1,27 +1,23 @@
 /* @file public/styles/site-pages/97-button-system.css
-   @description 全站共用按钮系统：统一 button、anchor 按钮和旧按钮类的视觉基线。 */
+   @description 全站按钮系统：以 .nav-support-button 的中性玻璃胶囊样式为基底，不再使用紫色主按钮。 */
 
-/*
- * Button normalization lives late in the CSS import order so old page-level
- * declarations cannot make adjacent <a> / <button> controls look different.
- */
+:root {
+  --button-bg: rgba(255, 255, 255, 0.035);
+  --button-border: var(--border-strong);
+  --button-color: var(--text-soft);
+  --button-hover-bg: rgba(255, 255, 255, 0.06);
+  --button-hover-border: var(--border-hover);
+  --button-hover-color: var(--text);
+}
+
 :where(
   button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
+  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .feedback-back-link
 ) {
   appearance: none;
   display: inline-flex;
@@ -30,16 +26,16 @@
   gap: 6px;
   width: auto;
   min-width: 0;
-  min-height: 38px;
+  min-height: 34px;
   box-sizing: border-box;
-  padding: 8px 15px;
-  border: 1px solid var(--button-border, var(--border-strong));
+  padding: 6px 12px;
+  border: 1px solid var(--button-border);
   border-radius: var(--radius-full);
-  background: var(--button-bg, rgba(255, 255, 255, 0.035));
-  color: var(--button-color, var(--text-soft));
+  background: var(--button-bg);
+  color: var(--button-color);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0;
   text-align: center;
@@ -58,46 +54,37 @@
 
 :where(
   button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
-)::before {
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
+  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .feedback-back-link
+)::before,
+:where(
+  button,
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
+  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .feedback-back-link
+)::after {
   display: none;
 }
 
 :where(
   button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
+  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .feedback-back-link
 ):hover {
-  border-color: var(--button-hover-border, var(--border-hover));
-  background: var(--button-hover-bg, rgba(255, 255, 255, 0.06));
-  color: var(--button-hover-color, var(--text));
+  border-color: var(--button-hover-border);
+  background: var(--button-hover-bg);
+  color: var(--button-hover-color);
   transform: translateY(-1px);
   box-shadow: none;
   filter: none;
@@ -106,47 +93,18 @@
 
 :where(
   button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
+  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .feedback-back-link
 ):active {
   transform: translateY(0);
 }
 
-:where(
-  button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .secondary-button,
-  .danger-button,
-  .order-button
-):disabled,
-:where(
-  button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .secondary-button,
-  .danger-button,
-  .order-button
-)[disabled],
+:where(button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn, .quick-link, .secondary-button, .danger-button, .order-button):disabled,
+:where(button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn, .quick-link, .secondary-button, .danger-button, .order-button)[disabled],
 .quick-link.is-disabled {
   opacity: 0.48;
   pointer-events: none;
@@ -154,22 +112,32 @@
   transform: none;
 }
 
-:where(button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn.primary, .quick-link.is-active, .nav-support-button) {
-  --button-border: var(--border-strong);
+:is(
+  .submit-btn, .btn-brand, .feedback-submit-btn,
+  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
+  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
+  .order-button, .nav-link-button, .feedback-back-link,
+  .site-notification-action
+) {
   --button-bg: rgba(255, 255, 255, 0.035);
+  --button-border: var(--border-strong);
   --button-color: var(--text-soft);
-  --button-hover-border: var(--border-hover);
   --button-hover-bg: rgba(255, 255, 255, 0.06);
+  --button-hover-border: var(--border-hover);
   --button-hover-color: var(--text);
 }
 
-:where(.secondary-button, .quick-link, .inline-btn, .ghost-btn, .ghost-button, .btn-soft, .btn-ghost, .order-button, .nav-link-button) {
-  --button-border: var(--border-strong);
+
+.nav-support-button {
   --button-bg: rgba(255, 255, 255, 0.035);
+  --button-border: var(--border-strong);
   --button-color: var(--text-soft);
+  --button-hover-bg: rgba(255, 255, 255, 0.06);
+  --button-hover-border: var(--border-hover);
+  --button-hover-color: var(--text);
 }
 
-:where(.inline-btn.danger, .danger-btn, .inline-btn.is-danger, .danger-button, .text-danger-btn, .btn-danger) {
+:is(button.danger, .inline-btn.danger, .danger-btn, .inline-btn.is-danger, .danger-button, .text-danger-btn, .btn-danger, .admin-small-danger-button) {
   --button-border: rgba(239, 96, 96, 0.24);
   --button-bg: rgba(239, 96, 96, 0.10);
   --button-color: #fca5a5;
@@ -184,136 +152,9 @@
   font-size: 12px;
 }
 
-:is(.submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn.primary, .quick-link.is-active, .nav-support-button) {
-  --button-border: var(--border-strong);
-  --button-bg: rgba(255, 255, 255, 0.035);
-  --button-color: var(--text-soft);
-  --button-hover-border: var(--border-hover);
-  --button-hover-bg: rgba(255, 255, 255, 0.06);
-  --button-hover-color: var(--text);
-}
-
-/*
- * Specificity bridge: legacy element-level button styles in 00-core.css used
- * `button { ... }`, so zero-specificity :where(...) rules above cannot fully
- * restyle real <button class="inline-btn"> controls. Keep this late class rule
- * focused on named button primitives so pseudo-element controls such as chat
- * message action triggers are not accidentally reset.
- */
-:is(
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
-) {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: auto;
-  min-width: 0;
-  min-height: 38px;
-  box-sizing: border-box;
-  padding: 8px 15px;
-  border: 1px solid var(--button-border, var(--border-strong));
-  border-radius: var(--radius-full);
-  background: var(--button-bg, rgba(255, 255, 255, 0.035));
-  color: var(--button-color, var(--text-soft));
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  vertical-align: middle;
-  box-shadow: none;
-  filter: none;
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) ease,
-    background var(--duration-fast) ease,
-    color var(--duration-fast) ease,
-    transform var(--duration-fast) ease;
-}
-
-:is(
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .ghost-btn,
-  .ghost-button,
-  .btn-soft,
-  .btn-ghost,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button,
-  .nav-support-button,
-  .nav-link-button
-):hover {
-  border-color: var(--button-hover-border, var(--border-hover));
-  background: var(--button-hover-bg, rgba(255, 255, 255, 0.06));
-  color: var(--button-hover-color, var(--text));
-  transform: translateY(-1px);
-  box-shadow: none;
-  filter: none;
-  text-decoration: none;
-}
-
-:is(
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .secondary-button,
-  .danger-button,
-  .order-button
-):disabled,
-:is(
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .secondary-button,
-  .danger-button,
-  .order-button
-)[disabled],
-.quick-link.is-disabled {
-  opacity: 0.48;
-  pointer-events: none;
-  cursor: not-allowed;
-  transform: none;
-}
-
 :where(.toolbar-row, .dashboard-actions, .dashboard-actions-row, .admin-log-filter-actions, .conversation-bulk-actions) > :where(
-  button,
-  .submit-btn,
-  .btn-brand,
-  .feedback-submit-btn,
-  .inline-btn,
-  .quick-link,
-  .secondary-button,
-  .danger-button,
-  .text-danger-btn,
-  .order-button
+  button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn,
+  .quick-link, .secondary-button, .danger-button, .text-danger-btn, .order-button
 ) {
   align-self: center;
 }

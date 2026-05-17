@@ -45,7 +45,21 @@
                   <p><%= conversation.character_name %></p>
                 </div>
                 <div class="toolbar-row toolbar-row--admin conversation-card-actions">
-                  <button class="inline-btn conversation-more-trigger" type="button" data-conversation-actions-trigger aria-label="<%= t('会话操作') %>"><span aria-hidden="true">⋯</span></button>
+                  <div class="conversation-inline-actions">
+                    <% if (conversation.status !== 'deleted') { %>
+                      <a class="inline-btn conversation-inline-btn" href="/chat/<%= conversation.id %>">进入对话</a>
+                    <% } %>
+                    <% if (conversation.status === 'active') { %>
+                      <button class="inline-btn conversation-inline-btn" type="submit" form="conversationBulkForm" name="action" value="archive" data-single-conversation-action data-conversation-id="<%= conversation.id %>" data-confirm-message="确认归档这条会话吗？">归档</button>
+                    <% } %>
+                    <% if (conversation.status === 'archived' || conversation.status === 'deleted') { %>
+                      <button class="inline-btn conversation-inline-btn" type="submit" form="conversationBulkForm" name="action" value="restore" data-single-conversation-action data-conversation-id="<%= conversation.id %>" data-confirm-message="确认恢复这条会话吗？">恢复</button>
+                    <% } %>
+                    <% if (conversation.status !== 'deleted') { %>
+                      <button class="inline-btn is-danger conversation-inline-btn" type="submit" form="conversationBulkForm" name="action" value="delete" data-single-conversation-action data-conversation-id="<%= conversation.id %>" data-confirm-message="确认删除这条会话吗？删除后会进入已删除状态。">删除</button>
+                    <% } %>
+                  </div>
+                  <button class="inline-btn conversation-more-trigger" type="button" data-conversation-actions-trigger aria-label="会话操作"><span aria-hidden="true">⋯</span></button>
                   <template data-conversation-actions-template data-conversation-id="<%= conversation.id %>">
                     <div class="conversation-actions-card" data-conversation-actions-card>
                       <div class="conversation-actions-head">

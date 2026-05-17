@@ -166,6 +166,12 @@ body.has-conversation-actions-modal {
   background: rgba(239, 68, 68, 0.18);
 }
 
+/* Ensure summary inside details retains native toggle when collapsed */
+.message-actions-modal .message-menu-details > summary {
+  display: list-item;
+  text-align: center;
+}
+
 .message-actions-modal .message-menu-editor {
   padding: 10px 0 2px;
 }

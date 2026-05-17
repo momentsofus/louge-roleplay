@@ -20,6 +20,8 @@ function ensureSqliteSubscriptionsSchema(db) {
     )
   `);
   db.exec('CREATE INDEX IF NOT EXISTS idx_user_subscriptions_user_status ON user_subscriptions (user_id, status)');
+  try { db.exec('ALTER TABLE user_subscriptions ADD COLUMN ends_at TEXT NULL'); } catch (_) { /* column exists */ }
+  db.exec('UPDATE user_subscriptions SET ends_at = ended_at WHERE ends_at IS NULL AND ended_at IS NOT NULL');
 }
 
 module.exports = { ensureSqliteSubscriptionsSchema };

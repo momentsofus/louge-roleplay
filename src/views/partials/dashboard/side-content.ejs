@@ -1,0 +1,142 @@
+<aside class="dashboard-side-column">
+      <section class="panel dashboard-section compact-section">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <div class="section-kicker">Account</div>
+            <h2>账号与权益</h2>
+            <p>当前拥有的权益包和模型权限。</p>
+          </div>
+        </div>
+
+        <div class="subscription-card">
+          <div class="subscription-user-row">
+            <div class="mini-avatar"><%= accountInitial %></div>
+            <div>
+              <strong><%= user.username %></strong>
+              <p class="dashboard-note"><%= t(isAdmin ? '管理员账号' : '普通用户账号') %> · <%= t(isActive ? '目前可正常使用' : '当前状态受限') %></p>
+            </div>
+          </div>
+
+          <% if (hasSubscription) { %>
+            <div class="subscription-plan-heading">
+              <h3><%= subscription.plan_name %></h3>
+              <% if (subscriptionDescription) { %>
+                <p class="dashboard-note subscription-plan-description"><%= subscriptionDescription %></p>
+              <% } %>
+            </div>
+            <div class="subscription-meta">
+              <span class="meta-pill"><%= subscription.billing_mode %></span>
+              <span class="meta-pill"><%= t('优先级 {priority}', { priority: subscription.priority_weight }) %></span>
+              <% if (hasMultipleInstances) { %>
+                <span class="meta-pill meta-pill--addon">叠加 ×<%= entitlementInstances.length %></span>
+              <% } %>
+            </div>
+            <ul class="feature-list dashboard-feature-list">
+              <li><span>并发保障</span><strong><%= formatNum(subscription.concurrency_limit) %></strong></li>
+              <li><span>请求额度</span><strong><%= formatNum(subscription.request_quota) %></strong></li>
+              <li><span>文字额度</span><strong><%= formatNum(subscription.token_quota) %></strong></li>
+              <li><span>最大输出</span><strong><%= formatNum(subscription.max_output_tokens) %></strong></li>
+            </ul>
+
+            <% if (hasMultipleInstances) { %>
+              <div class="entitlement-instance-list">
+                <h4 class="entitlement-instance-list-title">权益包明细</h4>
+                <% entitlementInstances.forEach(instance => { %>
+                  <div class="entitlement-instance-item">
+                    <div class="entitlement-instance-name">
+                      <span class="pill pill--sm <%= instance.instance_type === 'base' ? 'pill--primary' : 'pill--addon' %>"><%= instance.instance_type === 'base' ? '主套餐' : instance.instance_type === 'addon' ? '叠加包' : instance.instance_type %></span>
+                      <strong><%= instance.title || instance.plan_name %></strong>
+                    </div>
+                    <div class="entitlement-instance-meta">
+                      <% if (instance.ends_at) { %>
+                        <span class="meta-chip">到期 <%= instance.ends_at %></span>
+                      <% } else { %>
+                        <span class="meta-chip meta-chip--dim">永久有效</span>
+                      <% } %>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+
+            <% if (entitlementModels.length > 0) { %>
+              <div class="entitlement-models-list">
+                <h4 class="entitlement-instance-list-title">可用模型</h4>
+                <div class="dashboard-model-chips">
+                  <% entitlementModels.forEach(m => { %>
+                    <span class="model-chip <%= m.isDefault ? 'model-chip--default' : '' %>" title="<%= t('请求倍率：{r}x / 文字倍率：{t}x', { r: m.requestMultiplier ?? 1, t: m.tokenMultiplier ?? 1 }) %>">
+                      <%= m.modelKey || m.model_id %>
+                      <% if (m.isDefault) { %><em>默认</em><% } %>
+                    </span>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+          <% } else { %>
+            <div class="empty-panel">这个账号还没有可用权益。要继续使用模型，请联系管理员开通。</div>
+          <% } %>
+        </div>
+      </section>
+
+      <section class="panel dashboard-section compact-section">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <div class="section-kicker">Quota</div>
+            <h2>额度快照</h2>
+            <p>请求次数和文字额度分开展示，便于确认剩余量。</p>
+          </div>
+        </div>
+
+        <% if (hasQuota) { %>
+          <div class="quota-meter">
+            <div class="quota-row">
+              <div class="quota-row-head">
+                <span>请求额度</span>
+                <strong><%= formatNum(quota.usage.usedRequests) %> / <%= formatNum(requestQuotaTotal) %></strong>
+              </div>
+              <div class="quota-bar"><span data-width="<%= requestUsagePercent %>"></span></div>
+              <div class="dashboard-item-meta">
+                <span><%= t('剩余请求：{count}', { count: formatNum(quota.remainingRequests) }) %></span>
+                <span><%= t('已用占比：{percent}%', { percent: requestUsagePercent }) %></span>
+              </div>
+            </div>
+
+            <div class="quota-row">
+              <div class="quota-row-head">
+                <span><%= t('文字额度') %></span>
+                <strong><%= formatNum(quota.usage.usedTokens) %> / <%= formatNum(tokenQuotaTotal) %></strong>
+              </div>
+              <div class="quota-bar"><span data-width="<%= tokenUsagePercent %>"></span></div>
+              <div class="dashboard-item-meta">
+                <span><%= t('剩余文字额度：{count}', { count: formatNum(quota.remainingTokens) }) %></span>
+                <span><%= t('已用占比：{percent}%', { percent: tokenUsagePercent }) %></span>
+              </div>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="empty-panel">当前没有可展示的额度概览。通常是因为账号尚未开通可用权益。</div>
+        <% } %>
+      </section>
+
+      <section class="panel dashboard-section compact-section">
+        <div class="section-heading dashboard-section-heading">
+          <div>
+            <div class="section-kicker">Quick</div>
+            <h2>快捷入口</h2>
+            <p>把高频动作放在手边。</p>
+          </div>
+        </div>
+
+        <div class="dashboard-shortcuts">
+          <a class="shortcut-row" href="/characters/new"><span class="shortcut-row-icon">＋</span><strong>创建新角色</strong></a>
+          <% if (latestConversation) { %>
+            <a class="shortcut-row" href="/chat/<%= latestConversation.id %>"><span class="shortcut-row-icon">↗</span><strong>继续最近会话</strong></a>
+          <% } %>
+          <a class="shortcut-row" href="/profile"><span class="shortcut-row-icon">⚙</span><strong>个人资料</strong></a>
+          <a class="shortcut-row" href="/conversations"><span class="shortcut-row-icon">☰</span><strong>管理全部会话</strong></a>
+          <% if (isAdmin) { %>
+            <a class="shortcut-row" href="/admin"><span class="shortcut-row-icon">⌂</span><strong>管理后台</strong></a>
+          <% } %>
+        </div>
+      </section>
+    </aside>

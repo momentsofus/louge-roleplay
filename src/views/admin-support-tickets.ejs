@@ -1,0 +1,136 @@
+<!-- @file src/views/admin-support-tickets.ejs
+     @description 管理后台工单中心列表页。调用说明：GET /admin/support-tickets 渲染。
+-->
+<%
+  const ticketList = Array.isArray(tickets) ? tickets : [];
+  const filterState = filters || {};
+  const statState = stats || {};
+  const vm = (typeof viewModel !== 'undefined' ? viewModel : locals.viewModel) || {};
+  const formatDate = vm.formatDateTime || ((value) => String(value || '—').replace('T', ' ').slice(0, 19));
+%>
+<div class="admin-shell admin-support-ticket-shell">
+  <%- include('partials/admin-hero', {
+    kicker: 'Support Desk',
+    title: t('工单中心'),
+    description: t('集中处理用户提交的帮助与反馈：筛选排队、回复用户、内部备注、状态流转、优先级和满意度追踪。')
+  }) %>
+
+  <section class="section-card admin-section">
+    <%- include('partials/admin-subnav', { activeAdminNav: 'support-tickets' }) %>
+    <% if (formMessage) { %>
+      <div class="admin-notice admin-notice--<%= formMessage.type || 'info' %>"><%= formMessage.text %></div>
+    <% } %>
+  </section>
+
+  <section class="section-card admin-section support-ticket-admin-stats">
+    <div class="admin-metric-grid">
+      <div class="admin-metric"><span><%= t('全部工单') %></span><strong><%= Number(statState.total || 0) %></strong></div>
+      <div class="admin-metric"><span><%= t('待管理员') %></span><strong><%= Number(statState.pendingAdmin || 0) %></strong></div>
+      <div class="admin-metric"><span><%= t('待用户') %></span><strong><%= Number(statState.pendingUser || 0) %></strong></div>
+      <div class="admin-metric"><span><%= t('未读') %></span><strong><%= Number(statState.unreadAdmin || 0) %></strong></div>
+      <div class="admin-metric"><span><%= t('今日新增') %></span><strong><%= Number(statState.createdToday || 0) %></strong></div>
+      <div class="admin-metric"><span><%= t('已完结') %></span><strong><%= Number(statState.finished || 0) %></strong></div>
+    </div>
+  </section>
+
+  <section class="section-card admin-section">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Filters</p>
+        <h2><%= t('筛选队列') %></h2>
+      </div>
+    </div>
+    <form method="get" action="/admin/support-tickets" class="admin-form-grid support-ticket-filter-form">
+      <label><%= t('状态') %>
+        <select name="status">
+          <option value=""><%= t('全部状态') %></option>
+          <option value="open" <%= filterState.status === 'open' ? 'selected' : '' %>><%= t('新建') %></option>
+          <option value="pending_admin" <%= filterState.status === 'pending_admin' ? 'selected' : '' %>><%= t('待管理员处理') %></option>
+          <option value="pending_user" <%= filterState.status === 'pending_user' ? 'selected' : '' %>><%= t('待用户补充') %></option>
+          <option value="resolved" <%= filterState.status === 'resolved' ? 'selected' : '' %>><%= t('已解决') %></option>
+          <option value="closed" <%= filterState.status === 'closed' ? 'selected' : '' %>><%= t('已关闭') %></option>
+        </select>
+      </label>
+      <label><%= t('优先级') %>
+        <select name="priority">
+          <option value=""><%= t('全部优先级') %></option>
+          <option value="urgent" <%= filterState.priority === 'urgent' ? 'selected' : '' %>><%= t('紧急') %></option>
+          <option value="high" <%= filterState.priority === 'high' ? 'selected' : '' %>><%= t('高') %></option>
+          <option value="normal" <%= filterState.priority === 'normal' ? 'selected' : '' %>><%= t('普通') %></option>
+          <option value="low" <%= filterState.priority === 'low' ? 'selected' : '' %>><%= t('低') %></option>
+        </select>
+      </label>
+      <label><%= t('分类') %>
+        <select name="category">
+          <option value=""><%= t('全部分类') %></option>
+          <option value="bug" <%= filterState.category === 'bug' ? 'selected' : '' %>><%= t('故障/报错') %></option>
+          <option value="account" <%= filterState.category === 'account' ? 'selected' : '' %>><%= t('账号与登录') %></option>
+          <option value="billing" <%= filterState.category === 'billing' ? 'selected' : '' %>><%= t('套餐/额度') %></option>
+          <option value="model" <%= filterState.category === 'model' ? 'selected' : '' %>><%= t('模型与回复') %></option>
+          <option value="content" <%= filterState.category === 'content' ? 'selected' : '' %>><%= t('内容/角色卡') %></option>
+          <option value="suggestion" <%= filterState.category === 'suggestion' ? 'selected' : '' %>><%= t('建议反馈') %></option>
+          <option value="other" <%= filterState.category === 'other' ? 'selected' : '' %>><%= t('其他') %></option>
+        </select>
+      </label>
+      <label><%= t('指派') %>
+        <select name="assigned">
+          <option value=""><%= t('全部') %></option>
+          <option value="me" <%= filterState.assigned === 'me' ? 'selected' : '' %>><%= t('指派给我') %></option>
+          <option value="unassigned" <%= filterState.assigned === 'unassigned' ? 'selected' : '' %>><%= t('未指派') %></option>
+        </select>
+      </label>
+      <label><%= t('搜索') %>
+        <input name="q" value="<%= filterState.q || '' %>" placeholder="<%= t('编号、标题、用户名、用户 ID') %>" />
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="unreadOnly" value="1" <%= Number(filterState.unreadOnly || 0) === 1 ? 'checked' : '' %> />
+        <span><%= t('只看未读') %></span>
+      </label>
+      <div class="toolbar-row toolbar-row--admin admin-form-grid__wide">
+        <button type="submit"><%= t('应用筛选') %></button>
+        <a class="quick-link" href="/admin/support-tickets"><%= t('重置') %></a>
+      </div>
+    </form>
+  </section>
+
+  <section class="section-card admin-section">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Queue</p>
+        <h2><%= t('工单队列') %></h2>
+        <p class="muted-text"><%= t('紧急、高优先级、未读和最近更新会优先靠前。超过 24 小时未处理的待管理员工单会标记风险。') %></p>
+      </div>
+    </div>
+
+    <% if (!ticketList.length) { %>
+      <p class="muted-text"><%= t('当前筛选条件下没有工单。') %></p>
+    <% } %>
+
+    <div class="admin-list support-ticket-admin-list">
+      <% ticketList.forEach(ticket => { %>
+        <article class="admin-item support-ticket-admin-item <%= ticket.isSlaRisk ? 'is-sla-risk' : '' %> <%= Number(ticket.unread_for_admin || 0) > 0 ? 'is-unread' : '' %>">
+          <div class="admin-item-summary">
+            <div class="admin-item-main">
+              <div class="support-ticket-card__meta">
+                <span class="pill pill--level-raw"><%= ticket.ticket_code %></span>
+                <% if (ticket.bug_id) { %><a class="pill pill--level-warn" href="<%= ticket.bugLogUrl %>">BUG <%= ticket.bug_id %></a><% } %>
+                <span class="pill pill--level-info"><%= t(ticket.statusLabel) %></span>
+                <span class="pill"><%= t(ticket.categoryLabel) %></span>
+                <span class="pill <%= ticket.priority === 'urgent' || ticket.priority === 'high' ? 'pill--level-warn' : 'pill--level-raw' %>"><%= t(ticket.priorityLabel) %></span>
+                <% if (Number(ticket.unread_for_admin || 0) > 0) { %><span class="pill pill--brand"><%= t('用户有新补充') %></span><% } %>
+                <% if (ticket.isSlaRisk) { %><span class="pill pill--level-warn"><%= t('24h 风险') %></span><% } %>
+              </div>
+              <strong><a href="/admin/support-tickets/<%= ticket.id %>"><%= ticket.title %></a></strong>
+              <p class="muted-text">
+                <%= t('用户') %> #<%= ticket.user_id %> <%= ticket.username || '' %>
+                · <%= t('最近更新') %> <%= formatDate(ticket.updated_at) %>
+                · <%= t('指派') %> <%= ticket.assigned_admin_username || t('未指派') %>
+              </p>
+            </div>
+            <a class="quick-link" href="/admin/support-tickets/<%= ticket.id %>"><%= t('处理') %></a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+</div>

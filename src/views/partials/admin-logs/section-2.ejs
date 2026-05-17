@@ -1,0 +1,54 @@
+<section class="section-card admin-section">
+    <div class="toolbar-row toolbar-row--between">
+      <div>
+        <p class="section-kicker">Result</p>
+        <h2><%= t('日志列表') %></h2>
+      </div>
+      <div class="admin-pagination">
+        <% if (logResult.page > 1) { %>
+          <a class="quick-link" href="<%= buildPageUrl(logResult.page - 1) %>"><%= t('上一页') %></a>
+        <% } %>
+        <span class="meta-chip"><strong><%= logResult.page %></strong> / <%= logResult.totalPages %></span>
+        <% if (logResult.page < logResult.totalPages) { %>
+          <a class="quick-link" href="<%= buildPageUrl(logResult.page + 1) %>"><%= t('下一页') %></a>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (!logResult.entries.length) { %>
+      <div class="empty-state">
+        <strong><%= t('没查到日志') %></strong>
+        <span class="muted-text"><%= t('换个日期或放宽筛选条件试试。') %></span>
+      </div>
+    <% } %>
+
+    <div class="admin-log-list">
+      <% logResult.entries.forEach(entry => { %>
+        <details class="admin-item admin-log-entry" <%= entry.level === 'error' ? 'open' : '' %>>
+          <summary>
+            <div class="admin-item-main">
+              <span class="pill pill--level pill--level-<%= entry.level %>"><%= entry.level %></span>
+              <strong><%= entry.message %></strong>
+              <% if (entry.errorType) { %><span class="pill"><%= entry.errorType %></span><% } %>
+            </div>
+            <div class="admin-item-meta">
+              <span class="meta-chip"><%= entry.displayTime %></span>
+              <span class="meta-chip"><%= entry.logFile %>:<%= entry.lineNumber %></span>
+            </div>
+          </summary>
+          <div class="admin-item-body">
+            <div class="admin-log-meta-grid">
+              <span><strong><%= t('文件') %></strong><%= entry.sourceFile || entry.logFile %></span>
+              <span><strong><%= t('函数') %></strong><%= entry.functionName || '—' %></span>
+              <span><strong><%= t('类型') %></strong><%= entry.errorType || '—' %></span>
+              <span><strong><%= t('位置') %></strong><%= entry.line ? `${entry.line}:${entry.column || 0}` : '—' %></span>
+            </div>
+            <% if (entry.metaText) { %>
+              <pre class="admin-log-pre"><%= entry.metaText %></pre>
+            <% } %>
+            <pre class="admin-log-pre"><%= entry.raw %></pre>
+          </div>
+        </details>
+      <% }) %>
+    </div>
+  </section>

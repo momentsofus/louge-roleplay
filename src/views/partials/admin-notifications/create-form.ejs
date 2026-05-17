@@ -1,0 +1,83 @@
+<section class="section-card admin-section">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Broadcasts</p>
+      <h2><%= t('新增站内通知') %></h2>
+      <p class="muted-text"><%= t('用于运营公告、新人提示、维护提醒等。这里不再配置客服入口。') %></p>
+    </div>
+  </div>
+
+  <details class="admin-fold">
+    <summary><%= t('创建一条通知') %></summary>
+    <div class="admin-fold-body">
+      <form method="post" action="/admin/notifications/new" class="admin-form-grid admin-form-grid--notifications">
+        <label><%= t('标题') %>
+          <input name="title" maxlength="120" placeholder="<%= t('例如：新人使用说明 / 系统维护通知') %>" required />
+        </label>
+        <label><%= t('通知类型') %>
+          <select name="notificationType">
+            <option value="general"><%= t('普通通知') %></option>
+            <option value="new_user"><%= t('新人通知') %></option>
+            <option value="error"><%= t('报错提示') %></option>
+            <option value="bug_support"><%= t('报错反馈提示') %></option>
+            <option value="maintenance"><%= t('维护公告') %></option>
+          </select>
+        </label>
+        <label><%= t('面向用户') %>
+          <select name="audience">
+            <option value="all"><%= t('全部') %></option>
+            <option value="guest"><%= t('未登录访客') %></option>
+            <option value="user"><%= t('已登录用户') %></option>
+            <option value="admin">管理员</option>
+          </select>
+        </label>
+        <fieldset class="admin-form-grid__wide admin-check-fieldset">
+          <legend><%= t('显示页面') %></legend>
+          <p class="mini-note"><%= t('选择通知在哪些页面出现；选择全局时会在所有页面展示。已有通知默认全局。') %></p>
+          <div class="admin-check-list">
+            <% displayScopeOptions.forEach(item => { %>
+              <label><input type="checkbox" name="displayScopes" value="<%= item[0] %>" <%= item[0] === 'global' ? 'checked' : '' %> /> <%= item[1] %></label>
+            <% }) %>
+          </div>
+        </fieldset>
+        <label><%= t('显示位置') %>
+          <select name="displayPosition">
+            <option value="modal"><%= t('弹窗') %></option>
+            <option value="banner"><%= t('顶部横幅') %></option>
+            <option value="toast"><%= t('轻提示') %></option>
+          </select>
+        </label>
+        <label><%= t('开始时间') %>
+          <input type="datetime-local" name="startsAt" />
+        </label>
+        <label><%= t('结束时间') %>
+          <input type="datetime-local" name="endsAt" />
+        </label>
+        <label><%= t('显示时长（毫秒，0 为手动关闭）') %>
+          <input type="number" name="displayDurationMs" min="0" step="500" value="0" />
+        </label>
+        <label><%= t('优先级') %>
+          <input type="number" name="priority" value="0" />
+        </label>
+        <label class="admin-form-grid__wide"><%= t('内容') %>
+          <textarea name="body" rows="4" maxlength="4000" placeholder="<%= t('通知正文，支持 Markdown 和换行。') %>" required></textarea>
+        </label>
+        <label><%= t('按钮文字') %>
+          <input name="actionLabel" maxlength="80" placeholder="<%= t('例如：查看详情') %>" />
+        </label>
+        <label class="admin-form-grid__wide"><%= t('按钮链接 / 外部资源链接') %>
+          <input name="actionUrl" maxlength="500" placeholder="<%= t('可选，留空则只展示通知内容') %>" />
+        </label>
+        <div class="admin-check-list admin-form-grid__wide">
+          <label><input type="checkbox" name="isActive" value="1" checked /> <%= t('启用') %></label>
+          <label><input type="checkbox" name="forceDisplay" value="1" /> <%= t('强制显示（用户关闭后刷新仍会出现，除非下架/过期）') %></label>
+          <label><input type="checkbox" name="showOnce" value="1" /> <%= t('只显示一次（浏览器本地记忆）') %></label>
+          <label><input type="checkbox" name="newUserOnly" value="1" /> <%= t('仅新人通知（注册 7 天内）') %></label>
+        </div>
+        <div class="toolbar-row toolbar-row--admin admin-form-grid__wide">
+          <button type="submit"><%= t('新增通知') %></button>
+        </div>
+      </form>
+    </div>
+  </details>
+</section>

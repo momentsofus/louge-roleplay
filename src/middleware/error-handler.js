@@ -17,7 +17,16 @@ async function renderErrorWithLayout(res, statusCode, title, message, errorCode)
   const t = res.locals.t || ((key, vars) => translate(res.locals.locale || 'zh-CN', key, vars));
   const supportNotifications = await getClientNotificationBootstrap(res.locals.currentUser || null, { supportOnly: true });
   const supportNotification = supportNotifications[0] || null;
-  const errorParams = { title, message, errorCode, requestId: res.locals.requestId, supportNotification, t };
+  const errorParams = {
+    title,
+    message,
+    errorCode,
+    requestId: res.locals.requestId,
+    bugId: res.locals.bugId,
+    originalUrl: res.req?.originalUrl || res.req?.url || '',
+    supportNotification,
+    t,
+  };
   const clientNotifications = await getClientNotificationBootstrap(res.locals.currentUser || null);
   res.render('error', errorParams, (viewErr, html) => {
     if (viewErr) {
@@ -108,6 +117,7 @@ function errorHandler(error, req, res, next) {
   const presentation = mapErrorToPresentation(error);
   const logMeta = {
     requestId: req.requestId,
+    bugId: req.bugId || res.locals.bugId,
     method: req.method,
     path: req.path,
     error: error.message,

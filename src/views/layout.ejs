@@ -73,9 +73,11 @@
     i18n: { locale: locale || 'zh-CN', messages: clientI18nMessages || {} },
     notifications: { items: clientNotifications || [] },
     siteMessages: { unreadCount: unreadSiteMessageCount || 0 },
+    supportTickets: { unreadCount: unreadSupportTicketCount || 0 },
     currentUser: currentUser ? { id: currentUser.id, username: currentUser.username, role: currentUser.role } : null,
     csrfToken: csrfToken || ''
   }) %></script>
+  <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/client-error-reporter.js') %>" defer></script>
   <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/layout-bootstrap.js') %>" defer></script>
   <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/i18n-runtime.js') %>" defer></script>
   <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/csrf.js') %>" defer></script>
@@ -93,7 +95,7 @@
       <a class="brand" href="/"><%= appName %></a>
       <span class="brand-url"><%= appUrl %></span>
       <% ((typeof navigation !== 'undefined' && navigation.layoutNavItems) || []).forEach(item => { %>
-        <a href="<%= item.href %>" class="<%= item.badge === 'siteMessages' ? 'site-message-nav-link' : '' %>"><%= item.label %><% if (item.badge === 'siteMessages') { %><span class="site-message-badge" data-site-message-badge <%= (unreadSiteMessageCount || 0) > 0 ? '' : 'hidden' %>><%= (unreadSiteMessageCount || 0) > 99 ? '99+' : (unreadSiteMessageCount || 0) %></span><% } %></a>
+        <a href="<%= item.href %>" class="<%= item.badge === 'siteMessages' ? 'site-message-nav-link' : (item.badge === 'supportTickets' ? 'site-message-nav-link' : '') %>"><%= item.label %><% if (item.badge === 'siteMessages') { %><span class="site-message-badge" data-site-message-badge <%= (unreadSiteMessageCount || 0) > 0 ? '' : 'hidden' %>><%= (unreadSiteMessageCount || 0) > 99 ? '99+' : (unreadSiteMessageCount || 0) %></span><% } else if (item.badge === 'supportTickets') { %><span class="site-message-badge support-ticket-nav-badge" data-support-ticket-badge <%= (unreadSupportTicketCount || 0) > 0 ? '' : 'hidden' %>><%= (unreadSupportTicketCount || 0) > 99 ? '99+' : (unreadSupportTicketCount || 0) %></span><% } %></a>
       <% }) %>
       <button type="button" class="nav-support-button" data-open-support><%= t('联系客服') %></button>
       <% if (currentUser) { %>
