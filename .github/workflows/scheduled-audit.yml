@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --ignore-scripts
       - name: Biome presence and changed-file check
         run: |
           node scripts/ci/check-biome-presence.js
