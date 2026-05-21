@@ -186,6 +186,7 @@ async function executeLlmQueued(requestMeta, runner) {
           promptKind: requestMeta.promptKind,
           error,
         });
+        throw error;
       }
     },
     Number(subscription.priority_weight || 0)
