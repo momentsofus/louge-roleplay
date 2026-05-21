@@ -35,8 +35,15 @@ function createLlmJobFinalizers({
       finishedAt: new Date(),
     });
 
-    const billableRequestUnits = getBillableRequestUnits(modelConfig);
-    const billableTokens = getBillableTokenUnits(result.totalTokens || 0, modelConfig);
+    const billingMode = String(subscription.billing_mode || 'per_request');
+    const billableRequestUnits =
+      billingMode === 'per_request' || billingMode === 'hybrid'
+        ? getBillableRequestUnits(modelConfig)
+        : 0;
+    const billableTokens =
+      billingMode === 'per_token' || billingMode === 'hybrid'
+        ? getBillableTokenUnits(result.totalTokens || 0, modelConfig)
+        : 0;
     const usageLogId = await createUsageLog({
       requestId,
       userId,
@@ -58,15 +65,27 @@ function createLlmJobFinalizers({
       latencyMs: result.latencyMs,
     });
 
-    await consumeEntitlementsForUsage({
-      userId,
-      requestId,
-      conversationId,
-      usageLogId,
-      planInstanceId: subscription.id || null,
-      requestUnits: billableRequestUnits,
-      tokenUnits: billableTokens,
-    });
+    try {
+      await consumeEntitlementsForUsage({
+        userId,
+        requestId,
+        conversationId,
+        usageLogId,
+        planInstanceId: subscription.id || null,
+        requestUnits: billableRequestUnits,
+        tokenUnits: billableTokens,
+      });
+    } catch (error) {
+      logger.error('LLM entitlement post-charge failed', {
+        requestId,
+        userId,
+        providerId: provider.id,
+        usageLogId,
+        billableRequestUnits,
+        billableTokens,
+        error: error.message,
+      });
+    }
 
     return {
       content: result.content,
