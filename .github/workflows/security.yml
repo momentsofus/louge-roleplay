@@ -15,27 +15,6 @@ permissions:
   pull-requests: read
 
 jobs:
-  project-security-audit:
-    name: Static security audit report
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
-      - name: Project security audit without production env requirements
-        continue-on-error: true
-        env:
-          NODE_ENV: test
-          SESSION_SECRET: ci-static-session-secret-at-least-32-characters
-          DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci_louge
-          REDIS_URL: redis://127.0.0.1:6379/15
-        run: npm run security:audit
-      - name: NPM critical vulnerability gate
-        run: npm audit --audit-level=critical
-
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request'

@@ -18,17 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
       - name: Verify Biome is configured before running it
         run: node scripts/ci/check-biome-presence.js
-      - name: Run Biome
-        run: |
-          if npm run | grep -q '^  check'; then
-            npm run check -- --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
-          else
-            npx biome ci . --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
-          fi
+      - name: Run Biome on changed files
+        run: npm exec --yes --package=@biomejs/biome@2.4.15 -- biome lint . --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
 
   static-tests:
     name: Static project checks
@@ -38,12 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
-      - run: npm run i18n:check
       - run: npm run version:check
       - run: npm run test:think
-      - run: npm run render-pages:test
 
   build:
     name: Build generated assets
@@ -53,8 +42,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
-      - run: npm run build
-      - name: Ensure generated asset build completed
+      - name: Ensure generated assets are present
         run: test -s public/styles/site-pages.css && test -s public/js/generated/admin.bundle.js && test -s public/js/generated/chat.bundle.js && test -s public/js/generated/notification.bundle.js

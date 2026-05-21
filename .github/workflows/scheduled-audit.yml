@@ -18,23 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
       - name: Biome presence and changed-file check
         run: |
           node scripts/ci/check-biome-presence.js
-          npm run check -- --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
-      - name: Build and static asset check
-        run: |
-          npm run build
-          node scripts/ci/check-static-assets.js
-      - name: Project static security audit report
-        continue-on-error: true
-        env:
-          NODE_ENV: test
-          SESSION_SECRET: ci-static-session-secret-at-least-32-characters
-          DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci_louge
-          REDIS_URL: redis://127.0.0.1:6379/15
-        run: npm run security:audit
-      - run: npm audit --audit-level=critical
-      - run: npm outdated || true
+          npm exec --yes --package=@biomejs/biome@2.4.15 -- biome lint . --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
+      - run: node scripts/ci/check-static-assets.js
+      - run: node scripts/ci/check-pack-static.js

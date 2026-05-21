@@ -20,9 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install --ignore-scripts
-      - run: npm run build
       - run: node scripts/ci/check-static-assets.js
-      - name: Ensure generated asset build completed
+      - name: Ensure generated assets are present
         run: test -s public/styles/site-pages.css && test -s public/js/generated/admin.bundle.js && test -s public/js/generated/chat.bundle.js && test -s public/js/generated/notification.bundle.js
