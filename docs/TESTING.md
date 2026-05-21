@@ -10,6 +10,7 @@
 npm run build
 npm run i18n:check
 npm run version:check
+npm run render-pages:test
 npm run smoke:test
 git diff --check
 ```
@@ -22,6 +23,7 @@ git diff --check
 npm run build
 npm run conversation-service:test
 npm run admin-conversations:test
+npm run render-pages:test
 npm run smoke:test
 npm run health:check
 npm run i18n:check
@@ -54,6 +56,7 @@ npm run health:check
 | `npm run conversation-service:test` | 是，创建后清理 | DB/Redis | 会话显示链、克隆、消息数量与聊天页渲染回归。 |
 | `npm run admin-conversations:test` | 是，创建后清理 | DB | 后台对话查询、筛选与模板渲染。 |
 | `npm run admin-logs:test` | 通常否 | 本地日志文件 | 后台日志页模板冒烟。 |
+| `npm run render-pages:test` | 否 | 否 | 控制台、公开角色、后台工单详情 EJS partial 渲染冒烟，防止 include 局部变量遗漏。 |
 | `npm run logs:test` | 通常否 | 本地日志文件 | 日志解析服务分页/筛选。 |
 | `npm run model-entitlements:test` | 否 | 否 | 套餐模型权益 normalizer/form parser。 |
 | `npm run tavern-import:test` | 是，创建后清理 | DB/文件系统 | Tavern 卡解析、标签、NSFW、导入链路。 |

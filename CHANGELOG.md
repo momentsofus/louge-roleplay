@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-05-21
+
+### Added
+
+- 新增 `npm run render-pages:test`，专门覆盖控制台、公开角色页和后台工单详情页的 EJS partial 渲染，防止拆分模板后局部变量遗漏再次上线。
+- 后台日志页查询完成后增加 debug 级结构化日志，记录筛选范围、扫描文件数、命中数量、分页与耗时，便于排查慢查询或误筛选。
+
+### Changed
+
+- `renderPage` 的视图渲染失败日志补齐错误名、堆栈、用户 ID 与访问路径，保留敏感字段脱敏规则，让线上模板问题能直接定位到 partial 与调用页面。
+- 套餐模型 hydration 保留套餐自定义倍率、默认模型和排序，仅同步预设模型的 Provider/模型/展示字段；预设模型新增同 Provider 下 model_id 唯一性拦截，避免选择器歧义。
+
+### Fixed
+
+- 修复聊天流式请求在权益快照计算中因 `toNumber` 未导入导致 `ReferenceError`，造成 `/chat/:id/message/stream` 失败和用户侧 BUG 工单连锁上报的问题。
+- 修复后台日志 BUG 上下文构建中 `toDisplayTime` 未定义导致 `/admin/logs` 二次 500 的问题。
+- 修复 EJS partial 拆分后 include 未显式传入局部变量导致的控制台、公开角色页和后台工单详情页渲染失败。
+
 ## [1.6.1] - 2026-05-18
 
 ### Added

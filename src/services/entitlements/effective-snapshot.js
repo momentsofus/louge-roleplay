@@ -6,57 +6,58 @@ const {
   getBillableRequestUnits,
   getBillableTokenUnits,
 } = require('../model-entitlement-service');
-const { calculateQuotaPercent, quotaState, effectiveAccountTotal } = require('./utils');
+const { calculateQuotaPercent, quotaState, effectiveAccountTotal, toNumber } = require('./utils');
 const { buildPlanSnapshotFromInstances } = require('./snapshot');
 
 function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActivePlanInstances, listActiveAccounts }) {
   async function getEffectiveEntitlementsForUser(userId) {
-  await ensureEntitlementsForUser(userId);
-  const [instances, accounts] = await Promise.all([
-    listActivePlanInstances(userId),
-    listActiveAccounts(userId),
-  ]);
-  if (!instances.length) return null;
+    // 先补齐用户权益账户，再并行读取实例与账户；任一读取失败交由上层错误处理器记录 requestId/bugId。
+    await ensureEntitlementsForUser(userId);
+    const [instances, accounts] = await Promise.all([
+      listActivePlanInstances(userId),
+      listActiveAccounts(userId),
+    ]);
+    if (!instances.length) return null;
 
-  const subscription = buildPlanSnapshotFromInstances(instances);
-  const requestAccounts = accounts.filter((account) => account.account_type === 'request');
-  const tokenAccounts = accounts.filter((account) => account.account_type === 'token');
-  const requestQuota = requestAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
-  const tokenQuota = tokenAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
-  const remainingRequests = requestAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
-  const remainingTokens = tokenAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
-  const usedRequests = Math.max(0, requestQuota - remainingRequests);
-  const usedTokens = Math.max(0, tokenQuota - remainingTokens);
-  const requestUsagePercent = calculateQuotaPercent(usedRequests, requestQuota);
-  const tokenUsagePercent = calculateQuotaPercent(usedTokens, tokenQuota);
+    const subscription = buildPlanSnapshotFromInstances(instances);
+    const requestAccounts = accounts.filter((account) => account.account_type === 'request');
+    const tokenAccounts = accounts.filter((account) => account.account_type === 'token');
+    const requestQuota = requestAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
+    const tokenQuota = tokenAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
+    const remainingRequests = requestAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
+    const remainingTokens = tokenAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
+    const usedRequests = Math.max(0, requestQuota - remainingRequests);
+    const usedTokens = Math.max(0, tokenQuota - remainingTokens);
+    const requestUsagePercent = calculateQuotaPercent(usedRequests, requestQuota);
+    const tokenUsagePercent = calculateQuotaPercent(usedTokens, tokenQuota);
 
-  subscription.request_quota = requestQuota;
-  subscription.token_quota = tokenQuota;
-  subscription.entitlementAccounts = accounts;
-  subscription.entitlementInstances = instances;
+    subscription.request_quota = requestQuota;
+    subscription.token_quota = tokenQuota;
+    subscription.entitlementAccounts = accounts;
+    subscription.entitlementInstances = instances;
 
-  return {
-    subscription,
-    activeInstances: instances,
-    accounts,
-    usage: { usedRequests, usedTokens },
-    usedRequests,
-    usedTokens,
-    requestQuota,
-    tokenQuota,
-    remainingRequests,
-    remainingTokens,
-    requestUsagePercent,
-    tokenUsagePercent,
-    quota_state: quotaState(requestUsagePercent, tokenUsagePercent),
-    billingMode: subscription.billing_mode,
-    models: subscription.planModels,
-    defaultModelKey: (subscription.planModels.find((model) => model.isDefault) || subscription.planModels[0])?.modelKey || '',
-    priorityWeight: subscription.priority_weight,
-    concurrencyLimit: subscription.concurrency_limit,
-    maxOutputTokens: subscription.max_output_tokens,
-  };
-}
+    return {
+      subscription,
+      activeInstances: instances,
+      accounts,
+      usage: { usedRequests, usedTokens },
+      usedRequests,
+      usedTokens,
+      requestQuota,
+      tokenQuota,
+      remainingRequests,
+      remainingTokens,
+      requestUsagePercent,
+      tokenUsagePercent,
+      quota_state: quotaState(requestUsagePercent, tokenUsagePercent),
+      billingMode: subscription.billing_mode,
+      models: subscription.planModels,
+      defaultModelKey: (subscription.planModels.find((model) => model.isDefault) || subscription.planModels[0])?.modelKey || '',
+      priorityWeight: subscription.priority_weight,
+      concurrencyLimit: subscription.concurrency_limit,
+      maxOutputTokens: subscription.max_output_tokens,
+    };
+  }
 
 
   async function getEffectiveSubscriptionForUser(userId) {

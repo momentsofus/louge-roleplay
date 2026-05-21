@@ -1,6 +1,6 @@
 {
   "name": "ai-roleplay-site",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "license": "UNLICENSED",
   "author": "薛中泽",
@@ -48,7 +48,8 @@
     "backfill:character-stats": "node scripts/backfill-character-stats.js",
     "build:js": "node scripts/build-js.js",
     "build": "npm run build:css && npm run build:js",
-    "conversation-management:test": "node scripts/test-user-conversation-management.js"
+    "conversation-management:test": "node scripts/test-user-conversation-management.js",
+    "render-pages:test": "node scripts/test-render-pages.js"
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",

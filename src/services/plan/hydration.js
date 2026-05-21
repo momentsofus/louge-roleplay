@@ -4,15 +4,15 @@
  */
 
 const {
+  normalizePlanModels,
   parsePlanModelsJson,
   buildDefaultPlanModelsFromProvider,
 } = require('../model-entitlement-service');
-const { getActiveProvider } = require('../llm-provider-service');
-const { listPresetModels } = require('../preset-model-service');
 
 function applyPresetModelDetails(planModels = [], presetModels = []) {
+  // 预设模型只同步 provider/model/name 等展示与路由字段；套餐自有的倍率/默认项/排序必须保留。
   const presetById = new Map((presetModels || []).map((preset) => [Number(preset.id), preset]));
-  return planModels.map((item) => {
+  return normalizePlanModels(planModels.map((item) => {
     const preset = presetById.get(Number(item.presetModelId || item.preset_model_id || 0));
     if (!preset) return item;
     return {
@@ -23,14 +23,20 @@ function applyPresetModelDetails(planModels = [], presetModels = []) {
       presetModelId: Number(preset.id),
       providerId: Number(preset.provider_id || item.providerId || 0),
       modelId: preset.model_id || item.modelId,
+      requestMultiplier: item.requestMultiplier ?? item.request_multiplier ?? 1,
+      tokenMultiplier: item.tokenMultiplier ?? item.token_multiplier ?? item.requestMultiplier ?? item.request_multiplier ?? 1,
+      isDefault: Boolean(item.isDefault ?? item.is_default),
+      sortOrder: Number.isSafeInteger(Number(item.sortOrder ?? item.sort_order)) ? Number(item.sortOrder ?? item.sort_order) : 0,
       presetStatus: preset.status,
       providerName: preset.provider_name || item.providerName || '',
     };
-  });
+  }));
 }
 
 async function hydratePlanModelsForPlan(plan) {
   if (!plan) return null;
+  const { getActiveProvider } = require('../llm-provider-service');
+  const { listPresetModels } = require('../preset-model-service');
   let planModels = parsePlanModelsJson(plan.plan_models_json || '[]');
   if (!planModels.length) {
     planModels = buildDefaultPlanModelsFromProvider(await getActiveProvider());
@@ -45,6 +51,8 @@ async function hydratePlanModelsForPlan(plan) {
 }
 
 async function hydratePlanModelsForPlans(plans = []) {
+  const { getActiveProvider } = require('../llm-provider-service');
+  const { listPresetModels } = require('../preset-model-service');
   const fallbackProvider = plans.some((plan) => !parsePlanModelsJson(plan.plan_models_json || '[]').length)
     ? await getActiveProvider()
     : null;
@@ -65,6 +73,7 @@ async function hydratePlanModelsForPlans(plans = []) {
 }
 
 module.exports = {
+  applyPresetModelDetails,
   hydratePlanModelsForPlan,
   hydratePlanModelsForPlans,
 };

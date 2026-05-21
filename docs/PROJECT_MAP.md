@@ -18,7 +18,7 @@
 | `src/views/` | EJS 页面和局部模板。 |
 | `public/js/` | 浏览器端页面脚本。 |
 | `public/styles/` | 全站样式源码与构建产物；运行时加载 `site-pages.css`，源码入口是 `site-pages.src.css`。 |
-| `scripts/` | 初始化、健康检查、烟测、临时 E2E/单测脚本。 |
+| `scripts/` | 初始化、健康检查、烟测、临时 E2E/单测脚本；`test-render-pages.js` 覆盖拆分 EJS partial 渲染。 |
 | `docs/` | 架构、风险、调试和维护文档。 |
 | `data/` | 本地 SQLite 数据库目录，生产/开发数据，不应提交。 |
 | `logs/` | 运行日志目录，不应提交。 |
@@ -138,7 +138,7 @@
 | `src/services/llm-gateway/provider-client.js` | OpenAI-compatible provider 调用与 SSE 流解析。 |
 | `src/services/llm-provider-service.js` | 后台 Provider 管理、模型列表拉取、模型模式配置校验。 |
 | `src/services/llm-usage-service.js` | LLM job 与 usage log 写入。被网关成功/失败收尾逻辑调用。 |
-| `src/services/log-service.js` | 后台日志查询与按日写入服务。 调用说明： - `src/lib/logger.js` 调用 `appendDailyLog()`，把运行日志拆成 `logs/app-YYYY-MM-DD.log`、`logs/app-error-YYYY-MM-DD.log`、`logs/access-YYYY-MM-DD.log`。 - `src/routes/web-routes.js` 的 `/admin/logs` 调用 `listLogEntries()`，解析旧日志和新日志，提供日期、等级、文件、错误类型、函数名筛选与分页。 - 本服务只读写 `logs/` 目录，不碰业务数据库，也不记录敏感请求正文。 |
+| `src/services/log-service.js` | 后台日志查询与按日写入服务。 调用说明： - `src/lib/logger.js` 调用 `appendDailyLog()`，把运行日志拆成 `logs/app-YYYY-MM-DD.log`、`logs/app-error-YYYY-MM-DD.log`、`logs/access-YYYY-MM-DD.log`。 - `src/routes/web-routes.js` 的 `/admin/logs` 调用 `listLogEntries()`，解析旧日志和新日志，提供日期、等级、文件、错误类型、函数名筛选、BUG ID 上下文与分页。 - 本服务只读写 `logs/` 目录，不碰业务数据库，也不记录敏感请求正文。 |
 | `src/services/markdown-service.js` | Small safe Markdown renderer for notifications and site messages. It escapes raw HTML and only emits a constrained tag set. |
 | `src/services/model-entitlement-service.js` | Plan-specific model entitlement normalization, persistence helpers, and quota multiplier math. |
 | `src/services/model-form-service.js` | Parse admin form fields for plan model entitlements. |
@@ -226,6 +226,7 @@
 | `scripts/test-conversation-service.js` | Conversation service regression tests for linear chat refactor behavior. |
 | `scripts/test-error-handler.js` | 验证全局错误映射与错误页客服提示渲染，覆盖大文本表单导致的 413 降级场景。 |
 | `scripts/test-log-service.js` | 日志解析服务冒烟测试。调用说明：`npm run logs:test`，用于确认后台日志分页/筛选基础逻辑可用。 |
+| `scripts/test-render-pages.js` | EJS 页面拆分渲染冒烟测试。调用说明：`npm run render-pages:test`，覆盖控制台、公开角色和后台工单详情 partial 局部变量。 |
 | `scripts/test-markdown-service.js` | Smoke test for safe Markdown rendering in notifications and site mail. |
 | `scripts/test-model-entitlements.js` | Focused tests for plan model entitlement normalization and admin form parsing. |
 | `scripts/test-prompt-route.js` | Prompt 路由/LLM 网关的轻量单元测试。 调用说明： - `npm run test:prompt-route` 执行。 - 通过 monkey patch Module._load 隔离外部依赖，只验证 prompt 构造与路由调用契约。 |

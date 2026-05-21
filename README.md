@@ -1,6 +1,6 @@
 # 楼阁 / ai-roleplay-site
 
-楼阁是一个 Express + EJS 的多用户 AI 角色对话网站，默认监听 `0.0.0.0:3217`，当前线上域名为 `https://aicafe.momentsofus.cn`。当前版本：`1.4.1`。
+楼阁是一个 Express + EJS 的多用户 AI 角色对话网站，默认监听 `0.0.0.0:3217`，当前线上域名为 `https://aicafe.momentsofus.cn`。当前版本：`1.6.2`。
 
 它不是纯 demo：项目已经包含账号系统、公开/私有角色、流式聊天、富文本渲染、后台管理、LLM Provider、套餐额度、验证码、日志、站内通知、Tavern 角色卡导入和基础生产部署脚本。
 
@@ -26,13 +26,13 @@
 - LLM Provider 后台配置、预设模型、模型模式、上下文窗口、超时、价格。
 - 套餐、订阅、请求额度 / token 额度、用量记录与模型权益。
 - 后台对话审计：按用户、角色、日期、删除状态筛选，并可查看完整消息链。
-- 后台日志查询：按日期、等级、文件错误、错误类型、函数名筛选。
+- 后台日志查询：按日期、等级、文件错误、错误类型、函数名、BUG ID 上下文筛选。
 - 前台通知、客服入口、站内信与未读提醒。
 - Tavern / SillyTavern PNG/JSON 角色卡批量导入。
 - Redis Session、验证码/限流/会话缓存；开发未配置 Redis 时可内存降级。
 - MySQL 优先；开发未配置数据库时可 SQLite 本地降级。
 - Google Fonts 通过独立资源代理服务 `https://fonts.xuejourney.xin` 加载，站点内不再维护同源字体代理。
-- 结构化日志、requestId、健康检查、冒烟测试和文档生成脚本。
+- 结构化日志、requestId、健康检查、冒烟测试、页面渲染回归测试和文档生成脚本。
 
 ## 快速启动
 
@@ -73,6 +73,7 @@ journalctl -u ai-roleplay-site.service -f
 | `npm run db:init` | 初始化/补齐数据库结构和种子数据。 |
 | `npm run grant-admin -- <username>` | 给用户授予 admin 角色。 |
 | `npm run smoke:test` | 只读冒烟测试：首页、登录、注册、鉴权跳转、healthz。 |
+| `npm run render-pages:test` | EJS 页面拆分渲染冒烟：控制台、公开角色、后台工单详情。 |
 | `npm run health:check` | 配置、数据库、Redis、公开 HTTP 页面检查。 |
 | `npm run security:audit` | 生产安全配置、依赖漏洞和危险原语扫描。 |
 | `npm run i18n:check` | i18n 词典完整性与中文残留检查。 |
@@ -247,7 +248,7 @@ public/js/notification-client.js
 ```js
 logger.info('Login succeeded', { requestId, userId });
 logger.warn('Login failed', { requestId, reason: 'invalid_password' });
-logger.error('LLM gateway request failed', { requestId, error: error.message });
+logger.error('LLM gateway request failed', { requestId, error: error.message, stack: error.stack });
 logger.debug('Conversation messages cache hit', { conversationId, count });
 ```
 
@@ -268,10 +269,11 @@ LOG_LEVEL=debug npm run dev
 
 ```bash
 grep '<requestId>' logs/app-*.log logs/app-error-*.log logs/app.log logs/app-error.log
+grep '<BUG_ID>' logs/app-*.log logs/app-error-*.log
 journalctl -u ai-roleplay-site.service --since '30 min ago' | grep '<requestId>'
 ```
 
-更多见 `docs/DEBUGGING.md`。
+后台 `/admin/logs?q=<BUG_ID>` 会补充同用户、同 IP、同路径的邻近日志上下文。更多见 `docs/DEBUGGING.md`。
 
 ## 注释与文档约定
 

@@ -31,6 +31,6 @@
   Object.assign(locals, { characterList, pager, currentFilters, activeTagsText, tagOptions, nsfwVisible, buildPageUrl, sortOptions });%>
 
 <div class="public-characters-shell">
-  <%- include('partials/public-characters/section-1') %>
-  <%- include('partials/public-characters/section-2') %>
+  <%- include('partials/public-characters/section-1', { pager, nsfwVisible, currentUser }) %>
+  <%- include('partials/public-characters/section-2', { characterList, pager, currentFilters, activeTagsText, tagOptions, buildPageUrl, sortOptions, currentUser }) %>
 </div>

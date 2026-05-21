@@ -15,6 +15,41 @@ const {
   getBillableTokenUnits,
 } = require('../src/services/model-entitlement-service');
 const { parsePlanModelsFromBody } = require('../src/services/model-form-service');
+const { applyPresetModelDetails } = require('../src/services/plan/hydration');
+
+function testPresetHydrationKeepsPlanMultipliers() {
+  const hydrated = applyPresetModelDetails([
+    {
+      modelKey: 'spark',
+      label: '旧星火',
+      presetModelId: 4,
+      providerId: 1,
+      modelId: 'old-model',
+      requestMultiplier: 5,
+      tokenMultiplier: 7,
+      isDefault: true,
+      sortOrder: 20,
+    },
+  ], [
+    {
+      id: 4,
+      provider_id: 1,
+      model_key: 'spark',
+      model_id: 'new-model',
+      name: '星火',
+      description: '预设说明',
+      status: 'active',
+      provider_name: '主线路',
+    },
+  ]);
+
+  assert.equal(hydrated[0].modelId, 'new-model');
+  assert.equal(hydrated[0].label, '星火');
+  assert.equal(hydrated[0].requestMultiplier, 5);
+  assert.equal(hydrated[0].tokenMultiplier, 7);
+  assert.equal(hydrated[0].isDefault, true);
+  assert.equal(hydrated[0].sortOrder, 20);
+}
 
 function testNormalizationAndBilling() {
   const models = normalizePlanModels([
@@ -82,4 +117,5 @@ function testFormParsing() {
 testNormalizationAndBilling();
 testSerializationAndFallback();
 testFormParsing();
+testPresetHydrationKeepsPlanMultipliers();
 console.log('model entitlement tests passed');

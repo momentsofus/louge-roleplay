@@ -99,8 +99,25 @@ async function findPresetModelById(modelId, { activeOnly = false } = {}) {
   return normalizePresetRow(rows[0] || null);
 }
 
+async function assertPresetModelUnique({ providerId, modelId, excludeId = null } = {}) {
+  // 同一个 Provider 下重复 model_id 会让套餐模型映射和前台选择器产生歧义，写入前直接拦截。
+  const rows = await query(
+    `SELECT id, name
+     FROM preset_models
+     WHERE provider_id = ? AND model_id = ?${excludeId ? ' AND id <> ?' : ''}
+     LIMIT 1`,
+    excludeId ? [providerId, modelId, excludeId] : [providerId, modelId],
+  );
+  if (rows.length) {
+    const error = new Error('PRESET_MODEL_DUPLICATE_PROVIDER_MODEL');
+    error.duplicate = normalizePresetRow(rows[0]);
+    throw error;
+  }
+}
+
 async function createPresetModel(payload) {
   const normalized = normalizePresetPayload(payload);
+  await assertPresetModelUnique(normalized);
   const result = await query(
     `INSERT INTO preset_models (
        provider_id, model_key, model_id, name, description, status, sort_order, metadata_json, created_at, updated_at
@@ -123,6 +140,7 @@ async function updatePresetModel(modelId, payload) {
   const current = await findPresetModelById(modelId);
   if (!current) throw new Error('PRESET_MODEL_NOT_FOUND');
   const normalized = normalizePresetPayload(payload, current);
+  await assertPresetModelUnique({ ...normalized, excludeId: Number(modelId) });
   await query(
     `UPDATE preset_models
      SET provider_id = ?,

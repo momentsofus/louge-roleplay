@@ -6,6 +6,7 @@
   const formatDate = vm.formatDateTime || ((value) => String(value || '—').replace('T', ' ').slice(0, 19));
   const messageList = Array.isArray(messages) ? messages : [];
   const adminUsers = Array.isArray(users) ? users : [];
+  const pageFormMessage = (typeof formMessage !== 'undefined' ? formMessage : null);
 %>
 <div class="admin-shell admin-support-ticket-shell support-ticket-detail-shell">
   <%- include('partials/admin-hero', {
@@ -14,9 +15,9 @@
     description: t('查看用户上下文、处理进度、公开回复与内部备注。公开回复会进入用户的“帮助与反馈”详情页。')
   }) %>
 
-  <%- include('partials/admin-support-ticket-detail/section-1') %>
-  <%- include('partials/admin-support-ticket-detail/section-2') %>
-  <%- include('partials/admin-support-ticket-detail/section-3') %>
-  <%- include('partials/admin-support-ticket-detail/section-4') %>
-  <%- include('partials/admin-support-ticket-detail/section-5') %>
+  <%- include('partials/admin-support-ticket-detail/section-1', { formMessage: pageFormMessage }) %>
+  <%- include('partials/admin-support-ticket-detail/section-2', { ticket, formatDate }) %>
+  <%- include('partials/admin-support-ticket-detail/section-3', { ticket, adminUsers }) %>
+  <%- include('partials/admin-support-ticket-detail/section-4', { messageList, formatDate }) %>
+  <%- include('partials/admin-support-ticket-detail/section-5', { ticket }) %>
 </div>
