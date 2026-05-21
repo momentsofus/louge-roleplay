@@ -63,18 +63,28 @@
    * @param {string} scopeSelector 当前消息容器的 data-render-scope 选择器。
    * @returns {string} 移除危险语法后的作用域化 CSS。
    */
+  function removeAllOccurrences(source, pattern) {
+    let next = String(source || '');
+    let previous = '';
+    while (next !== previous) {
+      previous = next;
+      next = next.replace(pattern, '');
+    }
+    return next;
+  }
+
   function sanitizeCss(cssText, scopeSelector) {
-    const cleaned = String(cssText || '')
-      .replace(/@import[\s\S]*?;/gi, '')
-      .replace(/@charset[\s\S]*?;/gi, '')
-      .replace(/@namespace[\s\S]*?;/gi, '')
-      .replace(/expression\s*\([^)]*\)/gi, '')
-      .replace(/behavior\s*:[^;}]+[;}]?/gi, '')
-      .replace(/-moz-binding\s*:[^;}]+[;}]?/gi, '')
-      .replace(
-        /url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi,
-        'url(#)'
-      );
+    let cleaned = String(cssText || '');
+    cleaned = removeAllOccurrences(cleaned, /@import[\s\S]*?;/gi);
+    cleaned = removeAllOccurrences(cleaned, /@charset[\s\S]*?;/gi);
+    cleaned = removeAllOccurrences(cleaned, /@namespace[\s\S]*?;/gi);
+    cleaned = removeAllOccurrences(cleaned, /expression\s*\([^)]*\)/gi);
+    cleaned = removeAllOccurrences(cleaned, /behavior\s*:[^;}]+[;}]?/gi);
+    cleaned = removeAllOccurrences(cleaned, /-moz-binding\s*:[^;}]+[;}]?/gi);
+    cleaned = cleaned.replace(
+      /url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi,
+      'url(#)'
+    );
 
     return cleaned.replace(/(^|})\s*([^@}{][^{]*){/g, (_full, prefix, selectorGroup) => {
       const scopedSelectors = selectorGroup

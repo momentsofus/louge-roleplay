@@ -4,6 +4,7 @@
  */
 
 const { apiOk, apiError } = require('../../../server-helpers/view-models');
+const { verificationCodeRateLimit } = require('../../../middleware/request-rate-limits');
 
 function registerAuthVerificationRoutes(app, ctx) {
   const {
@@ -22,7 +23,7 @@ function registerAuthVerificationRoutes(app, ctx) {
     isDomesticPhone,
   } = ctx;
 
-  app.post('/api/send-email-code', async (req, res, next) => {
+  app.post('/api/send-email-code', verificationCodeRateLimit, async (req, res, next) => {
     const refreshAndRespond = async (status, payload) => {
       const nextCaptcha = await createCaptcha();
       const data = {
@@ -98,7 +99,7 @@ function registerAuthVerificationRoutes(app, ctx) {
     }
   });
 
-  app.post('/api/send-phone-code', async (req, res, next) => {
+  app.post('/api/send-phone-code', verificationCodeRateLimit, async (req, res, next) => {
     const refreshAndRespond = async (status, payload) => {
       const nextCaptcha = await createCaptcha();
       const data = {

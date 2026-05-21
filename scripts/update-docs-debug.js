@@ -344,7 +344,8 @@ function generateFunctionReference() {
     }
     content += '| 函数 | 介绍与调用说明 |\n|---|---|\n';
     for (const name of functions) {
-      content += `| \`${name}\` | ${functionNote(name).replace(/\|/g, '\\|')} |\n`;
+      const safeNote = escapeMarkdownTableCell(functionNote(name));
+      content += `| \`${name}\` | ${safeNote} |\n`;
     }
     content += '\n';
   }

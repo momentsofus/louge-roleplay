@@ -3,6 +3,8 @@
  * @description 登录、登出路由，包含 IP 限流和失败原因脱敏日志。
  */
 
+const { authFormRateLimit } = require('../../../middleware/request-rate-limits');
+
 function registerAuthSessionRoutes(app, ctx) {
   const {
     findUserByLogin,
@@ -15,7 +17,7 @@ function registerAuthSessionRoutes(app, ctx) {
   } = ctx;
 
   app.get('/login', (_req, res) => renderPage(res, 'login', { title: '登录' }));
-  app.post('/login', async (req, res, next) => {
+  app.post('/login', authFormRateLimit, async (req, res, next) => {
     try {
       const login = String(req.body.login || '').trim();
       const password = String(req.body.password || '').trim();

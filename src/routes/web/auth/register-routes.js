@@ -3,6 +3,8 @@
  * @description 用户注册提交路由，包含地区、邮箱/手机验证码和默认登录态建立。
  */
 
+const { authFormRateLimit } = require('../../../middleware/request-rate-limits');
+
 function registerAuthRegisterRoutes(app, ctx) {
   const {
     createCaptcha,
@@ -24,7 +26,7 @@ function registerAuthRegisterRoutes(app, ctx) {
     isDomesticPhone,
   } = ctx;
 
-  app.post('/register', async (req, res, next) => {
+  app.post('/register', authFormRateLimit, async (req, res, next) => {
     const buildFormState = () => ({
       username: String(req.body.username || '').trim(),
       countryType: String(req.body.countryType || 'domestic').trim(),

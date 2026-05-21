@@ -41,9 +41,16 @@ jobs:
       packages: read
       actions: read
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        queries:
+          - security-and-quality
+          - security-extended
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
+          queries: +security-extended,${{ matrix.queries }}
       - uses: github/codeql-action/analyze@v3
