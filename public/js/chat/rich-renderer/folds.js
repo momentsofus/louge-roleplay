@@ -91,6 +91,12 @@
    * @param {{hideFolds?: boolean}=} options hideFolds 为 true 时移除折叠块内容，常用于 streaming preview。
    * @returns {{text:string,folds:Array<{key:string,title:string,body:string,open:boolean,kind:string}>}} 替换占位后的正文与折叠块列表。
    */
+  function stripFoldTagText(value) {
+    const template = document.createElement('template');
+    template.innerHTML = String(value || '');
+    return (template.content.textContent || '').trim();
+  }
+
   function collectFoldBlocks(raw, options) {
     const mode = Object.assign({ hideFolds: false }, options || {});
     const folds = [];
@@ -108,9 +114,7 @@
     text = text.replace(GENERIC_FOLD_TAG_RE, (full, tagName, inner) => {
       const normalizedTag = String(tagName || '').toLowerCase();
       if (RICH_TAGS.has(normalizedTag)) return full;
-      const plainInner = String(inner || '')
-        .replace(/<[^>]+>/g, '')
-        .trim();
+      const plainInner = stripFoldTagText(inner);
       if (!plainInner) return full;
       if (mode.hideFolds) return '';
       const key = `__FOLD_BLOCK_${foldIndex++}__`;

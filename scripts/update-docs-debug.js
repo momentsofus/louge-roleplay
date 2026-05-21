@@ -87,6 +87,12 @@ function extractFunctions(source) {
   return [...names].sort();
 }
 
+function escapeMarkdownTableCell(value) {
+  return String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|');
+}
+
 const FILE_NOTES = {
   'src/server.js':
     'Express 启动入口：等待 DB/Redis、装配全局中间件、注册路由、启动监听。调用链起点。',
@@ -241,7 +247,7 @@ function generateProjectMap() {
     .split('\n')
     .map((line, index) => ({ line: line.trim(), index: index + 1 }))
     .filter((item) => /^app\.(get|post|put|patch|delete)\(/.test(item.line))
-    .map((item) => `| ${item.index} | \`${item.line.replace(/\|/g, '\\|')}\` |`)
+    .map((item) => `| ${item.index} | \`${escapeMarkdownTableCell(item.line)}\` |`)
     .join('\n');
 
   const fileTable = jsFiles
@@ -249,7 +255,7 @@ function generateProjectMap() {
       const source = read(file);
       const desc =
         FILE_NOTES[file] || extractFileDescription(source) || '待补充：该文件缺少明确文件头说明。';
-      return `| \`${file}\` | ${desc.replace(/\|/g, '\\|')} |`;
+      return `| \`${file}\` | ${escapeMarkdownTableCell(desc)} |`;
     })
     .join('\n');
 
@@ -272,7 +278,7 @@ function generateProjectMap() {
       else if (file.includes('/admin/')) desc = '后台样式子模块，由后台入口样式聚合。';
       else if (file.includes('/chat-polish/'))
         desc = '聊天视觉增强子模块，由 chat polish 入口聚合。';
-      return `| \`${file}\` | ${desc.replace(/\|/g, '\\|')} |`;
+      return `| \`${file}\` | ${escapeMarkdownTableCell(desc)} |`;
     })
     .join('\n');
 
