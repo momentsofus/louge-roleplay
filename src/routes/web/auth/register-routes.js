@@ -26,7 +26,7 @@ function registerAuthRegisterRoutes(app, ctx) {
     isDomesticPhone,
   } = ctx;
 
-  app.post('/register', authFormRateLimit, async (req, res, next) => {
+  const handleRegisterSubmit = async (req, res, next) => {
     const buildFormState = () => ({
       username: String(req.body.username || '').trim(),
       countryType: String(req.body.countryType || 'domestic').trim(),
@@ -67,7 +67,10 @@ function registerAuthRegisterRoutes(app, ctx) {
 
       const username = String(req.body.username || '').trim();
       const password = String(req.body.password || '').trim();
-      const countryType = String(req.body.countryType || 'domestic').trim();
+      const registrationMode =
+        String(req.body.countryType || 'domestic').trim() === 'domestic'
+          ? 'domestic'
+          : 'international';
       const email =
         String(req.body.email || '')
           .trim()
@@ -75,6 +78,7 @@ function registerAuthRegisterRoutes(app, ctx) {
       const emailCode = String(req.body.emailCode || '').trim();
       const phone = String(req.body.phone || '').trim() || null;
       const phoneCode = String(req.body.phoneCode || '').trim();
+      const isDomesticRegistration = registrationMode === 'domestic';
       if (username.length < 1 || password.length < 6) {
         return renderRegisterError(
           '用户名不能为空，密码至少 6 位。',
@@ -94,7 +98,7 @@ function registerAuthRegisterRoutes(app, ctx) {
       let emailVerified = 0;
       let phoneVerified = 0;
 
-      if (countryType === 'domestic') {
+      if (isDomesticRegistration) {
         if (!phone || !isDomesticPhone(phone)) {
           return renderRegisterError('国内用户必须填写正确手机号。', 'DOMESTIC_PHONE_INVALID');
         }
@@ -149,7 +153,7 @@ function registerAuthRegisterRoutes(app, ctx) {
         passwordHash,
         email,
         phone,
-        countryType,
+        countryType: registrationMode,
         emailVerified,
         phoneVerified,
       });
@@ -177,7 +181,9 @@ function registerAuthRegisterRoutes(app, ctx) {
       });
       next(error);
     }
-  });
+  };
+
+  app.post('/register', authFormRateLimit, handleRegisterSubmit);
 }
 
 module.exports = { registerAuthRegisterRoutes };

@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for vulnerabilities. Report security problems privately through GitHub Security Advisories for this repository.
+Please do not open a public issue for vulnerabilities. Report security problems privately by emailing <aicafe@momentsofus.cn>. If GitHub private vulnerability reporting is enabled for the repository, you may also use the private report flow from the Security tab.
 
 Include, when safe:
 

@@ -46,7 +46,7 @@
 | 变量 | 默认值 | 说明 |
 |---|---:|---|
 | `RESEND_API_KEY` | 空 | Resend 邮件发送密钥。 |
-| `RESEND_FROM` | `楼阁 <aicafe@xuejourney.xin>` | 邮箱验证码发件人。 |
+| `RESEND_FROM` | `楼阁 <aicafe@momentsofus.cn>` | 邮箱验证码发件人。 |
 
 ## 阿里云手机号认证 / 短信
 

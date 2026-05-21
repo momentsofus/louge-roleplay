@@ -17,7 +17,8 @@ function registerAuthSessionRoutes(app, ctx) {
   } = ctx;
 
   app.get('/login', (_req, res) => renderPage(res, 'login', { title: '登录' }));
-  app.post('/login', authFormRateLimit, async (req, res, next) => {
+
+  const handleLoginSubmit = async (req, res, next) => {
     try {
       const login = String(req.body.login || '').trim();
       const password = String(req.body.password || '').trim();
@@ -99,14 +100,17 @@ function registerAuthSessionRoutes(app, ctx) {
       });
       next(error);
     }
-  });
+  };
 
-  app.post('/logout', (req, res) => {
+  const handleLogoutSubmit = (req, res) => {
     req.session.destroy(() => {
       res.clearCookie('louge.sid');
       res.redirect('/');
     });
-  });
+  };
+
+  app.post('/login', authFormRateLimit, handleLoginSubmit);
+  app.post('/logout', authFormRateLimit, handleLogoutSubmit);
 }
 
 module.exports = { registerAuthSessionRoutes };

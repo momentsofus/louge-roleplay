@@ -1,0 +1,10 @@
+name: Louge CodeQL config
+
+paths:
+  - src
+  - public/js
+paths-ignore:
+  - public/js/generated/**
+  - public/vendor/**
+  - scripts/**
+  - src/views/**
