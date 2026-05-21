@@ -1,0 +1,28 @@
+name: Static Asset Cache Check
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  static-assets:
+    name: Verify static asset cache strategy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/ci/check-static-assets.js
+      - name: Ensure generated asset build completed
+        run: test -s public/styles/site-pages.css && test -s public/js/generated/admin.bundle.js && test -s public/js/generated/chat.bundle.js && test -s public/js/generated/notification.bundle.js

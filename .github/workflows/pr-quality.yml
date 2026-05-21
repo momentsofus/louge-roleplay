@@ -1,0 +1,60 @@
+name: PR Quality
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  biome:
+    name: Biome guard and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify Biome is configured before running it
+        run: node scripts/ci/check-biome-presence.js
+      - name: Run Biome
+        run: |
+          if npm run | grep -q '^  check'; then
+            npm run check -- --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
+          else
+            npx biome ci . --changed --since=origin/master --diagnostic-level=error --no-errors-on-unmatched
+          fi
+
+  static-tests:
+    name: Static project checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run i18n:check
+      - run: npm run version:check
+      - run: npm run test:think
+      - run: npm run render-pages:test
+
+  build:
+    name: Build generated assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Ensure generated asset build completed
+        run: test -s public/styles/site-pages.css && test -s public/js/generated/admin.bundle.js && test -s public/js/generated/chat.bundle.js && test -s public/js/generated/notification.bundle.js

@@ -1,0 +1,24 @@
+name: Static Package Check
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  pack-static:
+    name: Validate static package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Static npm pack dry-run validation
+        run: node scripts/ci/check-pack-static.js
