@@ -100,7 +100,7 @@ function registerAuthConversationManagementRoutes(app, ctx) {
         return renderPage(res, 'message', { title: '提示', message: '请先选择至少一条会话。' });
       }
 
-      let notice = 'restored';
+      let notice = '';
       if (action === 'archive') {
         await bulkArchiveUserConversations(req.session.user.id, ids);
         notice = 'archived';

@@ -19,10 +19,7 @@ function parsePromptProfileItems(value) {
     .map((item, index) => ({
       key: String(item?.key || '').trim(),
       value: String(item?.value || '').trim(),
-      isEnabled:
-        item?.isEnabled === undefined
-          ? Boolean(Number(item?.is_enabled ?? 1))
-          : Boolean(item.isEnabled),
+      isEnabled: Boolean(item?.isEnabled ?? Number(item?.is_enabled ?? 1)),
       sortOrder: Number(item?.sortOrder ?? item?.sort_order ?? index),
     }))
     .filter((item) => item.key || item.value)

@@ -60,11 +60,12 @@
   <% }) %>
   <link rel="stylesheet" href="<%= assetUrl('/public/styles/site-pages.css') %>" />
   <% if (liveReloadEnabled) { %>
+    <% const liveReloadCssVersion = assetVersion('/public/styles/site-pages.css'); %>
     <script nonce="<%= cspNonce || '' %>">
       window.LOUGE_LIVE_RELOAD = {
         enabled: true,
         endpoint: '/__live-reload/events',
-        cssVersion: '<%- esc(assetVersion('/public/styles/site-pages.css')) %>',
+        cssVersion: '<%- esc(liveReloadCssVersion) %>',
         reloadVersion: '<%- esc(liveReloadAssetVersion || '') %>'
       };
     </script>

@@ -36,7 +36,10 @@ function registerAuthProfileRoutes(app, ctx) {
     try {
       const user = await findUserById(req.session.user.id);
       if (!user) {
-        return req.session.destroy(() => res.redirect('/login'));
+        return req.session.destroy(() => {
+          res.clearCookie('louge.sid');
+          res.redirect('/login');
+        });
       }
       const [fonts, nextCaptcha] = await Promise.all([
         ctx.listActiveFonts ? ctx.listActiveFonts() : [],
@@ -65,7 +68,10 @@ function registerAuthProfileRoutes(app, ctx) {
       const userId = req.session.user.id;
       const user = await findUserById(userId);
       if (!user) {
-        return req.session.destroy(() => res.redirect('/login'));
+        return req.session.destroy(() => {
+          res.clearCookie('louge.sid');
+          res.redirect('/login');
+        });
       }
 
       const renderProfileMessage = async (message, status = 'error', targetUser = user) => {
@@ -89,6 +95,9 @@ function registerAuthProfileRoutes(app, ctx) {
         if (!username) {
           return await renderProfileMessage('用户名不能为空。');
         }
+        if (!/^[\w\u4e00-\u9fa5.-]{1,50}$/u.test(username)) {
+          return await renderProfileMessage('用户名包含不允许的字符。');
+        }
         if (username.length > 50) {
           return await renderProfileMessage('用户名不能超过 50 位。');
         }
@@ -108,12 +117,11 @@ function registerAuthProfileRoutes(app, ctx) {
       }
 
       if (action === 'email') {
-        const email = String(req.body.email || '')
-          .trim()
-          .toLowerCase();
+        const rawEmail = String(req.body.email || '');
+        const email = rawEmail.slice(0, 254).trim().toLowerCase();
         const emailCode = String(req.body.emailCode || '').trim();
 
-        if (!email || !isEmail(email)) {
+        if (!isEmail(email)) {
           return await renderProfileMessage('请输入有效邮箱。');
         }
         const existedUser = await findUserByEmail(email);
@@ -152,6 +160,9 @@ function registerAuthProfileRoutes(app, ctx) {
 
         if (!phone || !isDomesticPhone(phone)) {
           return await renderProfileMessage('请输入正确的国内手机号。');
+        }
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+          return await renderProfileMessage('手机号格式不正确。');
         }
         const existedUser = await findUserByPhone(phone);
         if (existedUser && Number(existedUser.id) !== Number(userId)) {
@@ -256,7 +267,10 @@ function registerAuthProfileRoutes(app, ctx) {
 
         const authUser = await findUserAuthById(userId);
         if (!authUser) {
-          return req.session.destroy(() => res.redirect('/login'));
+          return req.session.destroy(() => {
+            res.clearCookie('louge.sid');
+            res.redirect('/login');
+          });
         }
 
         const isValidPassword = await verifyPassword(currentPassword, authUser.password_hash);

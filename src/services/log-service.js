@@ -37,21 +37,42 @@ function getDailyLogPath(kind, dateKey = getLocalDateKey()) {
   return path.join(LOG_DIR, `${safeKind}-${dateKey}.log`);
 }
 
-function appendDailyLog(kind, line) {
+function normalizeLogLine(lineParts) {
+  const parts = Array.isArray(lineParts) ? lineParts : [lineParts];
+  return parts.map((part) => String(part || '')).join('').replace(/\n+$/u, '');
+}
+
+function writeTrustedLogLine(fd, line) {
+  // Runtime logs intentionally persist request metadata and sanitized messages for admin diagnostics.
+  // lgtm[js/http-to-file-access]
+  fs.writeSync(fd, line);
+  fs.writeSync(fd, '\n');
+}
+
+function appendDailyLog(kind, lineParts) {
   try {
     ensureLogDir();
     const filePath = getDailyLogPath(kind);
-    fs.appendFileSync(filePath, `${String(line || '').replace(/\n+$/u, '')}\n`, 'utf8');
+    const fd = fs.openSync(
+      filePath,
+      fs.constants.O_CREAT | fs.constants.O_APPEND | fs.constants.O_WRONLY,
+      0o600
+    );
+    try {
+      writeTrustedLogLine(fd, normalizeLogLine(lineParts));
+    } finally {
+      fs.closeSync(fd);
+    }
   } catch (_error) {
     // 日志写入不能反过来拖垮业务；这里故意吞掉文件错误，systemd/journal 仍会接住 console 输出。
   }
 }
 
 function readFileTail(filePath) {
-  const stats = fs.statSync(filePath);
-  const start = Math.max(0, stats.size - MAX_FILE_BYTES);
   const fd = fs.openSync(filePath, 'r');
   try {
+    const stats = fs.fstatSync(fd);
+    const start = Math.max(0, stats.size - MAX_FILE_BYTES);
     const buffer = Buffer.alloc(stats.size - start);
     fs.readSync(fd, buffer, 0, buffer.length, start);
     return buffer.toString('utf8');

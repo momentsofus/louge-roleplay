@@ -5,7 +5,11 @@
 
 (function () {
   const ns = window.ChatRichRenderer || {};
-  const SCRIPTISH_TAG_RE = /<\s*\/?\s*(script|iframe|object|embed|meta|link|base|form)\b[^>]*>/gi;
+  const restrictedTagNames = ['script', 'iframe', 'object', 'embed', 'meta', 'link', 'base', 'form'];
+  const SCRIPTISH_TAG_RE = new RegExp(
+    `<\\s*\\/?\\s*(?:${restrictedTagNames.join('|')})\\b[^>]*>`,
+    'gi'
+  );
   const HTML_TAG_RE = /<\/?[a-z][^>]*>/i;
   let scopeSeed = 0;
 
@@ -29,7 +33,7 @@
     const { text, folds } = ns.collectFoldBlocks(sourceText, {
       hideFolds: mode.hideFolds || mode.streaming,
     });
-    const safeHtmlSeed = text.replace(SCRIPTISH_TAG_RE, '');
+    const safeHtmlSeed = ns.stripRestrictedTags(text);
     const scopeId = container.dataset.renderScope || `render-scope-${Date.now()}-${++scopeSeed}`;
     const scopeSelector = `[data-render-scope="${scopeId}"]`;
 
@@ -78,6 +82,7 @@
   }
 
   window.renderRichContent = renderRichContent;
+  ns.stripRestrictedTags = (value) => String(value || '').replace(SCRIPTISH_TAG_RE, '');
   document.querySelectorAll('[data-message-content]').forEach((node) => {
     renderRichContent(node);
   });

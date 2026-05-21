@@ -62,7 +62,7 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 
 function buildCspDirectives() {
   const nonceValue = (_req, res) => `'nonce-${res.locals.cspNonce}'`;
-  let appOrigin = "'self'";
+  let appOrigin;
   try {
     appOrigin = config.appUrl ? new URL(config.appUrl).origin : "'self'";
   } catch (_) {
