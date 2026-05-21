@@ -28,9 +28,11 @@ function registerAdminSiteMessageRoutes(app, ctx) {
         users,
         formMessage: req.query.sent
           ? { type: 'success', text: `站内信已发送给 ${Number(req.query.sent || 0)} 个用户。` }
-          : (req.query.revoked
+          : req.query.revoked
             ? { type: 'success', text: `站内信 #${Number(req.query.revoked || 0)} 已撤回。` }
-            : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null)),
+            : req.query.error
+              ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+              : null,
       });
     } catch (error) {
       next(error);
@@ -43,7 +45,9 @@ function registerAdminSiteMessageRoutes(app, ctx) {
       res.redirect(`/admin/site-messages?sent=${encodeURIComponent(result.recipientCount)}`);
     } catch (error) {
       if (error?.statusCode === 400 || String(error?.code || '').startsWith('SITE_MESSAGE_')) {
-        res.redirect(`/admin/site-messages?error=${encodeURIComponent(error.message || '站内信发送失败。')}`);
+        res.redirect(
+          `/admin/site-messages?error=${encodeURIComponent(error.message || '站内信发送失败。')}`
+        );
         return;
       }
       next(error);

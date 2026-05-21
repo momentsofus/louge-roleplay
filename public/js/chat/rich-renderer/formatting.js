@@ -45,9 +45,11 @@
       .replace(/~~(.+?)~~/g, '<s>$1</s>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, '<img alt="$1" src="$2">')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      .replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
   }
-
 
   function splitTableRow(line) {
     let source = String(line || '').trim();
@@ -125,9 +127,11 @@
       if (!String(rowLine || '').trim()) break;
       const cells = splitTableRow(rowLine);
       if (cells.length < 2 || parseTableSeparator(rowLine)) break;
-      bodyRows.push(`<tr>${normalizeTableCells(cells, columnCount)
-        .map((cell, index) => renderTableCell('td', cell, alignments[index]))
-        .join('')}</tr>`);
+      bodyRows.push(
+        `<tr>${normalizeTableCells(cells, columnCount)
+          .map((cell, index) => renderTableCell('td', cell, alignments[index]))
+          .join('')}</tr>`
+      );
       endIndex += 1;
     }
 
@@ -150,7 +154,7 @@
     const normalized = normalizeMarkdownLines(text);
     const escaped = escapeHtml(normalized);
     const fenced = [];
-    let htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
       const key = `__CODE_BLOCK_${fenced.length}__`;
       fenced.push(`<pre><code class="lang-${escapeHtml(lang || 'plain')}">${code}</code></pre>`);
       return key;
@@ -181,9 +185,20 @@
       const trimmed = String(line || '').trim();
 
       if (/^__FOLD_BLOCK_\d+__$/.test(trimmed)) continue;
-      if (isBlank(line)) { flushParagraph(); continue; }
-      if (isFencePlaceholder(trimmed)) { flushParagraph(); parts.push(trimmed); continue; }
-      if (isHr(line)) { flushParagraph(); parts.push('<hr>'); continue; }
+      if (isBlank(line)) {
+        flushParagraph();
+        continue;
+      }
+      if (isFencePlaceholder(trimmed)) {
+        flushParagraph();
+        parts.push(trimmed);
+        continue;
+      }
+      if (isHr(line)) {
+        flushParagraph();
+        parts.push('<hr>');
+        continue;
+      }
 
       const parsedTable = i + 1 < lines.length ? tryParseTable(lines, i) : null;
       if (parsedTable) {
@@ -206,7 +221,10 @@
         const quoteLines = [];
         if (isQuoteMarkerOnly(line)) {
           i += 1;
-          while (i < lines.length && !isBlank(lines[i])) { quoteLines.push(lines[i]); i += 1; }
+          while (i < lines.length && !isBlank(lines[i])) {
+            quoteLines.push(lines[i]);
+            i += 1;
+          }
           i -= 1;
         } else {
           while (i < lines.length && isQuoted(lines[i]) && !isQuoteMarkerOnly(lines[i])) {
@@ -215,7 +233,9 @@
           }
           i -= 1;
         }
-        parts.push(`<blockquote>${applyInlineMarkdown(quoteLines.join('<br>').trim())}</blockquote>`);
+        parts.push(
+          `<blockquote>${applyInlineMarkdown(quoteLines.join('<br>').trim())}</blockquote>`
+        );
         continue;
       }
 
@@ -223,11 +243,17 @@
         flushParagraph();
         const items = [];
         while (i < lines.length && isBullet(lines[i])) {
-          items.push(String(lines[i] || '').trim().replace(/^[-*]\s+/, ''));
+          items.push(
+            String(lines[i] || '')
+              .trim()
+              .replace(/^[-*]\s+/, '')
+          );
           i += 1;
         }
         i -= 1;
-        parts.push(`<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`);
+        parts.push(
+          `<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`
+        );
         continue;
       }
 
@@ -235,11 +261,17 @@
         flushParagraph();
         const items = [];
         while (i < lines.length && isOrdered(lines[i])) {
-          items.push(String(lines[i] || '').trim().replace(/^\d+\.\s+/, ''));
+          items.push(
+            String(lines[i] || '')
+              .trim()
+              .replace(/^\d+\.\s+/, '')
+          );
           i += 1;
         }
         i -= 1;
-        parts.push(`<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`);
+        parts.push(
+          `<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`
+        );
         continue;
       }
 
@@ -279,4 +311,4 @@
   ns.normalizeMarkdownLines = normalizeMarkdownLines;
   ns.markdownToHtml = markdownToHtml;
   ns.buildStreamingPreviewHtml = buildStreamingPreviewHtml;
-}());
+})();

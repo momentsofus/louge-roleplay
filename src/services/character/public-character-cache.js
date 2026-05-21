@@ -27,7 +27,9 @@ function rememberPublicCharacterCacheKey(key) {
   registeredPublicCharacterCacheKeys.delete(key);
   registeredPublicCharacterCacheKeys.add(key);
   while (registeredPublicCharacterCacheKeys.size > CACHE_REGISTRY_LIMIT) {
-    registeredPublicCharacterCacheKeys.delete(registeredPublicCharacterCacheKeys.values().next().value);
+    registeredPublicCharacterCacheKeys.delete(
+      registeredPublicCharacterCacheKeys.values().next().value
+    );
   }
 }
 
@@ -38,15 +40,23 @@ async function invalidateRememberedPublicCharacterCacheKeys() {
   try {
     await redisClient.del(keys);
   } catch (error) {
-    logger.warn('[public-character-cache] 删除旧版本缓存失败', { count: keys.length, error: error.message });
+    logger.warn('[public-character-cache] 删除旧版本缓存失败', {
+      count: keys.length,
+      error: error.message,
+    });
   }
 }
 
 async function getPublicCharacterCacheVersion() {
   try {
-    return (await redisClient.get(PUBLIC_CHARACTER_CACHE_VERSION_KEY)) || DEFAULT_PUBLIC_CHARACTER_CACHE_VERSION;
+    return (
+      (await redisClient.get(PUBLIC_CHARACTER_CACHE_VERSION_KEY)) ||
+      DEFAULT_PUBLIC_CHARACTER_CACHE_VERSION
+    );
   } catch (error) {
-    logger.warn('[public-character-cache] 读取缓存版本失败，降级为默认版本', { error: error.message });
+    logger.warn('[public-character-cache] 读取缓存版本失败，降级为默认版本', {
+      error: error.message,
+    });
     return DEFAULT_PUBLIC_CHARACTER_CACHE_VERSION;
   }
 }

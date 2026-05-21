@@ -5,33 +5,39 @@
 
 (function () {
   function createStreamClient(options) {
-    const settings = Object.assign({
-      t: (key) => key,
-      splitStreamingSegments: null,
-      scheduleStreamingRender: null,
-      setBubbleFinalState: null,
-      replacePreviousLiveUserBubble: null,
-      replaceBubbleWithHtml: null,
-      removeStaleLinearTail: null,
-      createFragmentFromHtml: null,
-      hydrateRichContent: null,
-      chatContainer: null,
-    }, options || {});
+    const settings = Object.assign(
+      {
+        t: (key) => key,
+        splitStreamingSegments: null,
+        scheduleStreamingRender: null,
+        setBubbleFinalState: null,
+        replacePreviousLiveUserBubble: null,
+        replaceBubbleWithHtml: null,
+        removeStaleLinearTail: null,
+        createFragmentFromHtml: null,
+        hydrateRichContent: null,
+        chatContainer: null,
+      },
+      options || {}
+    );
 
     async function consumeNdjsonStream(streamOptions) {
-      const request = Object.assign({
-        endpoint: '',
-        payload: null,
-        streamBubble: null,
-        abortController: null,
-      }, streamOptions || {});
+      const request = Object.assign(
+        {
+          endpoint: '',
+          payload: null,
+          streamBubble: null,
+          abortController: null,
+        },
+        streamOptions || {}
+      );
 
       const response = await fetch(request.endpoint, {
         method: 'POST',
         body: new URLSearchParams(request.payload),
         signal: request.abortController ? request.abortController.signal : undefined,
         headers: {
-          'Accept': 'application/x-ndjson',
+          Accept: 'application/x-ndjson',
           'X-Requested-With': 'fetch',
         },
       });
@@ -43,7 +49,7 @@
           if (bodyText && /<html|<!doctype html/i.test(bodyText)) {
             return settings.t('服务端返回了 HTML 错误页，流式请求没有正常完成。');
           }
-          if (bodyText && bodyText.trim()) {
+          if (bodyText?.trim()) {
             return bodyText.trim().slice(0, 300);
           }
           if (!response.ok) {
@@ -78,7 +84,12 @@
           committedText = preview.committed;
           tailText = preview.tail;
           if (request.streamBubble) {
-            settings.scheduleStreamingRender(request.streamBubble, fullText, committedText, tailText);
+            settings.scheduleStreamingRender(
+              request.streamBubble,
+              fullText,
+              committedText,
+              tailText
+            );
           }
           return;
         }
@@ -86,9 +97,15 @@
           fullText = String(packet.full || fullText || '');
           committedText = String(packet.committed || '');
           tailText = String(packet.tail || '');
-          gotRenderableContent = gotRenderableContent || Boolean(fullText || committedText || tailText);
+          gotRenderableContent =
+            gotRenderableContent || Boolean(fullText || committedText || tailText);
           if (request.streamBubble) {
-            settings.scheduleStreamingRender(request.streamBubble, fullText, committedText, tailText);
+            settings.scheduleStreamingRender(
+              request.streamBubble,
+              fullText,
+              committedText,
+              tailText
+            );
           }
           return;
         }
@@ -104,15 +121,19 @@
           fullText = String(packet.full || fullText || '');
           finalMessageId = String(packet.messageId || packet.leafId || packet.replyMessageId || '');
           if (request.streamBubble) {
-            if (packet.parentMessageId && ['message', 'regenerate', 'replay', 'edit-user'].includes(String(packet.mode || ''))) {
+            if (
+              packet.parentMessageId &&
+              ['message', 'regenerate', 'replay', 'edit-user'].includes(String(packet.mode || ''))
+            ) {
               settings.removeStaleLinearTail(packet.parentMessageId);
             }
             if (packet.parentHtml) {
               settings.replacePreviousLiveUserBubble(request.streamBubble, packet.parentHtml);
               const parentId = String(packet.parentMessageId || '').trim();
               if (parentId && settings.chatContainer) {
-                const currentParent = Array.from(settings.chatContainer.querySelectorAll('article.bubble[data-message-id]'))
-                  .find((article) => String(article.dataset.messageId || '') === parentId);
+                const currentParent = Array.from(
+                  settings.chatContainer.querySelectorAll('article.bubble[data-message-id]')
+                ).find((article) => String(article.dataset.messageId || '') === parentId);
                 if (currentParent && !currentParent.classList.contains('bubble-live')) {
                   const fragment = settings.createFragmentFromHtml(packet.parentHtml);
                   const nextArticle = fragment.querySelector('article.bubble');
@@ -124,7 +145,10 @@
               }
             }
             if (packet.html) {
-              const renderedArticle = settings.replaceBubbleWithHtml(request.streamBubble, packet.html);
+              const renderedArticle = settings.replaceBubbleWithHtml(
+                request.streamBubble,
+                packet.html
+              );
               if (renderedArticle && finalMessageId) {
                 renderedArticle.dataset.messageId = finalMessageId;
               }
@@ -148,7 +172,10 @@
               error: true,
             });
           }
-          if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+          if (
+            window.LougeNotifications &&
+            typeof window.LougeNotifications.showSupport === 'function'
+          ) {
             window.LougeNotifications.showSupport({
               reason: 'chat-error',
               bugId: packet.bugId || '',
@@ -177,7 +204,8 @@
           try {
             handlePacket(JSON.parse(trimmed));
           } catch (error) {
-            packetError = error instanceof Error ? error : new Error(String(error || 'stream packet error'));
+            packetError =
+              error instanceof Error ? error : new Error(String(error || 'stream packet error'));
             break;
           }
         }
@@ -217,4 +245,4 @@
   }
 
   window.LougeChatStreamClient = { create: createStreamClient };
-}());
+})();

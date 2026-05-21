@@ -42,7 +42,7 @@
   }
 
   function renderActionsFor(article) {
-    const template = article && article.querySelector(':scope > template[data-message-actions-template]');
+    const template = article?.querySelector(':scope > template[data-message-actions-template]');
     if (!article || !template) return;
 
     const messageId = String(article.dataset.messageId || '').trim();
@@ -69,7 +69,10 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'message-actions-close';
-    closeButton.setAttribute('aria-label', (window.AI_ROLEPLAY_I18N && window.AI_ROLEPLAY_I18N.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'));
+    closeButton.setAttribute(
+      'aria-label',
+      window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'
+    );
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
     closeButton.appendChild(closeIcon);
@@ -85,7 +88,9 @@
   }
 
   document.addEventListener('click', (event) => {
-    const trigger = event.target && event.target.closest ? event.target.closest('[data-message-actions-trigger]') : null;
+    const trigger = event.target?.closest
+      ? event.target.closest('[data-message-actions-trigger]')
+      : null;
     if (trigger) {
       event.preventDefault();
       const article = trigger.closest('.bubble[data-message-id]');
@@ -103,15 +108,19 @@
     if (event.key === 'Escape') closeActions();
   });
 
-  document.addEventListener('submit', (event) => {
-    const dock = getExistingDock();
-    if (dock && event.target && dock.contains(event.target)) {
-      window.setTimeout(closeActions, 80);
-    }
-  }, true);
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const dock = getExistingDock();
+      if (dock && event.target && dock.contains(event.target)) {
+        window.setTimeout(closeActions, 80);
+      }
+    },
+    true
+  );
 
   window.LougeMessageMenus = {
     closeAll: closeActions,
     closeActions,
   };
-}());
+})();

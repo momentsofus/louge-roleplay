@@ -5,22 +5,25 @@
 
 (function () {
   function createChatBubbles(options) {
-    const settings = Object.assign({
-      t: (key) => key,
-      chatContainer: null,
-      beginStreamingAutoFollow: () => {},
-      maybeFollowStreamingBubble: () => {},
-      createFragmentFromHtml: null,
-      hydrateRichContent: () => {},
-    }, options || {});
+    const settings = Object.assign(
+      {
+        t: (key) => key,
+        chatContainer: null,
+        beginStreamingAutoFollow: () => {},
+        maybeFollowStreamingBubble: () => {},
+        createFragmentFromHtml: null,
+        hydrateRichContent: () => {},
+      },
+      options || {}
+    );
 
     function createBubble(roleLabel, kindLabel, senderClass, content, bubbleOptions) {
       const article = document.createElement('article');
       article.className = `bubble bubble-${senderClass}`;
-      if (bubbleOptions && bubbleOptions.isStreaming) {
+      if (bubbleOptions?.isStreaming) {
         article.dataset.streaming = 'true';
       }
-      if (bubbleOptions && bubbleOptions.isPending) {
+      if (bubbleOptions?.isPending) {
         article.classList.add('bubble-pending');
       }
 
@@ -56,18 +59,27 @@
 
     function appendStreamingPair(userContent, pairOptions) {
       if (!settings.chatContainer) return null;
-      const mode = Object.assign({
-        userLabel: settings.t('你'),
-        userKind: '',
-        aiLabel: 'AI',
-        aiKind: settings.t('生成中…'),
-        userSenderClass: 'user',
-        aiSenderClass: 'character',
-      }, pairOptions || {});
-      const userBubble = createBubble(mode.userLabel, mode.userKind, mode.userSenderClass, userContent, {
-        isPending: true,
-        timeLabel: settings.t('刚刚'),
-      });
+      const mode = Object.assign(
+        {
+          userLabel: settings.t('你'),
+          userKind: '',
+          aiLabel: 'AI',
+          aiKind: settings.t('生成中…'),
+          userSenderClass: 'user',
+          aiSenderClass: 'character',
+        },
+        pairOptions || {}
+      );
+      const userBubble = createBubble(
+        mode.userLabel,
+        mode.userKind,
+        mode.userSenderClass,
+        userContent,
+        {
+          isPending: true,
+          timeLabel: settings.t('刚刚'),
+        }
+      );
       const aiBubble = createBubble(mode.aiLabel, mode.aiKind, mode.aiSenderClass, '', {
         isStreaming: true,
         isPending: true,
@@ -78,7 +90,9 @@
       aiBubble.article.classList.add('bubble-live');
 
       settings.beginStreamingAutoFollow();
-      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+        node.remove();
+      });
       settings.chatContainer.appendChild(userBubble.article);
       settings.chatContainer.appendChild(aiBubble.article);
       settings.maybeFollowStreamingBubble(aiBubble, 'smooth');
@@ -93,32 +107,34 @@
         timeLabel: settings.t('生成中…'),
       });
       bubble.article.classList.add('bubble-live');
-      if (bubbleOptions && bubbleOptions.noteText) {
+      if (bubbleOptions?.noteText) {
         const note = bubble.article.querySelector('.bubble-live-note');
         if (note) {
           note.textContent = bubbleOptions.noteText;
         }
       }
       settings.beginStreamingAutoFollow();
-      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+        node.remove();
+      });
       settings.chatContainer.appendChild(bubble.article);
       settings.maybeFollowStreamingBubble(bubble, 'smooth');
       return bubble;
     }
 
     function removeLivePair(streamBubble) {
-      if (!streamBubble || !streamBubble.article || !streamBubble.article.parentNode) {
+      if (!streamBubble?.article?.parentNode) {
         return;
       }
       const previous = streamBubble.article.previousElementSibling;
-      if (previous && previous.classList && previous.classList.contains('bubble-live')) {
+      if (previous?.classList?.contains('bubble-live')) {
         previous.remove();
       }
       streamBubble.article.remove();
     }
 
     function replaceBubbleWithHtml(streamBubble, html) {
-      if (!streamBubble || !streamBubble.article || !streamBubble.article.parentNode || !html) {
+      if (!streamBubble?.article?.parentNode || !html) {
         return null;
       }
       const fragment = settings.createFragmentFromHtml(html);
@@ -132,11 +148,11 @@
     }
 
     function replacePreviousLiveUserBubble(streamBubble, html) {
-      if (!streamBubble || !streamBubble.article || !html) {
+      if (!streamBubble?.article || !html) {
         return null;
       }
       const previous = streamBubble.article.previousElementSibling;
-      if (!previous || !previous.classList || !previous.classList.contains('bubble-live')) {
+      if (!previous?.classList?.contains('bubble-live')) {
         return null;
       }
       const fragment = settings.createFragmentFromHtml(html);
@@ -160,4 +176,4 @@
   }
 
   window.LougeChatBubbles = { create: createChatBubbles };
-}());
+})();

@@ -15,7 +15,6 @@ const {
 } = require('./fonts/utils');
 const { ensureFontSchema } = require('./fonts/schema');
 
-
 function normalizeFontRow(row) {
   if (!row) return null;
   return {
@@ -34,7 +33,11 @@ function normalizeFontRow(row) {
 }
 
 function escapeCssDeclarationValue(value) {
-  return validateFontStack(value).replace(/\\/g, '\\\\').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return validateFontStack(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 async function listFontsForAdmin() {
@@ -45,7 +48,9 @@ async function listFontsForAdmin() {
 
 async function listActiveFonts() {
   await ensureFontSchema();
-  const rows = await query("SELECT * FROM fonts WHERE status = 'active' ORDER BY sort_order ASC, name ASC, id ASC");
+  const rows = await query(
+    "SELECT * FROM fonts WHERE status = 'active' ORDER BY sort_order ASC, name ASC, id ASC"
+  );
   return rows.map(normalizeFontRow);
 }
 
@@ -66,7 +71,15 @@ async function createFont(payload) {
   const result = await query(
     `INSERT INTO fonts (code, name, css_stack, stylesheet_url, preview_text, status, sort_order, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-    [font.code, font.name, font.cssStack, font.stylesheetUrl, font.previewText, font.status, font.sortOrder],
+    [
+      font.code,
+      font.name,
+      font.cssStack,
+      font.stylesheetUrl,
+      font.previewText,
+      font.status,
+      font.sortOrder,
+    ]
   );
   return result.insertId;
 }
@@ -84,7 +97,16 @@ async function updateFont(fontId, payload) {
     `UPDATE fonts
      SET code = ?, name = ?, css_stack = ?, stylesheet_url = ?, preview_text = ?, status = ?, sort_order = ?, updated_at = NOW()
      WHERE id = ?`,
-    [font.code, font.name, font.cssStack, font.stylesheetUrl, font.previewText, font.status, font.sortOrder, id],
+    [
+      font.code,
+      font.name,
+      font.cssStack,
+      font.stylesheetUrl,
+      font.previewText,
+      font.status,
+      font.sortOrder,
+      id,
+    ]
   );
   if (Number(result.affectedRows || 0) === 0) {
     const error = new Error('字体不存在。');
@@ -101,7 +123,9 @@ async function deleteFont(fontId) {
     error.statusCode = 400;
     throw error;
   }
-  await query('UPDATE users SET chat_font_id = NULL, updated_at = NOW() WHERE chat_font_id = ?', [id]);
+  await query('UPDATE users SET chat_font_id = NULL, updated_at = NOW() WHERE chat_font_id = ?', [
+    id,
+  ]);
   await query('DELETE FROM fonts WHERE id = ?', [id]);
 }
 
@@ -117,7 +141,10 @@ async function updateUserChatFontPreference(userId, fontId) {
       throw error;
     }
   }
-  await query('UPDATE users SET chat_font_id = ?, updated_at = NOW() WHERE id = ?', [normalizedFontId, normalizedUserId]);
+  await query('UPDATE users SET chat_font_id = ?, updated_at = NOW() WHERE id = ?', [
+    normalizedFontId,
+    normalizedUserId,
+  ]);
 }
 
 async function getActiveFontStylesheetUrls() {

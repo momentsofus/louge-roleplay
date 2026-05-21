@@ -9,33 +9,38 @@ const dns = require('node:dns').promises;
 const net = require('node:net');
 
 function isPrivateIpv4(ip) {
-  const parts = String(ip || '').split('.').map((part) => Number(part));
-  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
+  const parts = String(ip || '')
+    .split('.')
+    .map((part) => Number(part));
+  if (
+    parts.length !== 4 ||
+    parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)
+  ) {
     return true;
   }
   const [a, b] = parts;
   return (
-    a === 10
-    || a === 127
-    || a === 0
-    || (a === 100 && b >= 64 && b <= 127)
-    || (a === 169 && b === 254)
-    || (a === 172 && b >= 16 && b <= 31)
-    || (a === 192 && b === 168)
-    || (a === 198 && (b === 18 || b === 19))
-    || a >= 224
+    a === 10 ||
+    a === 127 ||
+    a === 0 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
   );
 }
 
 function isPrivateIpv6(ip) {
   const normalized = String(ip || '').toLowerCase();
   return (
-    normalized === '::1'
-    || normalized === '::'
-    || normalized.startsWith('fc')
-    || normalized.startsWith('fd')
-    || normalized.startsWith('fe80:')
-    || normalized.startsWith('ff')
+    normalized === '::1' ||
+    normalized === '::' ||
+    normalized.startsWith('fc') ||
+    normalized.startsWith('fd') ||
+    normalized.startsWith('fe80:') ||
+    normalized.startsWith('ff')
   );
 }
 
@@ -51,7 +56,7 @@ function assertSafeHttpsUrl(rawUrl, options = {}) {
   let parsed;
   try {
     parsed = new URL(String(rawUrl || '').trim());
-  } catch (error) {
+  } catch (_error) {
     throw new Error(`${label} 格式不正确。`);
   }
 

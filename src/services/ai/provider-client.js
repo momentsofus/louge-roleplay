@@ -2,6 +2,10 @@
 
 const config = require('../../config');
 const logger = require('../../lib/logger');
+const {
+  applyRuntimeTemplateToCharacter,
+  formatRuntimeTime,
+} = require('../prompt-engineering-service');
 
 const THINK_TAG_PATTERN = /<\s*(think|thinking)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
 const STREAM_DONE_SENTINEL = '[DONE]';
@@ -100,9 +104,8 @@ function shouldAppendUserMessage(messages = [], userMessage = '') {
     return false;
   }
 
-  const lastMessage = Array.isArray(messages) && messages.length
-    ? messages[messages.length - 1]
-    : null;
+  const lastMessage =
+    Array.isArray(messages) && messages.length ? messages[messages.length - 1] : null;
   if (!lastMessage || (lastMessage.sender_type === 'user' ? 'user' : 'assistant') !== 'user') {
     return true;
   }
@@ -115,7 +118,9 @@ function buildRuntimeContext({ user = null, now = new Date() } = {}) {
   return {
     user: username,
     username,
-    replyLengthPreference: String(user?.reply_length_preference || user?.replyLengthPreference || 'medium').trim() || 'medium',
+    replyLengthPreference:
+      String(user?.reply_length_preference || user?.replyLengthPreference || 'medium').trim() ||
+      'medium',
     now,
     timeZone: 'Asia/Hong_Kong',
     time: formatRuntimeTime(now, { timeZone: 'Asia/Hong_Kong' }),
@@ -123,10 +128,15 @@ function buildRuntimeContext({ user = null, now = new Date() } = {}) {
 }
 
 function buildPromptMessages({ character, messages, userMessage, systemHint = '', user = null }) {
-  const runtimeContext = { ...buildRuntimeContext({ user }), characterName: character?.name, char: character?.name };
+  const runtimeContext = {
+    ...buildRuntimeContext({ user }),
+    characterName: character?.name,
+    char: character?.name,
+  };
   const runtimeCharacter = applyRuntimeTemplateToCharacter(character, runtimeContext);
 
-  const historyPromptMessages = messages.slice(-24)
+  const historyPromptMessages = messages
+    .slice(-24)
     .map((message) => ({
       role: message.sender_type === 'user' ? 'user' : 'assistant',
       content: stripThinkTags(message.content),
@@ -143,7 +153,9 @@ function buildPromptMessages({ character, messages, userMessage, systemHint = ''
         `角色性格：${runtimeCharacter.personality || ''}`,
         '请始终以该角色身份自然回复，避免脱离角色。',
         systemHint || '',
-      ].filter(Boolean).join('\n'),
+      ]
+        .filter(Boolean)
+        .join('\n'),
     },
     ...historyPromptMessages,
     ...(shouldAppendUserMessage(messages, userMessage)
@@ -192,7 +204,10 @@ async function callProvider(promptMessages) {
   const baseUrl = String(config.openaiBaseUrl || '').replace(/\/$/, '');
   const controller = new AbortController();
   const timeoutMs = 60000;
-  const timeout = setTimeout(() => controller.abort(new Error('PROVIDER_REQUEST_TIMEOUT')), timeoutMs);
+  const timeout = setTimeout(
+    () => controller.abort(new Error('PROVIDER_REQUEST_TIMEOUT')),
+    timeoutMs
+  );
   let response;
 
   try {
@@ -280,7 +295,7 @@ async function callProvider(promptMessages) {
     const lines = String(block || '').split(/\r?\n/);
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith('data:')) {
+      if (!trimmed?.startsWith('data:')) {
         continue;
       }
 
@@ -337,9 +352,10 @@ async function callProvider(promptMessages) {
   return String(fullContent || '').trim() || '……';
 }
 
-
 module.exports = {
   stripThinkTags,
   shouldAppendUserMessage,
+  buildRuntimeContext,
+  buildPromptMessages,
   callProvider,
 };

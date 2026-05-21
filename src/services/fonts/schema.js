@@ -9,7 +9,7 @@ async function mysqlColumnExists(tableName, columnName) {
     `SELECT COUNT(*) AS count
      FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
-    [tableName, columnName],
+    [tableName, columnName]
   );
   return Number(rows[0]?.count || 0) > 0;
 }
@@ -19,7 +19,7 @@ async function mysqlIndexExists(tableName, indexName) {
     `SELECT COUNT(*) AS count
      FROM information_schema.STATISTICS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?`,
-    [tableName, indexName],
+    [tableName, indexName]
   );
   return Number(rows[0]?.count || 0) > 0;
 }
@@ -61,7 +61,9 @@ async function ensureSqliteFontSchema() {
     updated_at TEXT NOT NULL
   )`);
   await query('CREATE UNIQUE INDEX IF NOT EXISTS uniq_fonts_code ON fonts (code)');
-  await query('CREATE INDEX IF NOT EXISTS idx_fonts_status_sort ON fonts (status, sort_order, name)');
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_fonts_status_sort ON fonts (status, sort_order, name)'
+  );
   await query('ALTER TABLE users ADD COLUMN chat_font_id INTEGER NULL').catch((error) => {
     if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
   });
@@ -73,8 +75,10 @@ async function seedDefaultFonts() {
     {
       code: 'inter-ui',
       name: 'Inter · 默认界面字体',
-      cssStack: '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=Inter:wght@400;500;600;700;800&xuejourney=woff2&display=swap',
+      cssStack:
+        '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=Inter:wght@400;500;600;700;800&xuejourney=woff2&display=swap',
       previewText: 'Inter 适合清楚、现代的对话阅读。',
       sortOrder: 10,
     },
@@ -98,7 +102,8 @@ async function seedDefaultFonts() {
       code: 'jetbrains-mono',
       name: 'JetBrains Mono · 等宽风格',
       cssStack: '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=JetBrains+Mono:wght@400;500;600;700&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=JetBrains+Mono:wght@400;500;600;700&xuejourney=woff2&display=swap',
       previewText: 'JetBrains Mono 会让对话带一点终端和手稿感。',
       sortOrder: 40,
     },
@@ -106,7 +111,8 @@ async function seedDefaultFonts() {
       code: 'ma-shan-zheng',
       name: 'Ma Shan Zheng · 马善政',
       cssStack: '"Ma Shan Zheng", "STKaiti", "KaiTi", cursive',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=Ma+Shan+Zheng&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=Ma+Shan+Zheng&xuejourney=woff2&display=swap',
       previewText: '马善政带着题字和手写感，适合更有江湖气的对白。',
       sortOrder: 50,
     },
@@ -114,7 +120,8 @@ async function seedDefaultFonts() {
       code: 'zcool-xiaowei',
       name: 'ZCOOL XiaoWei · 站酷小薇',
       cssStack: '"ZCOOL XiaoWei", "Songti SC", "SimSun", serif',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=ZCOOL+XiaoWei&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=ZCOOL+XiaoWei&xuejourney=woff2&display=swap',
       previewText: '站酷小薇像旧书标题，也适合温雅一点的叙事。',
       sortOrder: 60,
     },
@@ -122,7 +129,8 @@ async function seedDefaultFonts() {
       code: 'zhi-mang-xing',
       name: 'Zhi Mang Xing · 志莽行',
       cssStack: '"Zhi Mang Xing", "STKaiti", "KaiTi", cursive',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=Zhi+Mang+Xing&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=Zhi+Mang+Xing&xuejourney=woff2&display=swap',
       previewText: '志莽行更潇洒，像把一句话写在风里。',
       sortOrder: 70,
     },
@@ -130,7 +138,8 @@ async function seedDefaultFonts() {
       code: 'zcool-qingke-huangyou',
       name: 'ZCOOL QingKe HuangYou · 站酷庆科黄油体',
       cssStack: '"ZCOOL QingKe HuangYou", "PingFang SC", "Microsoft YaHei", sans-serif',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=ZCOOL+QingKe+HuangYou&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=ZCOOL+QingKe+HuangYou&xuejourney=woff2&display=swap',
       previewText: '庆科黄油体轻快醒目，适合更活泼的聊天氛围。',
       sortOrder: 80,
     },
@@ -138,7 +147,8 @@ async function seedDefaultFonts() {
       code: 'long-cang',
       name: 'Long Cang · 龙藏体',
       cssStack: '"Long Cang", "STKaiti", "KaiTi", cursive',
-      stylesheetUrl: 'https://fonts.xuejourney.xin/css2?family=Long+Cang&xuejourney=woff2&display=swap',
+      stylesheetUrl:
+        'https://fonts.xuejourney.xin/css2?family=Long+Cang&xuejourney=woff2&display=swap',
       previewText: '龙藏体笔意更散，适合古风、梦境和带余韵的角色。',
       sortOrder: 90,
     },
@@ -150,7 +160,7 @@ async function seedDefaultFonts() {
     await query(
       `INSERT INTO fonts (code, name, css_stack, stylesheet_url, preview_text, status, sort_order, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'active', ?, NOW(), NOW())`,
-      [item.code, item.name, item.cssStack, item.stylesheetUrl, item.previewText, item.sortOrder],
+      [item.code, item.name, item.cssStack, item.stylesheetUrl, item.previewText, item.sortOrder]
     );
   }
 }
@@ -171,6 +181,5 @@ async function ensureFontSchema() {
   });
   return fontSchemaPromise;
 }
-
 
 module.exports = { ensureFontSchema };

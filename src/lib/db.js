@@ -50,38 +50,40 @@ let _initPromise = null;
  * @returns {string}
  */
 function toSqliteDialect(sql) {
-  return sql
-    // 数据类型映射
-    .replace(/\bBIGINT\b/gi, 'INTEGER')
-    .replace(/\bINT\(\d+\)/gi, 'INTEGER')
-    .replace(/\bTINYINT\(\d+\)/gi, 'INTEGER')
-    .replace(/\bSMALLINT\b/gi, 'INTEGER')
-    .replace(/\bMEDIUMINT\b/gi, 'INTEGER')
-    .replace(/\bVARCHAR\(\d+\)/gi, 'TEXT')
-    .replace(/\bCHAR\(\d+\)/gi, 'TEXT')
-    .replace(/\bLONGTEXT\b/gi, 'TEXT')
-    .replace(/\bMEDIUMTEXT\b/gi, 'TEXT')
-    // (?!\s*\() 排除函数调用形式（如 datetime('now',...)、date('now',...)），只替换列类型声明
-    .replace(/\bDATETIME\b(?!\s*\()/gi, 'TEXT')
-    .replace(/\bDATE\b(?!\s*\()/gi, 'TEXT')
-    .replace(/\bTIMESTAMP\b(?!\s*\()/gi, 'TEXT')
-    .replace(/\bENUM\([^)]+\)/gi, 'TEXT')
-    .replace(/\bJSON\b/gi, 'TEXT')
-    .replace(/\bDECIMAL\(\d+,\s*\d+\)/gi, 'REAL')
-    .replace(/\bFLOAT\b/gi, 'REAL')
-    .replace(/\bDOUBLE\b/gi, 'REAL')
-    // MySQL 关键字 / 存储选项（SQLite 不支持）
-    .replace(/\bAUTO_INCREMENT\b/gi, 'AUTOINCREMENT')
-    .replace(/ENGINE\s*=\s*\w+/gi, '')
-    .replace(/DEFAULT\s+CHARSET\s*=\s*\w+/gi, '')
-    .replace(/COLLATE\s*=?\s*[\w_]+/gi, '')
-    .replace(/CHARACTER\s+SET\s+\w+/gi, '')
-    // 外键约束（SQLite 可选支持，由 PRAGMA foreign_keys 控制；此处保留以避免语法错误）
-    .replace(/,\s*CONSTRAINT\s+\w+\s+FOREIGN\s+KEY[^,)]*REFERENCES[^,)]*/gi, '')
-    // CREATE TABLE 内的内联索引定义（SQLite 不支持，改用独立 CREATE INDEX 语句）
-    .replace(/,\s*INDEX\s+\w+\s*\([^)]+\)/gi, '')
-    .replace(/,\s*UNIQUE\s+INDEX\s+\w+\s*\([^)]+\)/gi, '')
-    .replace(/,\s*KEY\s+\w+\s*\([^)]+\)/gi, '');
+  return (
+    sql
+      // 数据类型映射
+      .replace(/\bBIGINT\b/gi, 'INTEGER')
+      .replace(/\bINT\(\d+\)/gi, 'INTEGER')
+      .replace(/\bTINYINT\(\d+\)/gi, 'INTEGER')
+      .replace(/\bSMALLINT\b/gi, 'INTEGER')
+      .replace(/\bMEDIUMINT\b/gi, 'INTEGER')
+      .replace(/\bVARCHAR\(\d+\)/gi, 'TEXT')
+      .replace(/\bCHAR\(\d+\)/gi, 'TEXT')
+      .replace(/\bLONGTEXT\b/gi, 'TEXT')
+      .replace(/\bMEDIUMTEXT\b/gi, 'TEXT')
+      // (?!\s*\() 排除函数调用形式（如 datetime('now',...)、date('now',...)），只替换列类型声明
+      .replace(/\bDATETIME\b(?!\s*\()/gi, 'TEXT')
+      .replace(/\bDATE\b(?!\s*\()/gi, 'TEXT')
+      .replace(/\bTIMESTAMP\b(?!\s*\()/gi, 'TEXT')
+      .replace(/\bENUM\([^)]+\)/gi, 'TEXT')
+      .replace(/\bJSON\b/gi, 'TEXT')
+      .replace(/\bDECIMAL\(\d+,\s*\d+\)/gi, 'REAL')
+      .replace(/\bFLOAT\b/gi, 'REAL')
+      .replace(/\bDOUBLE\b/gi, 'REAL')
+      // MySQL 关键字 / 存储选项（SQLite 不支持）
+      .replace(/\bAUTO_INCREMENT\b/gi, 'AUTOINCREMENT')
+      .replace(/ENGINE\s*=\s*\w+/gi, '')
+      .replace(/DEFAULT\s+CHARSET\s*=\s*\w+/gi, '')
+      .replace(/COLLATE\s*=?\s*[\w_]+/gi, '')
+      .replace(/CHARACTER\s+SET\s+\w+/gi, '')
+      // 外键约束（SQLite 可选支持，由 PRAGMA foreign_keys 控制；此处保留以避免语法错误）
+      .replace(/,\s*CONSTRAINT\s+\w+\s+FOREIGN\s+KEY[^,)]*REFERENCES[^,)]*/gi, '')
+      // CREATE TABLE 内的内联索引定义（SQLite 不支持，改用独立 CREATE INDEX 语句）
+      .replace(/,\s*INDEX\s+\w+\s*\([^)]+\)/gi, '')
+      .replace(/,\s*UNIQUE\s+INDEX\s+\w+\s*\([^)]+\)/gi, '')
+      .replace(/,\s*KEY\s+\w+\s*\([^)]+\)/gi, '')
+  );
 }
 
 /**
@@ -187,9 +189,9 @@ function initSQLite() {
   db.function('NOW', () => new Date().toISOString().replace('T', ' ').slice(0, 19));
 
   // 提取日期部分（部分查询中使用）
-  db.function('YEAR',  (d) => d ? new Date(d).getFullYear() : null);
-  db.function('MONTH', (d) => d ? new Date(d).getMonth() + 1 : null);
-  db.function('DAY',   (d) => d ? new Date(d).getDate() : null);
+  db.function('YEAR', (d) => (d ? new Date(d).getFullYear() : null));
+  db.function('MONTH', (d) => (d ? new Date(d).getMonth() + 1 : null));
+  db.function('DAY', (d) => (d ? new Date(d).getDate() : null));
 
   logger.info('[db] SQLite 数据库已打开', { path: dbPath, isNewDatabase });
 
@@ -213,7 +215,11 @@ async function initialize() {
       logger.info('[db] MySQL 连接成功，使用 MySQL 模式');
       return;
     } catch (error) {
-      if (process.env.NODE_ENV === 'production' && config.productionFailFast && !config.allowProductionSqliteFallback) {
+      if (
+        process.env.NODE_ENV === 'production' &&
+        config.productionFailFast &&
+        !config.allowProductionSqliteFallback
+      ) {
         logger.error('[db] MySQL 连接失败，生产模式拒绝降级到 SQLite', { error: error.message });
         throw error;
       }
@@ -223,8 +229,14 @@ async function initialize() {
       });
     }
   } else {
-    if (process.env.NODE_ENV === 'production' && config.productionFailFast && !config.allowProductionSqliteFallback) {
-      throw new Error('DATABASE_URL is required in production unless ALLOW_PRODUCTION_SQLITE_FALLBACK=true');
+    if (
+      process.env.NODE_ENV === 'production' &&
+      config.productionFailFast &&
+      !config.allowProductionSqliteFallback
+    ) {
+      throw new Error(
+        'DATABASE_URL is required in production unless ALLOW_PRODUCTION_SQLITE_FALLBACK=true'
+      );
     }
     logger.info('[db] DATABASE_URL 未设置，使用 SQLite 本地数据库（开发模式）');
   }
@@ -333,7 +345,7 @@ async function withTransaction(callback) {
       await conn.beginTransaction();
       const result = await callback({
         execute: (sql, params = []) => conn.execute(sql, params),
-        query:   (sql, params = []) => conn.query(sql, params),
+        query: (sql, params = []) => conn.query(sql, params),
       });
       await conn.commit();
       logger.debug('[db] 事务提交成功');
@@ -370,7 +382,11 @@ async function withTransaction(callback) {
       logger.debug('[db] SQLite 事务提交成功');
       return result;
     } catch (err) {
-      try { _sqliteDb.exec('ROLLBACK'); } catch (_) { /* ignore rollback error */ }
+      try {
+        _sqliteDb.exec('ROLLBACK');
+      } catch (_) {
+        /* ignore rollback error */
+      }
       logger.warn('[db] SQLite 事务回滚', { error: err.message });
       throw err;
     }

@@ -23,8 +23,15 @@
   flex-wrap: wrap;
 }
 
-.conversations-hero-top h1 { margin: 0 0 4px; font-size: clamp(20px, 2.5vw, 26px); }
-.conversations-hero-top p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.conversations-hero-top h1 {
+  margin: 0 0 4px;
+  font-size: clamp(20px, 2.5vw, 26px);
+}
+.conversations-hero-top p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
 
 .conversations-hero-stats {
   display: flex;
@@ -83,7 +90,7 @@
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 8px);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -95,7 +102,7 @@
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 8px);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -148,12 +155,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg, 12px);
   background: var(--surface);
-  transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
 }
 
 .conversations-card:hover {
   border-color: var(--border-hover);
-  background: rgba(255,255,255,0.015);
+  background: rgba(255, 255, 255, 0.015);
 }
 
 .conversations-card--muted {
@@ -263,8 +272,12 @@
 
 /* ─── wide screens: show inline buttons ─── */
 @media (min-width: 901px) {
-  .conversations-card-btns { display: flex; }
-  .conversations-card-more { display: none; }
+  .conversations-card-btns {
+    display: flex;
+  }
+  .conversations-card-more {
+    display: none;
+  }
 }
 
 /* ─── responsive ─── */
@@ -279,16 +292,42 @@
 }
 
 @media (max-width: 640px) {
-  .conversations-hero-stats { flex-wrap: wrap; gap: 16px; }
-  .conversations-hero-stat { text-align: left; }
-  .conversations-card { grid-template-columns: 1fr; padding: 14px; }
-  .conversations-card-check { grid-row: 1; }
-  .conversations-card-main { grid-column: 1; }
-  .conversations-card-actions { grid-column: 1; }
-  .conversations-card-btns { flex-direction: column; }
-  .conversations-card-btns .inline-btn { width: 100%; justify-content: center; }
-  .conversations-filter-row { flex-direction: column; }
+  .conversations-hero-stats {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .conversations-hero-stat {
+    text-align: left;
+  }
+  .conversations-card {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .conversations-card-check {
+    grid-row: 1;
+  }
+  .conversations-card-main {
+    grid-column: 1;
+  }
+  .conversations-card-actions {
+    grid-column: 1;
+  }
+  .conversations-card-btns {
+    flex-direction: column;
+  }
+  .conversations-card-btns .inline-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .conversations-filter-row {
+    flex-direction: column;
+  }
   .conversations-filter-input,
-  .conversations-filter-select { width: 100%; min-width: 0; }
-  .conversations-bulk-actions { width: 100%; }
+  .conversations-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .conversations-bulk-actions {
+    width: 100%;
+  }
 }

@@ -6,7 +6,6 @@
 'use strict';
 
 const { query, getDbType, withTransaction } = require('../lib/db');
-const { redisClient } = require('../lib/redis');
 const { markdownToHtml } = require('./markdown-service');
 const {
   SiteMessageValidationError,
@@ -17,8 +16,6 @@ const {
   invalidateAllUnreadSiteMessageCountCacheBestEffort,
 } = require('./site-messages/utils');
 const { ensureSiteMessageSchema } = require('./site-messages/schema');
-
-
 
 async function resolveRecipients(data) {
   const params = [];
@@ -58,7 +55,10 @@ async function createSiteMessage(payload, senderAdminUserId = null) {
   const data = buildMessagePayload(payload);
   const recipientIds = await resolveRecipients(data);
   if (!recipientIds.length) {
-    throw new SiteMessageValidationError('没有匹配到可投递的用户，请调整筛选条件或改用全体用户。', 'SITE_MESSAGE_NO_RECIPIENTS');
+    throw new SiteMessageValidationError(
+      '没有匹配到可投递的用户，请调整筛选条件或改用全体用户。',
+      'SITE_MESSAGE_NO_RECIPIENTS'
+    );
   }
 
   const result = await withTransaction(async (conn) => {
@@ -77,13 +77,13 @@ async function createSiteMessage(payload, senderAdminUserId = null) {
         data.filterPlanCode || null,
         data.isImportant,
         recipientIds.length,
-      ],
+      ]
     );
     const messageId = Number(messageResult.insertId);
     for (const userId of recipientIds) {
       await conn.execute(
         'INSERT INTO site_message_recipients (message_id, user_id, is_read, created_at) VALUES (?, ?, 0, NOW())',
-        [messageId, userId],
+        [messageId, userId]
       );
     }
     return { messageId, recipientCount: recipientIds.length };
@@ -106,10 +106,12 @@ async function listSiteMessagesForAdmin(limit = 50) {
      LEFT JOIN users u ON u.id = sm.sender_admin_user_id
      LEFT JOIN users ru ON ru.id = sm.revoked_by_admin_user_id
      ORDER BY sm.id DESC`,
-    [],
-  ).then((rows) => rows
-    .slice(0, Math.max(1, Math.min(100, Number(limit || 50))))
-    .map((message) => ({ ...message, body_html: markdownToHtml(message.body) })));
+    []
+  ).then((rows) =>
+    rows
+      .slice(0, Math.max(1, Math.min(100, Number(limit || 50))))
+      .map((message) => ({ ...message, body_html: markdownToHtml(message.body) }))
+  );
 }
 
 async function ensureGlobalMessagesForUser(userId) {
@@ -121,12 +123,16 @@ async function ensureGlobalMessagesForUser(userId) {
     `SELECT id, created_at
      FROM site_messages
      WHERE target_mode = 'all' AND COALESCE(is_revoked, 0) = 0
-     ORDER BY id ASC`,
+     ORDER BY id ASC`
   );
   if (!globalMessages.length) return;
 
   const dbType = getDbType();
-  const values = globalMessages.map((message) => [Number(message.id), normalizedUserId, message.created_at]);
+  const values = globalMessages.map((message) => [
+    Number(message.id),
+    normalizedUserId,
+    message.created_at,
+  ]);
   const mysqlPlaceholders = values.map(() => '(?, ?, 0, ?)').join(', ');
   const mysqlParams = values.flat();
 
@@ -136,14 +142,14 @@ async function ensureGlobalMessagesForUser(userId) {
         await query(
           `INSERT IGNORE INTO site_message_recipients (message_id, user_id, is_read, created_at)
            VALUES ${mysqlPlaceholders}`,
-          mysqlParams,
+          mysqlParams
         );
       } else {
         for (const value of values) {
           await query(
             `INSERT OR IGNORE INTO site_message_recipients (message_id, user_id, is_read, created_at)
              VALUES (?, ?, 0, ?)`,
-            value,
+            value
           );
         }
       }
@@ -184,7 +190,7 @@ async function getUnreadSiteMessageCount(userId) {
      FROM site_message_recipients smr
      JOIN site_messages sm ON sm.id = smr.message_id
      WHERE smr.user_id = ? AND smr.is_read = 0 AND COALESCE(sm.is_revoked, 0) = 0`,
-    [Number(userId)],
+    [Number(userId)]
   );
   return Number(rows[0]?.count || 0);
 }
@@ -195,7 +201,7 @@ async function revokeSiteMessage(messageId, adminUserId = null) {
     `UPDATE site_messages
      SET is_revoked = 1, revoked_at = NOW(), revoked_by_admin_user_id = ?, updated_at = NOW()
      WHERE id = ? AND COALESCE(is_revoked, 0) = 0`,
-    [adminUserId ? Number(adminUserId) : null, Number(messageId)],
+    [adminUserId ? Number(adminUserId) : null, Number(messageId)]
   );
   if (Number(result?.affectedRows || 0) > 0) {
     await invalidateAllUnreadSiteMessageCountCacheBestEffort();
@@ -208,7 +214,7 @@ async function markSiteMessageRead(userId, messageId) {
   await ensureSiteMessageSchema();
   await query(
     'UPDATE site_message_recipients SET is_read = 1, read_at = NOW() WHERE user_id = ? AND message_id = ?',
-    [Number(userId), Number(messageId)],
+    [Number(userId), Number(messageId)]
   );
   await invalidateUnreadSiteMessageCountCache(userId);
 }
@@ -217,7 +223,7 @@ async function markAllSiteMessagesRead(userId) {
   await ensureSiteMessageSchema();
   await query(
     'UPDATE site_message_recipients SET is_read = 1, read_at = NOW() WHERE user_id = ? AND is_read = 0',
-    [Number(userId)],
+    [Number(userId)]
   );
   await invalidateUnreadSiteMessageCountCache(userId);
 }

@@ -170,7 +170,9 @@
 
 .support-ticket-admin-item.is-sla-risk {
   border-color: rgba(255, 184, 107, 0.42);
-  box-shadow: 0 0 0 1px rgba(255, 184, 107, 0.08), var(--shadow-soft);
+  box-shadow:
+    0 0 0 1px rgba(255, 184, 107, 0.08),
+    var(--shadow-soft);
 }
 
 .admin-support-ticket-shell .admin-item-summary {

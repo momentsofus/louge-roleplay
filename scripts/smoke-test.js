@@ -36,7 +36,10 @@ function assert(condition, message) {
 
 async function main() {
   const envBaseUrl = String(process.env.SMOKE_BASE_URL || '').trim();
-  const baseUrl = (envBaseUrl || config.appUrl || `http://127.0.0.1:${config.port}`).replace(/\/$/, '');
+  const baseUrl = (envBaseUrl || config.appUrl || `http://127.0.0.1:${config.port}`).replace(
+    /\/$/,
+    ''
+  );
   const checks = [
     {
       name: 'Home page',
@@ -51,7 +54,10 @@ async function main() {
       path: '/login',
       expect: (res) => {
         assert(res.statusCode === 200, `expected 200, got ${res.statusCode}`);
-        assert(res.body.includes('登录') || res.body.includes('登入'), 'login page missing login text');
+        assert(
+          res.body.includes('登录') || res.body.includes('登入'),
+          'login page missing login text'
+        );
       },
     },
     {
@@ -67,7 +73,10 @@ async function main() {
       path: '/characters/new',
       expect: (res) => {
         assert([302, 303].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
-        assert(String(res.headers.location || '').includes('/login'), 'characters/new should redirect to login');
+        assert(
+          String(res.headers.location || '').includes('/login'),
+          'characters/new should redirect to login'
+        );
       },
     },
     {
@@ -75,7 +84,10 @@ async function main() {
       path: '/admin',
       expect: (res) => {
         assert([302, 303].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
-        assert(String(res.headers.location || '').includes('/login'), 'admin should redirect to login');
+        assert(
+          String(res.headers.location || '').includes('/login'),
+          'admin should redirect to login'
+        );
       },
     },
     {

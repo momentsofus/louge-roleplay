@@ -31,7 +31,13 @@ function registerAuthVerificationRoutes(app, ctx) {
         nextCaptchaImageUrl: nextCaptcha.imageUrl,
         requireNewCaptcha: true,
       };
-      return res.status(status).json(status >= 400 ? apiError(data.message, payload.code || 'VERIFICATION_ERROR', data) : apiOk(data));
+      return res
+        .status(status)
+        .json(
+          status >= 400
+            ? apiError(data.message, payload.code || 'VERIFICATION_ERROR', data)
+            : apiOk(data)
+        );
     };
 
     try {
@@ -40,7 +46,9 @@ function registerAuthVerificationRoutes(app, ctx) {
       if (limited) {
         return refreshAndRespond(429, { message: '验证码请求太频繁，请稍后再试。' });
       }
-      const email = String(req.body.email || '').trim().toLowerCase();
+      const email = String(req.body.email || '')
+        .trim()
+        .toLowerCase();
       const countryType = String(req.body.countryType || 'international').trim();
       const purpose = String(req.body.purpose || 'register').trim();
       const currentUserId = req.session?.user?.id ? Number(req.session.user.id) : null;
@@ -49,17 +57,25 @@ function registerAuthVerificationRoutes(app, ctx) {
 
       const captchaPassed = await verifyCaptcha(captchaId, captchaText, true);
       if (!captchaPassed) {
-        return refreshAndRespond(400, { message: '图形验证码错误或已失效，请输入新的图形验证码。' });
+        return refreshAndRespond(400, {
+          message: '图形验证码错误或已失效，请输入新的图形验证码。',
+        });
       }
 
       if (!isEmail(email)) {
         return refreshAndRespond(400, { message: '邮箱格式不正确，请输入新的图形验证码后重试。' });
       }
       if (countryType === 'international' && !isAllowedInternationalEmail(email)) {
-        return refreshAndRespond(400, { message: '海外用户仅支持 Gmail、Outlook、Hotmail、Live、iCloud、Yahoo、AOL、Proton 等主流邮箱，请输入新的图形验证码后重试。' });
+        return refreshAndRespond(400, {
+          message:
+            '海外用户仅支持 Gmail、Outlook、Hotmail、Live、iCloud、Yahoo、AOL、Proton 等主流邮箱，请输入新的图形验证码后重试。',
+        });
       }
       const emailOwner = await findUserByEmail(email);
-      if (emailOwner && (!currentUserId || Number(emailOwner.id) !== currentUserId || purpose !== 'profile-email')) {
+      if (
+        emailOwner &&
+        (!currentUserId || Number(emailOwner.id) !== currentUserId || purpose !== 'profile-email')
+      ) {
         return refreshAndRespond(400, { message: '邮箱已被注册，请输入新的图形验证码后重试。' });
       }
       if (emailOwner && Number(emailOwner.id) === currentUserId && purpose === 'profile-email') {
@@ -67,11 +83,16 @@ function registerAuthVerificationRoutes(app, ctx) {
       }
 
       await issueEmailCode(email, ip);
-      return refreshAndRespond(200, { message: '邮箱验证码已发送。图形验证码已刷新；只有再次发送验证码时才需要填写新的图形验证码。' });
+      return refreshAndRespond(200, {
+        message:
+          '邮箱验证码已发送。图形验证码已刷新；只有再次发送验证码时才需要填写新的图形验证码。',
+      });
     } catch (error) {
       try {
-        return refreshAndRespond(400, { message: `${error.message || '发送失败'}，请输入新的图形验证码后重试。` });
-      } catch (refreshError) {
+        return refreshAndRespond(400, {
+          message: `${error.message || '发送失败'}，请输入新的图形验证码后重试。`,
+        });
+      } catch (_refreshError) {
         return next(error);
       }
     }
@@ -86,7 +107,13 @@ function registerAuthVerificationRoutes(app, ctx) {
         nextCaptchaImageUrl: nextCaptcha.imageUrl,
         requireNewCaptcha: true,
       };
-      return res.status(status).json(status >= 400 ? apiError(data.message, payload.code || 'VERIFICATION_ERROR', data) : apiOk(data));
+      return res
+        .status(status)
+        .json(
+          status >= 400
+            ? apiError(data.message, payload.code || 'VERIFICATION_ERROR', data)
+            : apiOk(data)
+        );
     };
 
     try {
@@ -102,19 +129,28 @@ function registerAuthVerificationRoutes(app, ctx) {
       const captchaText = String(req.body.captchaText || '').trim();
 
       if (!isDomesticPhone(phone)) {
-        return refreshAndRespond(400, { message: '请输入正确的国内手机号，并输入新的图形验证码后重试。' });
+        return refreshAndRespond(400, {
+          message: '请输入正确的国内手机号，并输入新的图形验证码后重试。',
+        });
       }
       const phoneOwner = await findUserByPhone(phone);
-      if (phoneOwner && (!currentUserId || Number(phoneOwner.id) !== currentUserId || purpose !== 'profile-phone')) {
+      if (
+        phoneOwner &&
+        (!currentUserId || Number(phoneOwner.id) !== currentUserId || purpose !== 'profile-phone')
+      ) {
         return refreshAndRespond(400, { message: '手机号已被注册，请输入新的图形验证码后重试。' });
       }
       if (phoneOwner && Number(phoneOwner.id) === currentUserId && purpose === 'profile-phone') {
-        return refreshAndRespond(400, { message: '这个手机号已经绑定在当前账号上，请换一个手机号。' });
+        return refreshAndRespond(400, {
+          message: '这个手机号已经绑定在当前账号上，请换一个手机号。',
+        });
       }
 
       const captchaPassed = await verifyCaptcha(captchaId, captchaText, true);
       if (!captchaPassed) {
-        return refreshAndRespond(400, { message: '图形验证码错误或已失效，请输入新的图形验证码。' });
+        return refreshAndRespond(400, {
+          message: '图形验证码错误或已失效，请输入新的图形验证码。',
+        });
       }
 
       await verifyDomesticPhoneIdentity({ phone, captchaPassed });
@@ -124,11 +160,16 @@ function registerAuthVerificationRoutes(app, ctx) {
         phoneMasked: `${phone.slice(0, 3)}****${phone.slice(-4)}`,
         provider: 'aliyun-sms',
       });
-      return refreshAndRespond(200, { message: '短信验证码已发送。图形验证码已刷新；只有再次发送验证码时才需要填写新的图形验证码。' });
+      return refreshAndRespond(200, {
+        message:
+          '短信验证码已发送。图形验证码已刷新；只有再次发送验证码时才需要填写新的图形验证码。',
+      });
     } catch (error) {
       try {
-        return refreshAndRespond(400, { message: `${error.message || '发送失败'}，请输入新的图形验证码后重试。` });
-      } catch (refreshError) {
+        return refreshAndRespond(400, {
+          message: `${error.message || '发送失败'}，请输入新的图形验证码后重试。`,
+        });
+      } catch (_refreshError) {
         return next(error);
       }
     }

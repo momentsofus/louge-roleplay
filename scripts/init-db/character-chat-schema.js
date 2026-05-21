@@ -46,23 +46,51 @@ async function ensureCharacterSchema(connection, helpers) {
   await connection.query('ALTER TABLE `characters` MODIFY COLUMN `personality` TEXT NULL');
   await connection.query('ALTER TABLE `characters` MODIFY COLUMN `first_message` TEXT NULL');
   await ensureColumn('characters', 'avatar_image_path', 'avatar_image_path VARCHAR(500) NULL');
-  await ensureColumn('characters', 'background_image_path', 'background_image_path VARCHAR(500) NULL');
-  await ensureColumn('characters', 'visibility', "visibility ENUM('public','private','unlisted') DEFAULT 'public'");
-  await ensureColumn('characters', 'status', "status ENUM('draft','published','blocked') NOT NULL DEFAULT 'published'");
+  await ensureColumn(
+    'characters',
+    'background_image_path',
+    'background_image_path VARCHAR(500) NULL'
+  );
+  await ensureColumn(
+    'characters',
+    'visibility',
+    "visibility ENUM('public','private','unlisted') DEFAULT 'public'"
+  );
+  await ensureColumn(
+    'characters',
+    'status',
+    "status ENUM('draft','published','blocked') NOT NULL DEFAULT 'published'"
+  );
   await ensureColumn('characters', 'is_nsfw', 'is_nsfw TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn('characters', 'source_type', 'source_type VARCHAR(40) NULL');
   await ensureColumn('characters', 'source_format', 'source_format VARCHAR(80) NULL');
   await ensureColumn('characters', 'source_file_name', 'source_file_name VARCHAR(255) NULL');
   await ensureColumn('characters', 'source_file_hash', 'source_file_hash VARCHAR(64) NULL');
   await ensureColumn('characters', 'source_card_json', 'source_card_json JSON NULL');
-  await ensureColumn('characters', 'imported_world_book_json', 'imported_world_book_json JSON NULL');
-  await ensureColumn('characters', 'flattened_world_book_text', 'flattened_world_book_text LONGTEXT NULL');
+  await ensureColumn(
+    'characters',
+    'imported_world_book_json',
+    'imported_world_book_json JSON NULL'
+  );
+  await ensureColumn(
+    'characters',
+    'flattened_world_book_text',
+    'flattened_world_book_text LONGTEXT NULL'
+  );
   await ensureColumn('characters', 'import_batch_id', 'import_batch_id BIGINT NULL');
   await ensureColumn('characters', 'like_count', 'like_count INT NOT NULL DEFAULT 0');
   await ensureColumn('characters', 'comment_count', 'comment_count INT NOT NULL DEFAULT 0');
   await ensureColumn('characters', 'usage_count', 'usage_count INT NOT NULL DEFAULT 0');
-  await ensureIndex('characters', 'idx_characters_public_nsfw', '(visibility, status, is_nsfw, id)');
-  await ensureIndex('characters', 'idx_characters_public_heat', '(visibility, status, is_nsfw, like_count, comment_count, usage_count, id)');
+  await ensureIndex(
+    'characters',
+    'idx_characters_public_nsfw',
+    '(visibility, status, is_nsfw, id)'
+  );
+  await ensureIndex(
+    'characters',
+    'idx_characters_public_heat',
+    '(visibility, status, is_nsfw, like_count, comment_count, usage_count, id)'
+  );
   await ensureIndex('characters', 'idx_characters_user_status', '(user_id, status, id)');
   await ensureIndex('characters', 'idx_characters_source_file_hash', '(source_file_hash)');
 
@@ -183,7 +211,6 @@ async function ensureCharacterSchema(connection, helpers) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
 }
-
 
 module.exports = {
   ensureCharacterSchema,

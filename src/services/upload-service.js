@@ -87,7 +87,9 @@ function cleanupUploadedCharacterFiles(files = {}) {
   for (const list of Object.values(files || {})) {
     for (const file of Array.isArray(list) ? list : []) {
       if (file?.path) {
-        try { fs.unlinkSync(file.path); } catch (_) {}
+        try {
+          fs.unlinkSync(file.path);
+        } catch (_) {}
       }
     }
   }
@@ -122,7 +124,6 @@ function getUploadedCharacterImagePaths(files = {}) {
     backgroundImagePath: backgroundFile ? buildStoredImagePath(backgroundFile.filename) : null,
   };
 }
-
 
 module.exports = {
   uploadCharacterImages,

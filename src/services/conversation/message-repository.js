@@ -33,7 +33,7 @@ async function fetchMessagesFromDatabase(conversationId, options = {}) {
        deleted_at
      FROM messages
      WHERE conversation_id = ?${includeDeleted ? '' : ' AND deleted_at IS NULL'}${extraWhere}${orderAndLimit}`,
-    [conversationId, ...extraParams],
+    [conversationId, ...extraParams]
   );
 }
 
@@ -47,12 +47,17 @@ async function listMessages(conversationId) {
 }
 
 async function getMessageById(conversationId, messageId) {
-  const rows = await fetchMessagesFromDatabase(conversationId, { extraWhere: ' AND id = ?', extraParams: [messageId] });
+  const rows = await fetchMessagesFromDatabase(conversationId, {
+    extraWhere: ' AND id = ?',
+    extraParams: [messageId],
+  });
   return rows[0] || null;
 }
 
 async function getLatestMessage(conversationId) {
-  const rows = await fetchMessagesFromDatabase(conversationId, { orderAndLimit: ' ORDER BY sequence_no DESC, id DESC LIMIT 1' });
+  const rows = await fetchMessagesFromDatabase(conversationId, {
+    orderAndLimit: ' ORDER BY sequence_no DESC, id DESC LIMIT 1',
+  });
   return rows[0] || null;
 }
 
@@ -62,7 +67,7 @@ async function getConversationMessageCount(conversationId) {
 
   const rows = await query(
     'SELECT COUNT(*) AS messageCount FROM messages WHERE conversation_id = ? AND deleted_at IS NULL',
-    [conversationId],
+    [conversationId]
   );
   const count = Number(rows[0]?.messageCount || 0);
   await writeMessageCountCache(conversationId, count);
@@ -72,7 +77,7 @@ async function getConversationMessageCount(conversationId) {
 async function addMessage(options) {
   const seqRows = await query(
     'SELECT COALESCE(MAX(sequence_no), 0) AS maxSeq FROM messages WHERE conversation_id = ?',
-    [options.conversationId],
+    [options.conversationId]
   );
   const nextSequence = Number(seqRows[0].maxSeq || 0) + 1;
 
@@ -101,14 +106,13 @@ async function addMessage(options) {
       options.editedFromMessageId || null,
       normalizeMessagePromptKind(options.promptKind),
       options.metadataJson || null,
-    ],
+    ]
   );
 
   await setConversationCurrentMessage(options.conversationId, result.insertId);
   await invalidateConversationCache(options.conversationId);
   return result.insertId;
 }
-
 
 async function addMessagesAtomically(conversationId, messages) {
   const normalizedConversationId = Number(conversationId || 0);
@@ -120,22 +124,25 @@ async function addMessagesAtomically(conversationId, messages) {
   const insertedIds = await withTransaction(async (conn) => {
     const [seqRows] = await conn.execute(
       'SELECT COALESCE(MAX(sequence_no), 0) AS maxSeq FROM messages WHERE conversation_id = ?',
-      [normalizedConversationId],
+      [normalizedConversationId]
     );
     let nextSequence = Number(seqRows[0]?.maxSeq || 0);
     const ids = [];
 
     for (const item of items) {
       nextSequence += 1;
-      const parentMessageId = item.parentMessageId === '__previous__'
-        ? ids[ids.length - 1] || null
-        : item.parentMessageId || null;
-      const branchFromMessageId = item.branchFromMessageId === '__previous__'
-        ? ids[ids.length - 1] || null
-        : item.branchFromMessageId || null;
-      const editedFromMessageId = item.editedFromMessageId === '__previous__'
-        ? ids[ids.length - 1] || null
-        : item.editedFromMessageId || null;
+      const parentMessageId =
+        item.parentMessageId === '__previous__'
+          ? ids[ids.length - 1] || null
+          : item.parentMessageId || null;
+      const branchFromMessageId =
+        item.branchFromMessageId === '__previous__'
+          ? ids[ids.length - 1] || null
+          : item.branchFromMessageId || null;
+      const editedFromMessageId =
+        item.editedFromMessageId === '__previous__'
+          ? ids[ids.length - 1] || null
+          : item.editedFromMessageId || null;
 
       const [result] = await conn.execute(
         `INSERT INTO messages (
@@ -162,7 +169,7 @@ async function addMessagesAtomically(conversationId, messages) {
           editedFromMessageId,
           normalizeMessagePromptKind(item.promptKind),
           item.metadataJson || null,
-        ],
+        ]
       );
       ids.push(Number(result.insertId));
     }
@@ -172,7 +179,7 @@ async function addMessagesAtomically(conversationId, messages) {
       `UPDATE conversations
        SET current_message_id = ?, updated_at = NOW(), last_message_at = NOW()
        WHERE id = ?`,
-      [leafId, normalizedConversationId],
+      [leafId, normalizedConversationId]
     );
 
     return ids;
@@ -187,10 +194,9 @@ async function setConversationCurrentMessage(conversationId, messageId) {
     `UPDATE conversations
      SET current_message_id = ?, updated_at = NOW(), last_message_at = NOW()
      WHERE id = ?`,
-    [messageId || null, conversationId],
+    [messageId || null, conversationId]
   );
 }
-
 
 module.exports = {
   fetchMessagesFromDatabase,

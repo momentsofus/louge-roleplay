@@ -95,7 +95,8 @@ function shouldAppendUserMessage(messages = [], userMessage = '') {
   const normalizedUserMessage = stripThinkTags(userMessage);
   if (!normalizedUserMessage) return false;
 
-  const lastMessage = Array.isArray(messages) && messages.length ? messages[messages.length - 1] : null;
+  const lastMessage =
+    Array.isArray(messages) && messages.length ? messages[messages.length - 1] : null;
   if (!lastMessage || normalizeMessageRole(lastMessage) !== 'user') return true;
 
   return stripThinkTags(lastMessage.content) !== normalizedUserMessage;
@@ -103,15 +104,24 @@ function shouldAppendUserMessage(messages = [], userMessage = '') {
 
 function buildSummaryTranscript(messages = []) {
   return messages
-    .map((message) => `${message.sender_type === 'user' ? 'user' : 'AI'}:${stripThinkTags(message.content)}`)
+    .map(
+      (message) =>
+        `${message.sender_type === 'user' ? 'user' : 'AI'}:${stripThinkTags(message.content)}`
+    )
     .filter(Boolean)
     .join('\n');
 }
 
 function trimMessagesForContext(promptMessages = [], provider) {
   const safePromptMessages = Array.isArray(promptMessages) ? [...promptMessages] : [];
-  const maxContextTokens = Math.max(1024, Number(provider?.max_context_tokens || DEFAULT_MAX_CONTEXT_TOKENS));
-  const trimContextTokens = Math.max(1024, Math.min(maxContextTokens, Number(provider?.trim_context_tokens || DEFAULT_TRIM_CONTEXT_TOKENS)));
+  const maxContextTokens = Math.max(
+    1024,
+    Number(provider?.max_context_tokens || DEFAULT_MAX_CONTEXT_TOKENS)
+  );
+  const trimContextTokens = Math.max(
+    1024,
+    Math.min(maxContextTokens, Number(provider?.trim_context_tokens || DEFAULT_TRIM_CONTEXT_TOKENS))
+  );
 
   if (estimatePromptTokens(safePromptMessages) <= maxContextTokens) {
     return {
@@ -127,7 +137,10 @@ function trimMessagesForContext(promptMessages = [], provider) {
   const nonSystemMessages = safePromptMessages.filter((message) => message.role !== 'system');
   const discardedMessages = [];
 
-  while (nonSystemMessages.length > 1 && estimatePromptTokens([...systemMessages, ...nonSystemMessages]) > trimContextTokens) {
+  while (
+    nonSystemMessages.length > 1 &&
+    estimatePromptTokens([...systemMessages, ...nonSystemMessages]) > trimContextTokens
+  ) {
     discardedMessages.push(nonSystemMessages.shift());
   }
 

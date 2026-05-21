@@ -6,7 +6,7 @@
   align-items: center;
   height: 18px;
   padding: 0 7px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.045);
   color: var(--text-tertiary);
@@ -43,7 +43,11 @@
   line-height: 1;
   text-decoration: none;
   background: transparent;
-  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-fast) ease;
+  transition:
+    background var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
 
 .branch-switcher-chip:hover {
@@ -68,13 +72,13 @@
   width: 1px;
   height: 14px;
   margin: 0 2px;
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .bubble-user .branch-chip,
 .bubble-user .branch-switcher {
   border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 247, 232, 0.78);
 }
 

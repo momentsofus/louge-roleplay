@@ -25,7 +25,9 @@ function buildAvatarPreviewDataUrl(file) {
 
 async function storeImportedAvatarFromPreview(item = {}) {
   if (!item.avatarPreviewDataUrl) return null;
-  const match = String(item.avatarPreviewDataUrl).match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
+  const match = String(item.avatarPreviewDataUrl).match(
+    /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/
+  );
   if (!match) return null;
   const buffer = Buffer.from(match[1], 'base64');
   if (!buffer.length || buffer.length > MAX_IMPORT_FILE_BYTES) return null;
@@ -37,7 +39,10 @@ async function storeImportedAvatarFromPreview(item = {}) {
   }
   await fs.mkdir(CHARACTER_UPLOAD_DIR, { recursive: true });
   const hash = crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 16);
-  const sourceBase = sanitizeImportFileName(item.fileName || 'tavern-card.png').replace(/\.png$/i, '');
+  const sourceBase = sanitizeImportFileName(item.fileName || 'tavern-card.png').replace(
+    /\.png$/i,
+    ''
+  );
   const filename = `${Date.now()}-${hash}-${sourceBase}.png`.slice(0, 180);
   let safeFilename = sanitizeImportFileName(filename, `${Date.now()}-${hash}.png`);
   let filePath = path.join(CHARACTER_UPLOAD_DIR, safeFilename);
@@ -52,7 +57,6 @@ async function storeImportedAvatarFromPreview(item = {}) {
   const storedPath = `${PUBLIC_CHARACTER_UPLOAD_BASE}/${path.basename(filePath)}`;
   return normalizeStoredImagePath(storedPath);
 }
-
 
 module.exports = {
   buildAvatarPreviewDataUrl,

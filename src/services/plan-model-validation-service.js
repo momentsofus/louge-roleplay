@@ -12,7 +12,9 @@ function buildProviderModelLookup(providers = []) {
   const lookup = new Map();
   providers.forEach((provider) => {
     const providerId = Number(provider.id || 0);
-    const modelIds = new Set((provider.availableModels || []).map((model) => String(model.id || '').trim()).filter(Boolean));
+    const modelIds = new Set(
+      (provider.availableModels || []).map((model) => String(model.id || '').trim()).filter(Boolean)
+    );
     lookup.set(providerId, { provider, modelIds });
   });
   return lookup;

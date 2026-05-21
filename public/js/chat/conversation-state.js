@@ -25,7 +25,9 @@
       if (!chatContainer) return;
       const currentCount = chatContainer.querySelectorAll('article.bubble[data-message-id]').length;
       chatContainer.dataset.visibleCount = String(currentCount);
-      chatContainer.dataset.totalCount = String(Math.max(Number(chatContainer.dataset.totalCount || '0'), currentCount));
+      chatContainer.dataset.totalCount = String(
+        Math.max(Number(chatContainer.dataset.totalCount || '0'), currentCount)
+      );
     }
 
     function updateHiddenParentInputs(messageId) {
@@ -38,9 +40,14 @@
 
     function collapseOldRenderedMessages(options) {
       if (!chatContainer) return;
-      const settings = Object.assign({ keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 }, options || {});
+      const settings = Object.assign(
+        { keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 },
+        options || {}
+      );
       const keepLatest = Math.max(4, Math.min(80, Number(settings.keepLatest || 8) || 8));
-      const articles = Array.from(chatContainer.querySelectorAll('article.bubble[data-message-id]'));
+      const articles = Array.from(
+        chatContainer.querySelectorAll('article.bubble[data-message-id]')
+      );
       if (articles.length <= keepLatest) {
         updateChatCounts();
         return;
@@ -55,7 +62,9 @@
       const firstKept = articles[removable.length];
       const nextBeforeId = firstKept ? String(firstKept.dataset.messageId || '').trim() : '';
       const removedCount = removable.length;
-      removable.forEach((article) => article.remove());
+      removable.forEach((article) => {
+        article.remove();
+      });
       updateChatCounts();
       if (nextBeforeId) {
         chatContainer.dataset.oldestVisibleId = nextBeforeId;
@@ -76,9 +85,13 @@
       updateHiddenParentInputs(normalizedMessageId);
       form.dataset.messageCount = String(Math.max(Number(form.dataset.messageCount || '0'), 1));
       if (chatContainer) {
-        chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+        chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+          node.remove();
+        });
         updateChatCounts();
-        collapseOldRenderedMessages({ keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 });
+        collapseOldRenderedMessages({
+          keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8,
+        });
       }
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set('leaf', normalizedMessageId);
@@ -95,10 +108,16 @@
     function removeStaleLinearTail(messageId) {
       const normalizedMessageId = String(messageId || '').trim();
       if (!normalizedMessageId || !chatContainer) return;
-      const articles = Array.from(chatContainer.querySelectorAll('article.bubble[data-message-id]'));
-      const index = articles.findIndex((article) => String(article.dataset.messageId || '') === normalizedMessageId);
+      const articles = Array.from(
+        chatContainer.querySelectorAll('article.bubble[data-message-id]')
+      );
+      const index = articles.findIndex(
+        (article) => String(article.dataset.messageId || '') === normalizedMessageId
+      );
       if (index < 0) return;
-      articles.slice(index + 1).forEach((article) => article.remove());
+      articles.slice(index + 1).forEach((article) => {
+        article.remove();
+      });
       updateChatCounts();
       updateHiddenParentInputs(normalizedMessageId);
     }

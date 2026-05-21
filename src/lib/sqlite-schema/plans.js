@@ -5,7 +5,6 @@
 
 'use strict';
 
-
 function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
   const columns = db.prepare(`PRAGMA table_info(${tableName})`).all();
   const hasColumn = columns.some((column) => String(column.name || '').trim() === columnName);
@@ -15,7 +14,7 @@ function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
 }
 
 function ensureSqlitePlansSchema(db) {
-// ─── 套餐表 ──────────────────────────────────────────────────────────────────
+  // ─── 套餐表 ──────────────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS plans (
       id               INTEGER PRIMARY KEY AUTOINCREMENT,

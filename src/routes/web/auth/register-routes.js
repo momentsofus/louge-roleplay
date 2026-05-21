@@ -11,8 +11,6 @@ function registerAuthRegisterRoutes(app, ctx) {
     findUserByEmail,
     findUserByPhone,
     findUserById,
-    issueEmailCode,
-    issuePhoneCode,
     verifyEmailCode,
     verifyPhoneCode,
     hashPassword,
@@ -30,17 +28,20 @@ function registerAuthRegisterRoutes(app, ctx) {
     const buildFormState = () => ({
       username: String(req.body.username || '').trim(),
       countryType: String(req.body.countryType || 'domestic').trim(),
-      email: String(req.body.email || '').trim().toLowerCase(),
+      email: String(req.body.email || '')
+        .trim()
+        .toLowerCase(),
       phone: String(req.body.phone || '').trim(),
       showEmailToggle: Boolean(String(req.body.email || '').trim()),
     });
 
-    const registerLogMeta = () => buildRegisterLogMeta(req, {
-      username: req.body.username,
-      countryType: req.body.countryType,
-      email: req.body.email,
-      phone: req.body.phone,
-    });
+    const registerLogMeta = () =>
+      buildRegisterLogMeta(req, {
+        username: req.body.username,
+        countryType: req.body.countryType,
+        email: req.body.email,
+        phone: req.body.phone,
+      });
 
     const renderRegisterError = async (message, reason = '') => {
       logger.warn('Register validation failed', {
@@ -65,12 +66,18 @@ function registerAuthRegisterRoutes(app, ctx) {
       const username = String(req.body.username || '').trim();
       const password = String(req.body.password || '').trim();
       const countryType = String(req.body.countryType || 'domestic').trim();
-      const email = String(req.body.email || '').trim().toLowerCase() || null;
+      const email =
+        String(req.body.email || '')
+          .trim()
+          .toLowerCase() || null;
       const emailCode = String(req.body.emailCode || '').trim();
       const phone = String(req.body.phone || '').trim() || null;
       const phoneCode = String(req.body.phoneCode || '').trim();
       if (username.length < 1 || password.length < 6) {
-        return renderRegisterError('用户名不能为空，密码至少 6 位。', 'USERNAME_OR_PASSWORD_TOO_SHORT');
+        return renderRegisterError(
+          '用户名不能为空，密码至少 6 位。',
+          'USERNAME_OR_PASSWORD_TOO_SHORT'
+        );
       }
 
       const existingUser = await findUserByUsername(username);
@@ -112,7 +119,10 @@ function registerAuthRegisterRoutes(app, ctx) {
           return renderRegisterError('国外用户必须填写有效邮箱。', 'INTERNATIONAL_EMAIL_REQUIRED');
         }
         if (!isAllowedInternationalEmail(email)) {
-          return renderRegisterError('海外用户仅支持 Gmail、Outlook、Hotmail、Live、iCloud、Yahoo、AOL、Proton 等主流邮箱。', 'INTERNATIONAL_EMAIL_PROVIDER_NOT_ALLOWED');
+          return renderRegisterError(
+            '海外用户仅支持 Gmail、Outlook、Hotmail、Live、iCloud、Yahoo、AOL、Proton 等主流邮箱。',
+            'INTERNATIONAL_EMAIL_PROVIDER_NOT_ALLOWED'
+          );
         }
         if (await findUserByEmail(email)) {
           return renderRegisterError('邮箱已被注册。', 'EMAIL_ALREADY_EXISTS');
@@ -138,7 +148,15 @@ function registerAuthRegisterRoutes(app, ctx) {
         ...registerLogMeta(),
         userId,
       });
-      req.session.user = { id: userId, publicId: null, username, role: 'user', show_nsfw: 0, reply_length_preference: 'medium', chat_visible_message_count: 8 };
+      req.session.user = {
+        id: userId,
+        publicId: null,
+        username,
+        role: 'user',
+        show_nsfw: 0,
+        reply_length_preference: 'medium',
+        chat_visible_message_count: 8,
+      };
       const registeredUser = await findUserById(userId);
       req.session.user.publicId = registeredUser?.public_id || null;
       return res.redirect('/dashboard');
@@ -151,7 +169,6 @@ function registerAuthRegisterRoutes(app, ctx) {
       next(error);
     }
   });
-
 }
 
 module.exports = { registerAuthRegisterRoutes };

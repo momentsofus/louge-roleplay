@@ -14,35 +14,52 @@ function maskApiKey(apiKey = '') {
   return `${raw.slice(0, 4)}***${raw.slice(-4)}`;
 }
 
-
 function buildLegacyPlanModelsJson(provider = {}) {
   const entries = [
     ['standard', '标准模型', provider.standard_model || provider.model],
-    ['jailbreak', '破限模型', provider.jailbreak_model || provider.standard_model || provider.model],
-    ['force_jailbreak', '强破限模型', provider.force_jailbreak_model || provider.jailbreak_model || provider.standard_model || provider.model],
+    [
+      'jailbreak',
+      '破限模型',
+      provider.jailbreak_model || provider.standard_model || provider.model,
+    ],
+    [
+      'force_jailbreak',
+      '强破限模型',
+      provider.force_jailbreak_model ||
+        provider.jailbreak_model ||
+        provider.standard_model ||
+        provider.model,
+    ],
   ];
   const seen = new Set();
-  return JSON.stringify(entries
-    .map(([modelKey, label, modelId], index) => ({
-      modelKey,
-      label,
-      providerId: provider.id,
-      modelId: String(modelId || '').trim(),
-      requestMultiplier: 1,
-      tokenMultiplier: 1,
-      isDefault: index === 0,
-      sortOrder: index * 10,
-    }))
-    .filter((item) => {
-      if (!item.modelId || seen.has(item.modelKey)) return false;
-      seen.add(item.modelKey);
-      return true;
-    }));
+  return JSON.stringify(
+    entries
+      .map(([modelKey, label, modelId], index) => ({
+        modelKey,
+        label,
+        providerId: provider.id,
+        modelId: String(modelId || '').trim(),
+        requestMultiplier: 1,
+        tokenMultiplier: 1,
+        isDefault: index === 0,
+        sortOrder: index * 10,
+      }))
+      .filter((item) => {
+        if (!item.modelId || seen.has(item.modelKey)) return false;
+        seen.add(item.modelKey);
+        return true;
+      })
+  );
 }
 
 function migratePresetModelsFromPlansSqlite(db) {
   const presetRows = db.prepare('SELECT id, provider_id, model_id FROM preset_models').all();
-  const existingBySignature = new Map((presetRows || []).map((preset) => [`${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`, preset]));
+  const existingBySignature = new Map(
+    (presetRows || []).map((preset) => [
+      `${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`,
+      preset,
+    ])
+  );
   const plans = db.prepare('SELECT id, plan_models_json FROM plans ORDER BY id ASC').all();
   const groups = new Map();
 
@@ -70,34 +87,58 @@ function migratePresetModelsFromPlansSqlite(db) {
   });
 
   function fallbackLabel(modelId) {
-    return String(modelId || 'model').split('/').pop().replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+    return String(modelId || 'model')
+      .split('/')
+      .pop()
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (char) => char.toUpperCase());
   }
 
   function fallbackKey(value) {
-    return String(value || 'model').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'model';
+    return (
+      String(value || 'model')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 64) || 'model'
+    );
   }
 
   groups.forEach((group) => {
     const signature = `${group.providerId}::${group.modelId}`;
     if (existingBySignature.has(signature)) return;
-    const labels = [...new Set(group.labels.map((item) => String(item || '').trim()).filter(Boolean))];
+    const labels = [
+      ...new Set(group.labels.map((item) => String(item || '').trim()).filter(Boolean)),
+    ];
     const name = labels.length ? labels.slice(0, 3).join(' / ') : fallbackLabel(group.modelId);
-    const result = db.prepare(`
+    const result = db
+      .prepare(`
       INSERT INTO preset_models (
         provider_id, model_key, model_id, name, description, status, sort_order, metadata_json, created_at, updated_at
       ) VALUES (?, ?, ?, ?, NULL, 'active', 0, ?, NOW(), NOW())
-    `).run(
-      group.providerId,
-      fallbackKey(group.keys.find(Boolean) || name || group.modelId),
-      group.modelId,
-      name,
-      JSON.stringify({ migratedFromPlanIds: [...new Set(group.planIds)] }),
-    );
-    existingBySignature.set(signature, { id: Number(result.lastInsertRowid), provider_id: group.providerId, model_id: group.modelId });
+    `)
+      .run(
+        group.providerId,
+        fallbackKey(group.keys.find(Boolean) || name || group.modelId),
+        group.modelId,
+        name,
+        JSON.stringify({ migratedFromPlanIds: [...new Set(group.planIds)] })
+      );
+    existingBySignature.set(signature, {
+      id: Number(result.lastInsertRowid),
+      provider_id: group.providerId,
+      model_id: group.modelId,
+    });
   });
 
   const freshPresetRows = db.prepare('SELECT id, provider_id, model_id FROM preset_models').all();
-  const freshBySignature = new Map((freshPresetRows || []).map((preset) => [`${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`, preset]));
+  const freshBySignature = new Map(
+    (freshPresetRows || []).map((preset) => [
+      `${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`,
+      preset,
+    ])
+  );
 
   (plans || []).forEach((plan) => {
     let items = [];
@@ -112,12 +153,16 @@ function migratePresetModelsFromPlansSqlite(db) {
       const providerId = Number(item.providerId ?? item.provider_id ?? 0);
       const modelId = String(item.modelId ?? item.model_id ?? '').trim();
       const preset = freshBySignature.get(`${providerId}::${modelId}`);
-      if (!preset || Number(item.presetModelId || item.preset_model_id || 0) === Number(preset.id)) return item;
+      if (!preset || Number(item.presetModelId || item.preset_model_id || 0) === Number(preset.id))
+        return item;
       changed = true;
       return { ...item, presetModelId: Number(preset.id) };
     });
     if (changed) {
-      db.prepare('UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE id = ?').run(JSON.stringify(migrated), plan.id);
+      db.prepare('UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE id = ?').run(
+        JSON.stringify(migrated),
+        plan.id
+      );
     }
   });
 }
@@ -130,7 +175,7 @@ function migratePresetModelsFromPlansSqlite(db) {
  */
 
 function seedSqliteDefaults(db) {
-// ─── 默认套餐种子数据 ─────────────────────────────────────────────────────────
+  // ─── 默认套餐种子数据 ─────────────────────────────────────────────────────────
   const planCount = db.prepare('SELECT COUNT(*) AS cnt FROM plans').get();
   if (Number(planCount.cnt || 0) === 0) {
     db.exec(`
@@ -148,10 +193,10 @@ function seedSqliteDefaults(db) {
   // ─── 默认 LLM 提供商（仅当 ENV 中配置了 Key 时写入）─────────────────────────
   const providerCount = db.prepare('SELECT COUNT(*) AS cnt FROM llm_providers').get();
   if (
-    Number(providerCount.cnt || 0) === 0
-    && config.openaiBaseUrl
-    && config.openaiApiKey
-    && config.openaiModel
+    Number(providerCount.cnt || 0) === 0 &&
+    config.openaiBaseUrl &&
+    config.openaiApiKey &&
+    config.openaiModel
   ) {
     const masked = maskApiKey(config.openaiApiKey);
     const models = JSON.stringify([config.openaiModel]);
@@ -173,21 +218,25 @@ function seedSqliteDefaults(db) {
       config.openaiModel,
       config.openaiModel,
       config.openaiModel,
-      models,
+      models
     );
   }
 
-  const activeProviderForPlanBackfill = db.prepare(`
+  const activeProviderForPlanBackfill = db
+    .prepare(`
     SELECT id, model, standard_model, jailbreak_model, force_jailbreak_model
     FROM llm_providers
     WHERE is_active = 1 AND status = 'active'
     ORDER BY id ASC
     LIMIT 1
-  `).get();
+  `)
+    .get();
   if (activeProviderForPlanBackfill) {
     const legacyPlanModelsJson = buildLegacyPlanModelsJson(activeProviderForPlanBackfill);
     if (JSON.parse(legacyPlanModelsJson).length) {
-      db.prepare("UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE plan_models_json IS NULL OR plan_models_json = '' OR plan_models_json = '[]'").run(legacyPlanModelsJson);
+      db.prepare(
+        "UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE plan_models_json IS NULL OR plan_models_json = '' OR plan_models_json = '[]'"
+      ).run(legacyPlanModelsJson);
     }
   }
 
@@ -197,15 +246,78 @@ function seedSqliteDefaults(db) {
 
 function seedSqliteFonts(db) {
   const defaults = [
-    ['inter-ui', 'Inter · 默认界面字体', '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif', 'https://fonts.xuejourney.xin/css2?family=Inter:wght@400;500;600;700;800&xuejourney=woff2&display=swap', 'Inter 适合清楚、现代的对话阅读。', 10],
-    ['system-sans-cn', '系统黑体 · 中文优先', '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif', null, '系统中文黑体更稳，加载也更轻。', 20],
-    ['system-serif-cn', '系统宋体 · 叙事阅读', '"Songti SC", "SimSun", "Noto Serif CJK SC", serif', null, '系统宋体更像小说正文，适合慢慢读。', 30],
-    ['jetbrains-mono', 'JetBrains Mono · 等宽风格', '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace', 'https://fonts.xuejourney.xin/css2?family=JetBrains+Mono:wght@400;500;600;700&xuejourney=woff2&display=swap', 'JetBrains Mono 会让对话带一点终端和手稿感。', 40],
-    ['ma-shan-zheng', 'Ma Shan Zheng · 马善政', '"Ma Shan Zheng", "STKaiti", "KaiTi", cursive', 'https://fonts.xuejourney.xin/css2?family=Ma+Shan+Zheng&xuejourney=woff2&display=swap', '马善政带着题字和手写感，适合更有江湖气的对白。', 50],
-    ['zcool-xiaowei', 'ZCOOL XiaoWei · 站酷小薇', '"ZCOOL XiaoWei", "Songti SC", "SimSun", serif', 'https://fonts.xuejourney.xin/css2?family=ZCOOL+XiaoWei&xuejourney=woff2&display=swap', '站酷小薇像旧书标题，也适合温雅一点的叙事。', 60],
-    ['zhi-mang-xing', 'Zhi Mang Xing · 志莽行', '"Zhi Mang Xing", "STKaiti", "KaiTi", cursive', 'https://fonts.xuejourney.xin/css2?family=Zhi+Mang+Xing&xuejourney=woff2&display=swap', '志莽行更潇洒，像把一句话写在风里。', 70],
-    ['zcool-qingke-huangyou', 'ZCOOL QingKe HuangYou · 站酷庆科黄油体', '"ZCOOL QingKe HuangYou", "PingFang SC", "Microsoft YaHei", sans-serif', 'https://fonts.xuejourney.xin/css2?family=ZCOOL+QingKe+HuangYou&xuejourney=woff2&display=swap', '庆科黄油体轻快醒目，适合更活泼的聊天氛围。', 80],
-    ['long-cang', 'Long Cang · 龙藏体', '"Long Cang", "STKaiti", "KaiTi", cursive', 'https://fonts.xuejourney.xin/css2?family=Long+Cang&xuejourney=woff2&display=swap', '龙藏体笔意更散，适合古风、梦境和带余韵的角色。', 90],
+    [
+      'inter-ui',
+      'Inter · 默认界面字体',
+      '"Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
+      'https://fonts.xuejourney.xin/css2?family=Inter:wght@400;500;600;700;800&xuejourney=woff2&display=swap',
+      'Inter 适合清楚、现代的对话阅读。',
+      10,
+    ],
+    [
+      'system-sans-cn',
+      '系统黑体 · 中文优先',
+      '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif',
+      null,
+      '系统中文黑体更稳，加载也更轻。',
+      20,
+    ],
+    [
+      'system-serif-cn',
+      '系统宋体 · 叙事阅读',
+      '"Songti SC", "SimSun", "Noto Serif CJK SC", serif',
+      null,
+      '系统宋体更像小说正文，适合慢慢读。',
+      30,
+    ],
+    [
+      'jetbrains-mono',
+      'JetBrains Mono · 等宽风格',
+      '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
+      'https://fonts.xuejourney.xin/css2?family=JetBrains+Mono:wght@400;500;600;700&xuejourney=woff2&display=swap',
+      'JetBrains Mono 会让对话带一点终端和手稿感。',
+      40,
+    ],
+    [
+      'ma-shan-zheng',
+      'Ma Shan Zheng · 马善政',
+      '"Ma Shan Zheng", "STKaiti", "KaiTi", cursive',
+      'https://fonts.xuejourney.xin/css2?family=Ma+Shan+Zheng&xuejourney=woff2&display=swap',
+      '马善政带着题字和手写感，适合更有江湖气的对白。',
+      50,
+    ],
+    [
+      'zcool-xiaowei',
+      'ZCOOL XiaoWei · 站酷小薇',
+      '"ZCOOL XiaoWei", "Songti SC", "SimSun", serif',
+      'https://fonts.xuejourney.xin/css2?family=ZCOOL+XiaoWei&xuejourney=woff2&display=swap',
+      '站酷小薇像旧书标题，也适合温雅一点的叙事。',
+      60,
+    ],
+    [
+      'zhi-mang-xing',
+      'Zhi Mang Xing · 志莽行',
+      '"Zhi Mang Xing", "STKaiti", "KaiTi", cursive',
+      'https://fonts.xuejourney.xin/css2?family=Zhi+Mang+Xing&xuejourney=woff2&display=swap',
+      '志莽行更潇洒，像把一句话写在风里。',
+      70,
+    ],
+    [
+      'zcool-qingke-huangyou',
+      'ZCOOL QingKe HuangYou · 站酷庆科黄油体',
+      '"ZCOOL QingKe HuangYou", "PingFang SC", "Microsoft YaHei", sans-serif',
+      'https://fonts.xuejourney.xin/css2?family=ZCOOL+QingKe+HuangYou&xuejourney=woff2&display=swap',
+      '庆科黄油体轻快醒目，适合更活泼的聊天氛围。',
+      80,
+    ],
+    [
+      'long-cang',
+      'Long Cang · 龙藏体',
+      '"Long Cang", "STKaiti", "KaiTi", cursive',
+      'https://fonts.xuejourney.xin/css2?family=Long+Cang&xuejourney=woff2&display=swap',
+      '龙藏体笔意更散，适合古风、梦境和带余韵的角色。',
+      90,
+    ],
   ];
   const exists = db.prepare('SELECT id FROM fonts WHERE code = ? LIMIT 1');
   const insert = db.prepare(`

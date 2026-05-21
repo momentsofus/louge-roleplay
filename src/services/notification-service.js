@@ -8,14 +8,12 @@
 const { query } = require('../lib/db');
 const { redisClient } = require('../lib/redis');
 const logger = require('../lib/logger');
-const { markdownToHtml } = require('./markdown-service');
 const {
   DEFAULT_SUPPORT_QR_URL,
   normalizeBoolean,
   normalizeString,
   normalizeChoice,
   encodeDisplayScopes,
-  decodeDisplayScopes,
   decodeNotification,
   formatDateForInput,
   normalizeOptionalDate,
@@ -23,15 +21,19 @@ const {
   VALID_NOTIFICATION_TYPES,
   VALID_DISPLAY_POSITIONS,
   VALID_AUDIENCES,
-  normalizeNotificationPageScope,
 } = require('./notifications/utils');
-const { ensureNotificationSchema, seedSupportNotificationIfEmpty } = require('./notifications/schema');
+const {
+  ensureNotificationSchema,
+  seedSupportNotificationIfEmpty,
+} = require('./notifications/schema');
 const { listActiveNotificationsForUser } = require('./notifications/visibility');
 
 async function invalidateNotificationBootstrapCache() {
   try {
     await redisClient.incr('notification-bootstrap:version:v1');
-    await redisClient.expire('notification-bootstrap:version:v1', 30 * 24 * 60 * 60).catch(() => {});
+    await redisClient
+      .expire('notification-bootstrap:version:v1', 30 * 24 * 60 * 60)
+      .catch(() => {});
   } catch (error) {
     logger.warn('[notification-service] 通知前台缓存失效失败', { error: error.message });
   }
@@ -45,10 +47,11 @@ async function getNotificationBootstrapVersion() {
   }
 }
 
-
 async function listNotificationsForAdmin() {
   await seedSupportNotificationIfEmpty();
-  const rows = await query('SELECT * FROM notifications ORDER BY is_active DESC, priority DESC, id DESC');
+  const rows = await query(
+    'SELECT * FROM notifications ORDER BY is_active DESC, priority DESC, id DESC'
+  );
   return rows.map((row) => ({
     ...decodeNotification(row),
     starts_at_input: formatDateForInput(row.starts_at),
@@ -62,21 +65,40 @@ function buildNotificationPayload(payload = {}) {
   if (!title) throw new Error('通知标题不能为空。');
   if (!body) throw new Error('通知内容不能为空。');
 
-  const notificationType = normalizeChoice(payload.notificationType || payload.notification_type, VALID_NOTIFICATION_TYPES, 'general');
+  const notificationType = normalizeChoice(
+    payload.notificationType || payload.notification_type,
+    VALID_NOTIFICATION_TYPES,
+    'general'
+  );
   const showOnce = normalizeBoolean(payload.showOnce || payload.show_once);
-  const explicitNewUserOnly = payload.newUserOnly !== undefined || payload.new_user_only !== undefined;
+  const explicitNewUserOnly =
+    payload.newUserOnly !== undefined || payload.new_user_only !== undefined;
   const newUserOnly = explicitNewUserOnly
     ? normalizeBoolean(payload.newUserOnly || payload.new_user_only)
-    : (notificationType === 'new_user' ? 1 : 0);
+    : notificationType === 'new_user'
+      ? 1
+      : 0;
 
   return {
     title,
     body,
     notificationType,
     audience: normalizeChoice(payload.audience, VALID_AUDIENCES, 'all'),
-    displayScopes: encodeDisplayScopes(payload.displayScopes || payload.display_scopes || payload.displayScope || payload.display_scope),
-    displayPosition: normalizeChoice(payload.displayPosition || payload.display_position, VALID_DISPLAY_POSITIONS, 'modal'),
-    displayDurationMs: Math.max(0, toNumber(payload.displayDurationMs || payload.display_duration_ms, 0)),
+    displayScopes: encodeDisplayScopes(
+      payload.displayScopes ||
+        payload.display_scopes ||
+        payload.displayScope ||
+        payload.display_scope
+    ),
+    displayPosition: normalizeChoice(
+      payload.displayPosition || payload.display_position,
+      VALID_DISPLAY_POSITIONS,
+      'modal'
+    ),
+    displayDurationMs: Math.max(
+      0,
+      toNumber(payload.displayDurationMs || payload.display_duration_ms, 0)
+    ),
     forceDisplay: normalizeBoolean(payload.forceDisplay || payload.force_display),
     showOnce,
     newUserOnly,
@@ -117,7 +139,7 @@ async function createNotification(payload) {
       data.endsAt,
       data.isActive,
       data.priority,
-    ],
+    ]
   );
   await invalidateNotificationBootstrapCache();
   return result.insertId;
@@ -155,7 +177,7 @@ async function updateNotification(id, payload) {
       data.isActive,
       data.priority,
       notificationId,
-    ],
+    ]
   );
   await invalidateNotificationBootstrapCache();
 }
@@ -165,7 +187,6 @@ async function deleteNotification(id) {
   await query('DELETE FROM notifications WHERE id = ?', [Number(id)]);
   await invalidateNotificationBootstrapCache();
 }
-
 
 async function getClientNotificationBootstrap(user = null, options = {}) {
   try {

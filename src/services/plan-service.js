@@ -7,7 +7,6 @@ const {
   getEffectiveEntitlementsForUser,
   getEffectiveSubscriptionForUser,
   getEntitlementQuotaSnapshot,
-  assertEntitlementQuotaAvailable,
   consumeEntitlementsForUsage,
   grantPlanToUser,
   grantCustomEntitlementToUser,
@@ -18,13 +17,7 @@ const {
   cancelPlanInstance,
 } = require('./entitlement-ledger-service');
 
-const {
-  listPlans,
-  findPlanById,
-  createPlan,
-  updatePlan,
-  deletePlan,
-} = require('./plan/crud');
+const { listPlans, findPlanById, createPlan, updatePlan, deletePlan } = require('./plan/crud');
 const {
   assignDefaultPlanToUser,
   getActiveSubscriptionForUser,

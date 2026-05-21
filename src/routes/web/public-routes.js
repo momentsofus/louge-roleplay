@@ -25,7 +25,7 @@ function registerPublicRoutes(app, ctx) {
     renderRegisterPage,
     parseIdParam,
     getClientIp,
-    hitLimit
+    hitLimit,
   } = ctx;
 
   function getSameOriginBackUrl(req, fallback = '/characters/public') {
@@ -52,7 +52,8 @@ function registerPublicRoutes(app, ctx) {
         characters,
         meta: {
           url: '/',
-          description: '楼阁是一个沉浸式 AI 角色对话空间，可以创建角色、公开分享，并与喜欢的人设持续展开故事。',
+          description:
+            '楼阁是一个沉浸式 AI 角色对话空间，可以创建角色、公开分享，并与喜欢的人设持续展开故事。',
         },
       });
     } catch (error) {
@@ -65,7 +66,9 @@ function registerPublicRoutes(app, ctx) {
       const page = Number.parseInt(req.query.page || '1', 10);
       const pageSize = Number.parseInt(req.query.pageSize || '12', 10);
       const keyword = String(req.query.q || '').trim();
-      const sort = ['newest', 'oldest', 'likes', 'comments', 'usage', 'heat', 'random'].includes(String(req.query.sort || '').trim())
+      const sort = ['newest', 'oldest', 'likes', 'comments', 'usage', 'heat', 'random'].includes(
+        String(req.query.sort || '').trim()
+      )
         ? String(req.query.sort || '').trim()
         : 'heat';
       const tags = String(req.query.tags || req.query.tag || '').trim();
@@ -102,7 +105,10 @@ function registerPublicRoutes(app, ctx) {
         listCharacterComments(characterId, 50),
       ]);
       if (!character) {
-        return renderPage(res, 'message', { title: '提示', message: '角色不存在或暂时不可公开查看。' });
+        return renderPage(res, 'message', {
+          title: '提示',
+          message: '角色不存在或暂时不可公开查看。',
+        });
       }
 
       renderPage(res, 'public-character-detail', {
@@ -111,7 +117,8 @@ function registerPublicRoutes(app, ctx) {
         comments,
         meta: {
           url: `/characters/public/${character.id}`,
-          description: character.summary || `在楼阁查看公开角色「${character.name}」，阅读评论并开始对话。`,
+          description:
+            character.summary || `在楼阁查看公开角色「${character.name}」，阅读评论并开始对话。`,
         },
       });
     } catch (error) {
@@ -129,7 +136,9 @@ function registerPublicRoutes(app, ctx) {
       if (limited) {
         return res.status(429).send('too many requests');
       }
-      await toggleCharacterLike(characterId, req.session.user.id, { includeNsfw: canShowNsfw(req) });
+      await toggleCharacterLike(characterId, req.session.user.id, {
+        includeNsfw: canShowNsfw(req),
+      });
       return res.redirect(getSameOriginBackUrl(req, '/characters/public'));
     } catch (error) {
       next(error);
@@ -142,11 +151,17 @@ function registerPublicRoutes(app, ctx) {
         return res.redirect('/login');
       }
       const characterId = parseIdParam(req.params.characterId, '角色 ID');
-      const limited = await hitLimit(`rate:character-comment:${req.session.user.id}:${getClientIp(req)}`, 60, 12);
+      const limited = await hitLimit(
+        `rate:character-comment:${req.session.user.id}:${getClientIp(req)}`,
+        60,
+        12
+      );
       if (limited) {
         return res.status(429).send('too many requests');
       }
-      await addCharacterComment(characterId, req.session.user.id, req.body.commentBody, { includeNsfw: canShowNsfw(req) });
+      await addCharacterComment(characterId, req.session.user.id, req.body.commentBody, {
+        includeNsfw: canShowNsfw(req),
+      });
       return res.redirect(getSameOriginBackUrl(req, '/characters/public'));
     } catch (error) {
       if (error.code === 'COMMENT_EMPTY') {
@@ -156,7 +171,7 @@ function registerPublicRoutes(app, ctx) {
     }
   });
 
-  app.get('/register', async (req, res, next) => {
+  app.get('/register', async (_req, res, next) => {
     try {
       const captcha = await createCaptcha();
       renderRegisterPage(res, { captcha });
@@ -168,7 +183,9 @@ function registerPublicRoutes(app, ctx) {
   app.get('/api/captcha', async (req, res, next) => {
     try {
       const previousCaptchaId = String(req.query.previousCaptchaId || '').trim();
-      const captcha = previousCaptchaId ? await refreshCaptcha(previousCaptchaId) : await createCaptcha();
+      const captcha = previousCaptchaId
+        ? await refreshCaptcha(previousCaptchaId)
+        : await createCaptcha();
       res.json(captcha);
     } catch (error) {
       next(error);

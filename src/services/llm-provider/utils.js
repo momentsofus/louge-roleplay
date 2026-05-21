@@ -12,7 +12,9 @@ function maskApiKey(apiKey = '') {
 }
 
 function normalizeBaseUrl(baseUrl = '') {
-  return String(baseUrl || '').trim().replace(/\/$/, '');
+  return String(baseUrl || '')
+    .trim()
+    .replace(/\/$/, '');
 }
 
 function pickDefaultModel(models = []) {
@@ -20,18 +22,14 @@ function pickDefaultModel(models = []) {
     return '';
   }
 
-  const preferredPatterns = [
-    'claude-sonnet',
-    'gpt-5',
-    'claude',
-    'gemini',
-    'grok',
-    'glm',
-    'qwen',
-  ];
+  const preferredPatterns = ['claude-sonnet', 'gpt-5', 'claude', 'gemini', 'grok', 'glm', 'qwen'];
 
   for (const pattern of preferredPatterns) {
-    const matched = models.find((model) => String(model || '').toLowerCase().includes(pattern));
+    const matched = models.find((model) =>
+      String(model || '')
+        .toLowerCase()
+        .includes(pattern)
+    );
     if (matched) {
       return matched;
     }
@@ -68,7 +66,9 @@ function resolveProviderModels(provider = {}) {
     provider.force_jailbreak_model,
     provider.compression_model,
     provider.model,
-  ].map((item) => String(item || '').trim()).filter(Boolean);
+  ]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean);
   const uniqueLegacyModels = [...new Set(legacyModels)];
   const raw = provider.available_models_json;
   if (!raw) {
@@ -82,7 +82,7 @@ function resolveProviderModels(provider = {}) {
     }
     const parsedModels = parsed.map((item) => String(item || '').trim()).filter(Boolean);
     return parsedModels.length ? [...new Set(parsedModels)] : uniqueLegacyModels;
-  } catch (error) {
+  } catch (_error) {
     return uniqueLegacyModels;
   }
 }
@@ -105,10 +105,11 @@ function ensureNonNegativeNumber(value, fallback = 0) {
 
 function validateContextWindow(maxContextTokens, trimContextTokens) {
   if (trimContextTokens >= maxContextTokens) {
-    throw new Error('CONTEXT_WINDOW_INVALID: trim_context_tokens must be smaller than max_context_tokens');
+    throw new Error(
+      'CONTEXT_WINDOW_INVALID: trim_context_tokens must be smaller than max_context_tokens'
+    );
   }
 }
-
 
 module.exports = {
   maskApiKey,

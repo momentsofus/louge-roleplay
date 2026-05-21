@@ -42,7 +42,7 @@
     const form = document.querySelector('[data-support-prefill-form]');
     if (!form) return;
     const bugInput = form.querySelector('input[name="bugId"]');
-    if (!bugInput || !bugInput.value) return;
+    if (!bugInput?.value) return;
     const env = form.querySelector('textarea[name="environment"]');
     if (!env || env.dataset.prefillEnhanced === '1') return;
     env.value = buildEnvironmentText(env.value);
@@ -54,4 +54,4 @@
   } else {
     fillSupportPrefillForm();
   }
-}());
+})();

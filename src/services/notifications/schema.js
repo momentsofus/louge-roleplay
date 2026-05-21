@@ -33,17 +33,28 @@ async function ensureNotificationSchema() {
         INDEX idx_notifications_audience (audience, notification_type)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
-    await query("ALTER TABLE notifications MODIFY COLUMN notification_type ENUM('general','new_user','support','error','bug_support','maintenance') NOT NULL DEFAULT 'general'").catch((error) => {
-      if (!/Data truncated|check constraint|syntax/i.test(String(error?.message || ''))) throw error;
+    await query(
+      "ALTER TABLE notifications MODIFY COLUMN notification_type ENUM('general','new_user','support','error','bug_support','maintenance') NOT NULL DEFAULT 'general'"
+    ).catch((error) => {
+      if (!/Data truncated|check constraint|syntax/i.test(String(error?.message || '')))
+        throw error;
     });
-    await query("ALTER TABLE notifications ADD COLUMN display_scopes VARCHAR(160) NOT NULL DEFAULT 'global' AFTER audience").catch((error) => {
+    await query(
+      "ALTER TABLE notifications ADD COLUMN display_scopes VARCHAR(160) NOT NULL DEFAULT 'global' AFTER audience"
+    ).catch((error) => {
       if (!isDuplicateColumnError(error)) throw error;
     });
-    await query("UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''");
-    await query('CREATE INDEX idx_notifications_display_scopes ON notifications (display_scopes)').catch((error) => {
+    await query(
+      "UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''"
+    );
+    await query(
+      'CREATE INDEX idx_notifications_display_scopes ON notifications (display_scopes)'
+    ).catch((error) => {
       if (!/duplicate key|already exists/i.test(String(error?.message || ''))) throw error;
     });
-    await query('CREATE INDEX idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)').catch((error) => {
+    await query(
+      'CREATE INDEX idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)'
+    ).catch((error) => {
       if (!/duplicate key|already exists/i.test(String(error?.message || ''))) throw error;
     });
     return;
@@ -73,14 +84,26 @@ async function ensureNotificationSchema() {
       updated_at TEXT NOT NULL
     )
   `);
-  await query('CREATE INDEX IF NOT EXISTS idx_notifications_active_window ON notifications (is_active, starts_at, ends_at)');
-  await query('CREATE INDEX IF NOT EXISTS idx_notifications_audience ON notifications (audience, notification_type)');
-  await query("ALTER TABLE notifications ADD COLUMN display_scopes TEXT NOT NULL DEFAULT 'global'").catch((error) => {
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_active_window ON notifications (is_active, starts_at, ends_at)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_audience ON notifications (audience, notification_type)'
+  );
+  await query(
+    "ALTER TABLE notifications ADD COLUMN display_scopes TEXT NOT NULL DEFAULT 'global'"
+  ).catch((error) => {
     if (!isDuplicateColumnError(error)) throw error;
   });
-  await query("UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''");
-  await query('CREATE INDEX IF NOT EXISTS idx_notifications_display_scopes ON notifications (display_scopes)');
-  await query('CREATE INDEX IF NOT EXISTS idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)');
+  await query(
+    "UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''"
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_display_scopes ON notifications (display_scopes)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)'
+  );
 }
 
 async function seedSupportNotificationIfEmpty() {
@@ -100,9 +123,8 @@ async function seedSupportNotificationIfEmpty() {
       DEFAULT_SUPPORT_QR_URL,
       '联系客服',
       DEFAULT_SUPPORT_QR_URL,
-    ],
+    ]
   );
 }
-
 
 module.exports = { ensureNotificationSchema, seedSupportNotificationIfEmpty };

@@ -18,10 +18,18 @@
     root.querySelectorAll('.message-menu-details[open], .more-menu[open]').forEach((menu) => {
       menu.removeAttribute('open');
     });
-    if (!scope && window.LougeMessageMenus && typeof window.LougeMessageMenus.closeAll === 'function') {
+    if (
+      !scope &&
+      window.LougeMessageMenus &&
+      typeof window.LougeMessageMenus.closeAll === 'function'
+    ) {
       window.LougeMessageMenus.closeAll();
     }
-    if (!scope && window.LougeConversationMoreMenu && typeof window.LougeConversationMoreMenu.closeAll === 'function') {
+    if (
+      !scope &&
+      window.LougeConversationMoreMenu &&
+      typeof window.LougeConversationMoreMenu.closeAll === 'function'
+    ) {
       window.LougeConversationMoreMenu.closeAll();
     }
   }
@@ -35,7 +43,10 @@
     if (window.LougeMessageMenus && typeof window.LougeMessageMenus.closeAll === 'function') {
       window.LougeMessageMenus.closeAll();
     }
-    if (window.LougeConversationMoreMenu && typeof window.LougeConversationMoreMenu.closeAll === 'function') {
+    if (
+      window.LougeConversationMoreMenu &&
+      typeof window.LougeConversationMoreMenu.closeAll === 'function'
+    ) {
       window.LougeConversationMoreMenu.closeAll();
     }
   }
@@ -74,7 +85,9 @@
     if (typeof window.renderRichContent !== 'function') {
       return;
     }
-    (root || document).querySelectorAll('[data-message-content]').forEach((node) => window.renderRichContent(node));
+    (root || document).querySelectorAll('[data-message-content]').forEach((node) => {
+      window.renderRichContent(node);
+    });
   }
 
   window.LougeChatDomUtils = {
@@ -86,4 +99,4 @@
     createFragmentFromHtml,
     hydrateRichContent,
   };
-}());
+})();

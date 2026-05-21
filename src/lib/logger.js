@@ -18,12 +18,13 @@ const LEVEL_WEIGHT = {
 };
 const { appendDailyLog } = require('../services/log-service');
 
-const configuredLevel = String(process.env.LOG_LEVEL || 'info').trim().toLowerCase();
-const minimumLevel = Object.prototype.hasOwnProperty.call(LEVEL_WEIGHT, configuredLevel)
-  ? configuredLevel
-  : 'info';
+const configuredLevel = String(process.env.LOG_LEVEL || 'info')
+  .trim()
+  .toLowerCase();
+const minimumLevel = Object.hasOwn(LEVEL_WEIGHT, configuredLevel) ? configuredLevel : 'info';
 
-const SENSITIVE_KEY_PATTERN = /(password|passwd|pwd|secret|token|apikey|api_key|authorization|cookie|set-cookie|credential|session|prompt|messages|content|body|text)/i;
+const SENSITIVE_KEY_PATTERN =
+  /(password|passwd|pwd|secret|token|apikey|api_key|authorization|cookie|set-cookie|credential|session|prompt|messages|content|body|text)/i;
 const MAX_STRING_LENGTH = 600;
 
 function redactString(value) {
@@ -61,9 +62,11 @@ function sanitizeLogMeta(value, depth = 0, key = '') {
   }
   if (typeof value === 'object') {
     const output = {};
-    Object.entries(value).slice(0, 80).forEach(([entryKey, entryValue]) => {
-      output[entryKey] = sanitizeLogMeta(entryValue, depth + 1, entryKey);
-    });
+    Object.entries(value)
+      .slice(0, 80)
+      .forEach(([entryKey, entryValue]) => {
+        output[entryKey] = sanitizeLogMeta(entryValue, depth + 1, entryKey);
+      });
     return output;
   }
   return String(value);
@@ -78,7 +81,7 @@ function sanitizeLogMeta(value, depth = 0, key = '') {
 function formatMeta(meta = {}) {
   try {
     return JSON.stringify(sanitizeLogMeta(meta));
-  } catch (error) {
+  } catch (_error) {
     return '{"meta":"unserializable"}';
   }
 }

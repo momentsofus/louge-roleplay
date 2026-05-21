@@ -24,7 +24,9 @@ async function invalidatePathMessagesCache(conversationId, leafMessageId = null)
   keys.push(`conversation:${normalizedConversationId}:path-version:v2`);
   try {
     await redisClient.incr(`conversation:${normalizedConversationId}:path-version:v2`);
-    await redisClient.expire(`conversation:${normalizedConversationId}:path-version:v2`, 24 * 60 * 60).catch(() => {});
+    await redisClient
+      .expire(`conversation:${normalizedConversationId}:path-version:v2`, 24 * 60 * 60)
+      .catch(() => {});
     if (keys.length > 1) await redisClient.del(keys.slice(0, -1));
   } catch (error) {
     logger.warn('Failed to invalidate conversation path cache', {
@@ -37,7 +39,7 @@ async function invalidatePathMessagesCache(conversationId, leafMessageId = null)
 
 async function getPathCacheVersion(conversationId) {
   try {
-    return await redisClient.get(`conversation:${conversationId}:path-version:v2`) || '1';
+    return (await redisClient.get(`conversation:${conversationId}:path-version:v2`)) || '1';
   } catch (_) {
     return '1';
   }
@@ -112,7 +114,7 @@ async function fetchPathMessages(conversationId, leafMessageId) {
             deleted_at
      FROM message_path
      ORDER BY reverse_depth DESC`,
-    [conversationId, normalizedLeafId, conversationId],
+    [conversationId, normalizedLeafId, conversationId]
   );
 
   const messages = rows.map(normalizeMessageForView);

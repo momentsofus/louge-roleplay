@@ -12,12 +12,22 @@ const {
   combineReplyContent,
 } = require('./content-utils');
 
-const { extractStreamDeltaParts, normalizeProviderError, readProviderErrorBody, getProviderModelId } = require('./provider-client-utils');
+const {
+  extractStreamDeltaParts,
+  normalizeProviderError,
+  readProviderErrorBody,
+  getProviderModelId,
+} = require('./provider-client-utils');
 
 const STREAM_DONE_SENTINEL = '[DONE]';
 
-
-async function callProviderStream(provider, promptMessages, maxOutputTokens, modelMode = 'standard', hooks = {}) {
+async function callProviderStream(
+  provider,
+  promptMessages,
+  maxOutputTokens,
+  modelMode = 'standard',
+  hooks = {}
+) {
   const startedAt = Date.now();
   const modelId = getProviderModelId(provider, modelMode);
   const normalizedBaseUrl = String(provider.base_url || '').replace(/\/$/, '');
@@ -36,13 +46,14 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
     }, timeoutMs);
   };
 
-  const onExternalAbort = externalSignal && typeof externalSignal.addEventListener === 'function'
-    ? () => {
-        if (!controller.signal.aborted) {
-          controller.abort(new Error('PROVIDER_REQUEST_ABORTED'));
+  const onExternalAbort =
+    externalSignal && typeof externalSignal.addEventListener === 'function'
+      ? () => {
+          if (!controller.signal.aborted) {
+            controller.abort(new Error('PROVIDER_REQUEST_ABORTED'));
+          }
         }
-      }
-    : null;
+      : null;
 
   const cleanup = () => {
     if (cleanedUp) {
@@ -50,7 +61,11 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
     }
     cleanedUp = true;
     clearTimeout(timeout);
-    if (externalSignal && typeof externalSignal.removeEventListener === 'function' && onExternalAbort) {
+    if (
+      externalSignal &&
+      typeof externalSignal.removeEventListener === 'function' &&
+      onExternalAbort
+    ) {
       externalSignal.removeEventListener('abort', onExternalAbort);
     }
   };
@@ -112,7 +127,7 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
   });
 
   if (!response.ok) {
-    const text = await readProviderErrorBody(response);
+    const _text = await readProviderErrorBody(response);
     cleanup();
     logger.error('LLM provider response error', {
       providerId: provider.id,
@@ -138,9 +153,9 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
       inputTokens: Number(usage.prompt_tokens || estimatePromptTokens(promptMessages)),
       outputTokens: Number(usage.completion_tokens || estimateTokens(combinedContent)),
       totalTokens:
-        Number(usage.total_tokens || 0)
-        || (Number(usage.prompt_tokens || 0) + Number(usage.completion_tokens || 0))
-        || (estimatePromptTokens(promptMessages) + estimateTokens(combinedContent)),
+        Number(usage.total_tokens || 0) ||
+        Number(usage.prompt_tokens || 0) + Number(usage.completion_tokens || 0) ||
+        estimatePromptTokens(promptMessages) + estimateTokens(combinedContent),
     };
   }
 
@@ -198,7 +213,7 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
     const lines = String(block || '').split(/\r?\n/);
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith('data:')) {
+      if (!trimmed?.startsWith('data:')) {
         continue;
       }
 
@@ -281,13 +296,19 @@ async function callProviderStream(provider, promptMessages, maxOutputTokens, mod
     inputTokens: Number(usage.prompt_tokens || estimatePromptTokens(promptMessages)),
     outputTokens: Number(usage.completion_tokens || estimateTokens(combinedContent)),
     totalTokens:
-      Number(usage.total_tokens || 0)
-      || (Number(usage.prompt_tokens || 0) + Number(usage.completion_tokens || 0))
-      || (estimatePromptTokens(promptMessages) + estimateTokens(combinedContent)),
+      Number(usage.total_tokens || 0) ||
+      Number(usage.prompt_tokens || 0) + Number(usage.completion_tokens || 0) ||
+      estimatePromptTokens(promptMessages) + estimateTokens(combinedContent),
   };
 }
 
-async function callProvider(provider, promptMessages, maxOutputTokens, modelMode = 'standard', hooks = {}) {
+async function callProvider(
+  provider,
+  promptMessages,
+  maxOutputTokens,
+  modelMode = 'standard',
+  hooks = {}
+) {
   return callProviderStream(provider, promptMessages, maxOutputTokens, modelMode, hooks);
 }
 

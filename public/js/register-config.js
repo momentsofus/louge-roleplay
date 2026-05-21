@@ -6,7 +6,7 @@
 (function () {
   const data = document.getElementById('register-auth-config-data');
   let payload = {};
-  if (data && data.textContent) {
+  if (data?.textContent) {
     try {
       payload = JSON.parse(data.textContent);
     } catch (_) {
@@ -14,4 +14,4 @@
     }
   }
   window.AI_ROLEPLAY_AUTH_CONFIG = payload;
-}());
+})();

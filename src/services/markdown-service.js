@@ -36,12 +36,16 @@ function isSafeHttpUrl(value) {
 
 function applyInlineMarkdown(text) {
   return String(text || '')
-    .replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_full, alt, url) => (
-      isSafeHttpUrl(url) ? `<img alt="${escapeAttribute(alt)}" src="${escapeAttribute(url)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : _full
-    ))
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_full, label, url) => (
-      isSafeHttpUrl(url) ? `<a href="${escapeAttribute(url)}" target="_blank" rel="noopener noreferrer nofollow">${label}</a>` : _full
-    ))
+    .replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_full, alt, url) =>
+      isSafeHttpUrl(url)
+        ? `<img alt="${escapeAttribute(alt)}" src="${escapeAttribute(url)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+        : _full
+    )
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_full, label, url) =>
+      isSafeHttpUrl(url)
+        ? `<a href="${escapeAttribute(url)}" target="_blank" rel="noopener noreferrer nofollow">${label}</a>`
+        : _full
+    )
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__(.+?)__/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*(?!\s)(.+?)(?!\s)\*/g, '$1<em>$2</em>')
@@ -49,7 +53,6 @@ function applyInlineMarkdown(text) {
     .replace(/~~(.+?)~~/g, '<s>$1</s>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
-
 
 function splitTableRow(line) {
   let source = String(line || '').trim();
@@ -127,9 +130,11 @@ function tryParseTable(lines, startIndex) {
     if (!String(rowLine || '').trim()) break;
     const cells = splitTableRow(rowLine);
     if (cells.length < 2 || parseTableSeparator(rowLine)) break;
-    bodyRows.push(`<tr>${normalizeTableCells(cells, columnCount)
-      .map((cell, index) => renderTableCell('td', cell, alignments[index]))
-      .join('')}</tr>`);
+    bodyRows.push(
+      `<tr>${normalizeTableCells(cells, columnCount)
+        .map((cell, index) => renderTableCell('td', cell, alignments[index]))
+        .join('')}</tr>`
+    );
     endIndex += 1;
   }
 
@@ -143,7 +148,7 @@ function markdownToHtml(text) {
   const normalized = normalizeMarkdownLines(text);
   const escaped = escapeHtml(normalized);
   const fenced = [];
-  let htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_full, lang, code) => {
+  const htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_full, lang, code) => {
     const key = `__CODE_BLOCK_${fenced.length}__`;
     fenced.push(`<pre><code class="lang-${escapeAttribute(lang || 'plain')}">${code}</code></pre>`);
     return key;
@@ -172,9 +177,20 @@ function markdownToHtml(text) {
     const line = lines[i];
     const trimmed = String(line || '').trim();
 
-    if (isBlank(line)) { flushParagraph(); continue; }
-    if (isFencePlaceholder(trimmed)) { flushParagraph(); parts.push(trimmed); continue; }
-    if (isHr(line)) { flushParagraph(); parts.push('<hr>'); continue; }
+    if (isBlank(line)) {
+      flushParagraph();
+      continue;
+    }
+    if (isFencePlaceholder(trimmed)) {
+      flushParagraph();
+      parts.push(trimmed);
+      continue;
+    }
+    if (isHr(line)) {
+      flushParagraph();
+      parts.push('<hr>');
+      continue;
+    }
 
     const parsedTable = i + 1 < lines.length ? tryParseTable(lines, i) : null;
     if (parsedTable) {
@@ -197,7 +213,10 @@ function markdownToHtml(text) {
       const quoteLines = [];
       if (isQuoteMarkerOnly(line)) {
         i += 1;
-        while (i < lines.length && !isBlank(lines[i])) { quoteLines.push(lines[i]); i += 1; }
+        while (i < lines.length && !isBlank(lines[i])) {
+          quoteLines.push(lines[i]);
+          i += 1;
+        }
         i -= 1;
       } else {
         while (i < lines.length && isQuoted(lines[i]) && !isQuoteMarkerOnly(lines[i])) {
@@ -214,11 +233,17 @@ function markdownToHtml(text) {
       flushParagraph();
       const items = [];
       while (i < lines.length && isBullet(lines[i])) {
-        items.push(String(lines[i] || '').trim().replace(/^[-*]\s+/, ''));
+        items.push(
+          String(lines[i] || '')
+            .trim()
+            .replace(/^[-*]\s+/, '')
+        );
         i += 1;
       }
       i -= 1;
-      parts.push(`<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`);
+      parts.push(
+        `<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`
+      );
       continue;
     }
 
@@ -226,11 +251,17 @@ function markdownToHtml(text) {
       flushParagraph();
       const items = [];
       while (i < lines.length && isOrdered(lines[i])) {
-        items.push(String(lines[i] || '').trim().replace(/^\d+\.\s+/, ''));
+        items.push(
+          String(lines[i] || '')
+            .trim()
+            .replace(/^\d+\.\s+/, '')
+        );
         i += 1;
       }
       i -= 1;
-      parts.push(`<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`);
+      parts.push(
+        `<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`
+      );
       continue;
     }
 

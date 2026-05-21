@@ -7,9 +7,14 @@
   align-items: stretch;
 }
 
-.admin-hero .metrics, .admin-hero .metrics--compact { margin-top: 0; }
+.admin-hero .metrics,
+.admin-hero .metrics--compact {
+  margin-top: 0;
+}
 
-.admin-table-shell { overflow: hidden; }
+.admin-table-shell {
+  overflow: hidden;
+}
 .admin-table th {
   position: sticky;
   top: 0;
@@ -20,22 +25,35 @@
 .admin-table tbody tr {
   transition: background var(--duration-fast) ease;
 }
-.admin-item summary, .prompt-block-summary, .admin-fold summary {
+.admin-item summary,
+.prompt-block-summary,
+.admin-fold summary {
   transition: background var(--duration-fast) ease;
 }
-.admin-item summary:hover, .prompt-block-summary:hover, .admin-fold summary:hover {
+.admin-item summary:hover,
+.prompt-block-summary:hover,
+.admin-fold summary:hover {
   background: rgba(255, 255, 255, 0.02);
 }
 
-.admin-fold[open] summary, .admin-item[open] summary,
+.admin-fold[open] summary,
+.admin-item[open] summary,
 .prompt-block-item[open] summary {
   border-bottom: 1px solid var(--border);
 }
 
-.admin-item-body, .prompt-block-body, .admin-fold-body { padding-top: 14px; }
+.admin-item-body,
+.prompt-block-body,
+.admin-fold-body {
+  padding-top: 14px;
+}
 
-.prompt-preview { background: rgba(0, 0, 0, 0.3); }
+.prompt-preview {
+  background: rgba(0, 0, 0, 0.3);
+}
 
 @media (max-width: 960px) {
-  .admin-hero { grid-template-columns: 1fr; }
+  .admin-hero {
+    grid-template-columns: 1fr;
+  }
 }

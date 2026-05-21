@@ -15,7 +15,9 @@ function normalizePageScope(value) {
 }
 
 function isNotificationVisibleOnPage(notification, pageScope) {
-  const scopes = decodeDisplayScopes(notification?.display_scopes || notification?.displayScopes || 'global');
+  const scopes = decodeDisplayScopes(
+    notification?.display_scopes || notification?.displayScopes || 'global'
+  );
   return scopes.includes('global') || scopes.includes(normalizePageScope(pageScope));
 }
 
@@ -78,6 +80,5 @@ async function listActiveNotificationsForUser(user = null, options = {}) {
       priority: notification.priority,
     }));
 }
-
 
 module.exports = { listActiveNotificationsForUser };

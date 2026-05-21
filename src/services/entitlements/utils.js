@@ -56,7 +56,9 @@ function isActiveWindow(row = {}, now = new Date()) {
   const startMs = startsAt ? new Date(startsAt).getTime() : 0;
   const endMs = endsAt ? new Date(endsAt).getTime() : Infinity;
   const nowMs = now.getTime();
-  return (!Number.isFinite(startMs) || startMs <= nowMs) && (!Number.isFinite(endMs) || endMs > nowMs);
+  return (
+    (!Number.isFinite(startMs) || startMs <= nowMs) && (!Number.isFinite(endMs) || endMs > nowMs)
+  );
 }
 
 function calculateQuotaPercent(used, total) {
@@ -82,7 +84,10 @@ function mergeBillingMode(modes = []) {
 }
 
 function effectiveAccountTotal(account = {}) {
-  if (String(account.quota_period || '') === 'lifetime' || String(account.reset_policy || '') === 'none') {
+  if (
+    String(account.quota_period || '') === 'lifetime' ||
+    String(account.reset_policy || '') === 'none'
+  ) {
     return toNumber(account.remaining_amount, 0);
   }
   return toNumber(account.total_amount, 0);

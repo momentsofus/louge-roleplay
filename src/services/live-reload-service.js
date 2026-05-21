@@ -33,7 +33,14 @@ const state = {
 };
 
 function shouldSkipDir(name) {
-  return name === 'node_modules' || name === '.git' || name === 'uploads' || name === 'logs' || name === 'data' || name === 'backups';
+  return (
+    name === 'node_modules' ||
+    name === '.git' ||
+    name === 'uploads' ||
+    name === 'logs' ||
+    name === 'data' ||
+    name === 'backups'
+  );
 }
 
 /**
@@ -74,26 +81,37 @@ function walkFiles(relativeDir, predicate, output = []) {
  * @returns {string} 由路径、大小和 mtime 组成的可比较字符串。
  */
 function statFingerprint(files) {
-  return files.sort().map((relativePath) => {
-    try {
-      const stat = fs.statSync(path.join(projectRoot, relativePath));
-      return `${relativePath}:${stat.size}:${Math.round(stat.mtimeMs)}`;
-    } catch (_) {
-      return `${relativePath}:missing`;
-    }
-  }).join('|');
+  return files
+    .sort()
+    .map((relativePath) => {
+      try {
+        const stat = fs.statSync(path.join(projectRoot, relativePath));
+        return `${relativePath}:${stat.size}:${Math.round(stat.mtimeMs)}`;
+      } catch (_) {
+        return `${relativePath}:missing`;
+      }
+    })
+    .join('|');
 }
 
 function getCssSourceFiles() {
-  return walkFiles('public/styles', (file) => file.endsWith('.css') && file !== 'public/styles/site-pages.css');
+  return walkFiles(
+    'public/styles',
+    (file) => file.endsWith('.css') && file !== 'public/styles/site-pages.css'
+  );
 }
 
 function getCssOutputFiles() {
-  return ['public/styles/site-pages.css'].filter((file) => fs.existsSync(path.join(projectRoot, file)));
+  return ['public/styles/site-pages.css'].filter((file) =>
+    fs.existsSync(path.join(projectRoot, file))
+  );
 }
 
 function getJsSourceFiles() {
-  return walkFiles('public/js', (file) => file.endsWith('.js') && !file.startsWith('public/js/generated/'));
+  return walkFiles(
+    'public/js',
+    (file) => file.endsWith('.js') && !file.startsWith('public/js/generated/')
+  );
 }
 
 function getJsOutputFiles() {
@@ -131,20 +149,36 @@ function emitChange(kind) {
  * @returns {void}
  */
 function runScript(scriptRelativePath, callback) {
-  execFile(process.execPath, [path.join(projectRoot, scriptRelativePath)], {
-    cwd: projectRoot,
-    timeout: 30000,
-    maxBuffer: 1024 * 1024,
-  }, (error, stdout, stderr) => {
-    if (stdout) logger.info('[live-reload] asset build stdout', { script: scriptRelativePath, stdout: stdout.trim() });
-    if (stderr) logger.warn('[live-reload] asset build stderr', { script: scriptRelativePath, stderr: stderr.trim() });
-    if (error) {
-      logger.error('[live-reload] asset build failed', { script: scriptRelativePath, error: error.message });
-      callback(error);
-      return;
+  execFile(
+    process.execPath,
+    [path.join(projectRoot, scriptRelativePath)],
+    {
+      cwd: projectRoot,
+      timeout: 30000,
+      maxBuffer: 1024 * 1024,
+    },
+    (error, stdout, stderr) => {
+      if (stdout)
+        logger.info('[live-reload] asset build stdout', {
+          script: scriptRelativePath,
+          stdout: stdout.trim(),
+        });
+      if (stderr)
+        logger.warn('[live-reload] asset build stderr', {
+          script: scriptRelativePath,
+          stderr: stderr.trim(),
+        });
+      if (error) {
+        logger.error('[live-reload] asset build failed', {
+          script: scriptRelativePath,
+          error: error.message,
+        });
+        callback(error);
+        return;
+      }
+      callback(null);
     }
-    callback(null);
-  });
+  );
 }
 
 function scheduleCssBuild() {

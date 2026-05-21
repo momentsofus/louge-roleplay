@@ -45,11 +45,21 @@ function ensureSqliteSupportTicketSchema(db) {
       created_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_code ON support_tickets (ticket_code)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_support_tickets_assignee ON support_tickets (assigned_admin_user_id, status)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_support_ticket_messages_ticket ON support_ticket_messages (ticket_id, created_at)');
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_code ON support_tickets (ticket_code)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_assignee ON support_tickets (assigned_admin_user_id, status)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_support_ticket_messages_ticket ON support_ticket_messages (ticket_id, created_at)'
+  );
 }
 
 module.exports = { ensureSqliteSupportTicketSchema };

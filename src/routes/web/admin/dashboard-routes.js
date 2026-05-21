@@ -6,9 +6,11 @@
 function registerAdminDashboardRoutes(app, ctx) {
   const { requireAdmin, getAdminOverview, getLlmRuntimeQueueState, renderPage } = ctx;
 
-  app.get('/admin', requireAdmin, async (req, res, next) => {
+  app.get('/admin', requireAdmin, async (_req, res, next) => {
     try {
-      const overview = await getAdminOverview({ runtimeQueueState: getLlmRuntimeQueueState ? getLlmRuntimeQueueState() : null });
+      const overview = await getAdminOverview({
+        runtimeQueueState: getLlmRuntimeQueueState ? getLlmRuntimeQueueState() : null,
+      });
       renderPage(res, 'admin', {
         title: '系统总览 · 管理员后台',
         overview,

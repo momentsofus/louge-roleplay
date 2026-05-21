@@ -12,18 +12,16 @@
 (function () {
   const data = window.AI_ROLEPLAY_I18N || {};
   const locale = String(data.locale || 'zh-CN');
-  const messages = (data && data.messages) || {};
+  const messages = data?.messages || {};
 
   function interpolate(message, vars) {
     return String(message || '').replace(/\{(\w+)\}/g, function (_, key) {
-      return Object.prototype.hasOwnProperty.call(vars || {}, key) ? String(vars[key]) : '{' + key + '}';
+      return Object.hasOwn(vars || {}, key) ? String(vars[key]) : '{' + key + '}';
     });
   }
 
   function t(key, vars) {
-    const template = Object.prototype.hasOwnProperty.call(messages, key)
-      ? messages[key]
-      : key;
+    const template = Object.hasOwn(messages, key) ? messages[key] : key;
     return interpolate(template, vars || {});
   }
 

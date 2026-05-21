@@ -1,7 +1,7 @@
 'use strict';
 
 const { parseTagInput } = require('../character-tag-service');
-const { MAX_CHARACTER_FIELD_LENGTH, clampCharacterField } = require('../../constants/character-limits');
+const { clampCharacterField } = require('../../constants/character-limits');
 const { truncateText, safeJsonParse } = require('./text-utils');
 
 function parseConfirmPayload(body = {}) {
@@ -24,7 +24,9 @@ function normalizeImportItemForInsert(item = {}) {
     tags: parseTagInput(item.tags || parsed.tags || []),
     visibility: String(item.visibility || 'public') === 'private' ? 'private' : 'public',
     isNsfw: Boolean(item.isNsfw),
-    duplicateAction: ['skip', 'copy', 'overwrite'].includes(String(item.duplicateAction || 'copy')) ? String(item.duplicateAction || 'copy') : 'copy',
+    duplicateAction: ['skip', 'copy', 'overwrite'].includes(String(item.duplicateAction || 'copy'))
+      ? String(item.duplicateAction || 'copy')
+      : 'copy',
     duplicateId: Number(item.duplicate?.id || item.duplicateId || 0) || null,
     avatarPreviewDataUrl: '',
     sourceFormat: truncateText(parsed.sourceFormat || 'tavern-card', 80, { decodeEscapes: false }),
@@ -35,7 +37,9 @@ function normalizeImportItemForInsert(item = {}) {
 }
 
 function buildConfirmItemsFromPreview(previewItems = [], body = {}) {
-  const adjustments = parseConfirmPayload({ itemsJson: body.adjustmentsJson || body.itemsJson || '[]' });
+  const adjustments = parseConfirmPayload({
+    itemsJson: body.adjustmentsJson || body.itemsJson || '[]',
+  });
   const byIndex = new Map(adjustments.map((item) => [Number(item.index), item]));
   return (Array.isArray(previewItems) ? previewItems : []).map((previewItem, index) => {
     const patch = byIndex.get(Number(previewItem.index ?? index)) || {};
@@ -54,5 +58,8 @@ function buildConfirmItemsFromPreview(previewItems = [], body = {}) {
   });
 }
 
-
-module.exports = { parseConfirmPayload, normalizeImportItemForInsert, buildConfirmItemsFromPreview };
+module.exports = {
+  parseConfirmPayload,
+  normalizeImportItemForInsert,
+  buildConfirmItemsFromPreview,
+};

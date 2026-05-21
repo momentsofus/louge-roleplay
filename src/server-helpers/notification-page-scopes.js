@@ -10,7 +10,11 @@ const NOTIFICATION_PAGE_SCOPES = [
   { key: 'home', label: '首页显示', views: ['home'] },
   { key: 'dashboard', label: '控制台显示', views: ['dashboard'] },
   { key: 'chat', label: '聊天页显示', views: ['chat'] },
-  { key: 'characters', label: '角色页显示', views: ['public-characters', 'public-character-detail', 'character-new'] },
+  {
+    key: 'characters',
+    label: '角色页显示',
+    views: ['public-characters', 'public-character-detail', 'character-new'],
+  },
   { key: 'profile', label: '个人资料页显示', views: ['profile'] },
   { key: 'conversations', label: '会话管理显示', views: ['conversations'] },
   { key: 'messages', label: '站内信显示', views: ['site-messages'] },

@@ -16,9 +16,9 @@
 
 @media (max-width: 560px) {
   .site-notification-overlay {
-    align-items: end;
     place-items: end center;
-    padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
   }
 
   .site-notification-card {

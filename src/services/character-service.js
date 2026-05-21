@@ -34,7 +34,7 @@ function normalizeVisibility(value) {
 async function countCharacterConversations(characterId) {
   const rows = await query(
     "SELECT COUNT(*) AS conversationCount FROM conversations WHERE character_id = ? AND status <> 'deleted'",
-    [characterId],
+    [characterId]
   );
   return Number(rows[0]?.conversationCount || 0);
 }
@@ -56,7 +56,7 @@ async function createCharacter(userId, payload) {
       normalizeStoredImagePath(payload.avatarImagePath),
       normalizeStoredImagePath(payload.backgroundImagePath),
       payload.isNsfw ? 1 : 0,
-    ],
+    ]
   );
   await setCharacterTags(result.insertId, parseTagInput(payload.tags));
   await invalidatePublicCharacterCache('character-created');
@@ -90,7 +90,7 @@ async function updateCharacter(characterId, userId, payload) {
       normalizeStoredImagePath(payload.backgroundImagePath),
       characterId,
       userId,
-    ],
+    ]
   );
   if (Number(result.affectedRows || 0) > 0) {
     await setCharacterTags(characterId, parseTagInput(payload.tags));
@@ -102,7 +102,7 @@ async function listUserCharacters(userId) {
   const rows = await query(
     `SELECT id, name, summary, personality, first_message, prompt_profile_json, visibility, status, is_nsfw, avatar_image_path, background_image_path, created_at
      FROM characters WHERE user_id = ? AND status <> 'blocked' ORDER BY id DESC`,
-    [userId],
+    [userId]
   );
   return attachTagsToCharacters(rows);
 }
@@ -126,7 +126,7 @@ async function getCharacterById(id, userId = null, options = {}) {
      JOIN users u ON u.id = c.user_id
      ${whereClause}
      LIMIT 1`,
-    params,
+    params
   );
   const character = rows[0] || null;
   if (!character) return null;
@@ -155,7 +155,6 @@ async function deleteCharacterSafely(characterId, userId) {
   deleteStoredImageIfOwned(character.avatar_image_path);
   deleteStoredImageIfOwned(character.background_image_path);
 }
-
 
 module.exports = {
   ensureCharacterImageColumns,

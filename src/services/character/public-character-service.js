@@ -29,7 +29,8 @@ function getStatsSelectFields() {
 
 function getPublicCharacterSortSql(sort) {
   const dbType = getDbType();
-  const heatExpr = '(COALESCE(c.like_count, 0) * 3 + COALESCE(c.comment_count, 0) * 4 + COALESCE(c.usage_count, 0) * 2)';
+  const heatExpr =
+    '(COALESCE(c.like_count, 0) * 3 + COALESCE(c.comment_count, 0) * 4 + COALESCE(c.usage_count, 0) * 2)';
   const randomSql = dbType === 'mysql' ? 'RAND()' : 'RANDOM()';
   const sortMap = {
     newest: 'c.id DESC',
@@ -45,7 +46,9 @@ function getPublicCharacterSortSql(sort) {
 
 function normalizePublicCharacterSort(sort) {
   const value = String(sort || 'newest').trim();
-  return ['newest', 'oldest', 'likes', 'comments', 'usage', 'heat', 'random'].includes(value) ? value : 'newest';
+  return ['newest', 'oldest', 'likes', 'comments', 'usage', 'heat', 'random'].includes(value)
+    ? value
+    : 'newest';
 }
 
 function getPublicCharacterSelectFields() {
@@ -123,14 +126,14 @@ async function listPublicCharacters(options = {}) {
      WHERE ${whereSql}
      ORDER BY ${sortSql}
      LIMIT ${pageSize} OFFSET ${offset}`,
-    params,
+    params
   );
   const countRows = await query(
     `SELECT COUNT(*) AS total
      FROM characters c
      JOIN users u ON u.id = c.user_id
      WHERE ${whereSql}`,
-    params,
+    params
   );
   const total = Number(countRows[0]?.total || 0);
   const characters = await attachTagsToCharacters(rows);
@@ -178,16 +181,23 @@ async function listFeaturedPublicCharacters(limit = 6, options = {}) {
      WHERE ${where.join(' AND ')}
      ORDER BY heat_score DESC, c.id DESC
      LIMIT ${limitSql}`,
-    params,
+    params
   );
   const characters = await attachTagsToCharacters(rows);
-  await writePublicCharacterCache(cacheKey, characters, PUBLIC_CHARACTER_FEATURED_CACHE_TTL_SECONDS);
+  await writePublicCharacterCache(
+    cacheKey,
+    characters,
+    PUBLIC_CHARACTER_FEATURED_CACHE_TTL_SECONDS
+  );
   return characters;
 }
 
 async function getPublicCharacterDetail(characterId, options = {}) {
   const includeNsfw = Boolean(options.includeNsfw);
-  const cacheKey = await buildPublicCharacterCacheKey('detail', { characterId: Number(characterId || 0), includeNsfw });
+  const cacheKey = await buildPublicCharacterCacheKey('detail', {
+    characterId: Number(characterId || 0),
+    includeNsfw,
+  });
   const cached = await readPublicCharacterCache(cacheKey);
   if (cached) return cached;
 
@@ -202,7 +212,7 @@ async function getPublicCharacterDetail(characterId, options = {}) {
      FROM characters c
      WHERE ${where.join(' AND ')}
      LIMIT 1`,
-    params,
+    params
   );
   const character = rows[0] || null;
   if (!character) return null;

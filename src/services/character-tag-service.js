@@ -36,7 +36,11 @@ function normalizeTagSlug(value) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 64);
   if (base) return base;
-  return `tag-${crypto.createHash('sha1').update(String(value || '')).digest('hex').slice(0, 12)}`;
+  return `tag-${crypto
+    .createHash('sha1')
+    .update(String(value || ''))
+    .digest('hex')
+    .slice(0, 12)}`;
 }
 
 function getTagSearchNames(value) {
@@ -60,9 +64,7 @@ function uniqueTagNames(values = []) {
 }
 
 function parseTagInput(value) {
-  const rawItems = Array.isArray(value)
-    ? value
-    : String(value || '').split(/[，,\n]/g);
+  const rawItems = Array.isArray(value) ? value : String(value || '').split(/[，,\n]/g);
   return uniqueTagNames(rawItems);
 }
 
@@ -92,8 +94,10 @@ async function ensureTagByName(name, conn = null) {
 
   const existing = await runSql(
     conn,
-    `SELECT id, name, slug FROM tags WHERE slug = ? OR name IN (${getTagSearchNames(normalizedName).map(() => '?').join(',')}) LIMIT 1`,
-    [slug, ...getTagSearchNames(normalizedName)],
+    `SELECT id, name, slug FROM tags WHERE slug = ? OR name IN (${getTagSearchNames(normalizedName)
+      .map(() => '?')
+      .join(',')}) LIMIT 1`,
+    [slug, ...getTagSearchNames(normalizedName)]
   );
   if (existing[0]) {
     return existing[0];
@@ -104,7 +108,7 @@ async function ensureTagByName(name, conn = null) {
       conn,
       `INSERT INTO tags (name, slug, description, color, icon, is_nsfw, is_enabled, sort_order, usage_count, created_at, updated_at)
        VALUES (?, ?, NULL, NULL, NULL, 0, 1, 0, 0, NOW(), NOW())`,
-      [normalizedName, slug],
+      [normalizedName, slug]
     );
     return { id: Number(result.insertId), name: normalizedName, slug };
   } catch (error) {
@@ -115,7 +119,7 @@ async function ensureTagByName(name, conn = null) {
     const rows = await runSql(
       conn,
       `SELECT id, name, slug FROM tags WHERE slug = ? OR name IN (${searchNames.map(() => '?').join(',')}) LIMIT 1`,
-      [slug, ...searchNames],
+      [slug, ...searchNames]
     );
     return rows[0] || null;
   }
@@ -137,7 +141,7 @@ async function setCharacterTags(characterId, tagValues = [], conn = null) {
       await runSql(
         conn,
         'INSERT INTO character_tags (character_id, tag_id, created_at) VALUES (?, ?, NOW())',
-        [id, tag.id],
+        [id, tag.id]
       );
     } catch (error) {
       if (!/duplicate|unique|uniq/i.test(String(error?.message || ''))) {
@@ -154,7 +158,7 @@ async function setCharacterTags(characterId, tagValues = [], conn = null) {
       `UPDATE tags
        SET usage_count = (SELECT COUNT(*) FROM character_tags WHERE character_tags.tag_id = tags.id), updated_at = NOW()
        WHERE id IN (${attached.map(() => '?').join(',') || 'NULL'})`,
-      attached.map((tag) => tag.id),
+      attached.map((tag) => tag.id)
     );
   } catch (_) {}
 
@@ -173,7 +177,7 @@ async function getTagsForCharacterIds(characterIds = []) {
      JOIN tags t ON t.id = ct.tag_id
      WHERE ct.character_id IN (${placeholders}) AND t.is_enabled = 1
      ORDER BY t.sort_order ASC, t.name ASC`,
-    ids,
+    ids
   );
   const byCharacter = new Map(ids.map((id) => [id, []]));
   rows.forEach((row) => {
@@ -209,7 +213,7 @@ async function listAllTags() {
   return query(
     `SELECT id, name, slug, description, color, icon, is_nsfw, is_enabled, sort_order, usage_count
      FROM tags
-     ORDER BY is_enabled DESC, sort_order ASC, name ASC`,
+     ORDER BY is_enabled DESC, sort_order ASC, name ASC`
   );
 }
 
@@ -239,7 +243,7 @@ async function listPublicTags(options = {}) {
      HAVING COUNT(DISTINCT c.id) > 0
      ORDER BY usage_count DESC, t.sort_order ASC, t.name ASC
      LIMIT 200`,
-    params,
+    params
   );
   try {
     await redisClient.setEx(cacheKey, PUBLIC_TAGS_CACHE_TTL_SECONDS, JSON.stringify(rows));

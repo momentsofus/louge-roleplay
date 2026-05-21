@@ -6,7 +6,10 @@
 const config = require('../config');
 const logger = require('../lib/logger');
 const { translate, translateHtml } = require('../i18n');
-const { getClientNotificationBootstrap, getNotificationBootstrapVersion } = require('../services/notification-service');
+const {
+  getClientNotificationBootstrap,
+  getNotificationBootstrapVersion,
+} = require('../services/notification-service');
 const { getUnreadSiteMessageCount } = require('../services/site-message-service');
 const { getUnreadSupportTicketCountForUser } = require('../services/support-ticket-service');
 const { redisClient } = require('../lib/redis');
@@ -51,7 +54,6 @@ function buildDefaultMeta(params = {}) {
     twitterCard: params.twitterCard || 'summary_large_image',
   };
 }
-
 
 async function getCachedUnreadSiteMessageCount(userId, method = 'GET') {
   const normalizedUserId = Number(userId || 0);
@@ -131,59 +133,75 @@ async function renderPage(res, view, params = {}) {
     layoutNavItems: getLayoutNavItems(res.locals.currentUser, t),
   };
 
-  const [clientNotifications, unreadSiteMessageCount, unreadSupportTicketCount] = await Promise.all([
-    getCachedClientNotificationBootstrap(res.locals.currentUser || null, {
-      method: res.req?.method || 'GET',
-      pageScope: params.notificationPageScope || inferNotificationPageScope(view),
-    }),
-    res.locals.currentUser?.id ? getCachedUnreadSiteMessageCount(res.locals.currentUser.id, res.req?.method || 'GET') : 0,
-    res.locals.currentUser?.id ? getCachedUnreadSupportTicketCount(res.locals.currentUser.id, res.req?.method || 'GET') : 0,
-  ]);
-  const fontStylesheetUrls = Array.isArray(params.fontStylesheetUrls) ? params.fontStylesheetUrls : [];
+  const [clientNotifications, unreadSiteMessageCount, unreadSupportTicketCount] = await Promise.all(
+    [
+      getCachedClientNotificationBootstrap(res.locals.currentUser || null, {
+        method: res.req?.method || 'GET',
+        pageScope: params.notificationPageScope || inferNotificationPageScope(view),
+      }),
+      res.locals.currentUser?.id
+        ? getCachedUnreadSiteMessageCount(res.locals.currentUser.id, res.req?.method || 'GET')
+        : 0,
+      res.locals.currentUser?.id
+        ? getCachedUnreadSupportTicketCount(res.locals.currentUser.id, res.req?.method || 'GET')
+        : 0,
+    ]
+  );
+  const fontStylesheetUrls = Array.isArray(params.fontStylesheetUrls)
+    ? params.fontStylesheetUrls
+    : [];
 
   return new Promise((resolve) => {
-    res.render(view, { ...params, viewModel, navigation, assetUrl, assetVersion }, (viewError, html) => {
-      if (viewError) {
-        logger.error('[renderPage] View 渲染失败', {
-          view,
-          error: viewError.message,
-          errorName: viewError.name,
-          stack: viewError.stack,
-          userId: res.locals.currentUser?.id || null,
-          path: res.req?.originalUrl || res.req?.url || '',
+    res.render(
+      view,
+      { ...params, viewModel, navigation, assetUrl, assetVersion },
+      (viewError, html) => {
+        if (viewError) {
+          logger.error('[renderPage] View 渲染失败', {
+            view,
+            error: viewError.message,
+            errorName: viewError.name,
+            stack: viewError.stack,
+            userId: res.locals.currentUser?.id || null,
+            path: res.req?.originalUrl || res.req?.url || '',
+          });
+          res.status(500).type('text').send(t('页面渲染失败，请稍后重试。'));
+          resolve();
+          return;
+        }
+        const translatedHtml = translateHtml(locale, html);
+        res.render('layout', {
+          title,
+          body: translatedHtml,
+          currentUser: res.locals.currentUser,
+          appName: config.appName,
+          appUrl: config.appUrl,
+          meta,
+          escapeHtml,
+          locale,
+          t,
+          csrfToken: res.locals.csrfToken || '',
+          cspNonce: res.locals.cspNonce || '',
+          clientI18nMessages: res.locals.clientI18nMessages || {},
+          viewModel,
+          navigation,
+          clientNotifications,
+          unreadSiteMessageCount,
+          unreadSupportTicketCount,
+          fontStylesheetUrls,
+          assetUrl,
+          assetVersion,
+          localeSwitchLinks: res.locals.localeSwitchLinks || {
+            'zh-TW': '?lang=zh-TW',
+            'zh-CN': '?lang=zh-CN',
+            en: '?lang=en',
+          },
+          liveReloadEnabled,
+          liveReloadAssetVersion,
         });
-        res.status(500).type('text').send(t('页面渲染失败，请稍后重试。'));
         resolve();
-        return;
       }
-      const translatedHtml = translateHtml(locale, html);
-      res.render('layout', {
-        title,
-        body: translatedHtml,
-        currentUser: res.locals.currentUser,
-        appName: config.appName,
-        appUrl: config.appUrl,
-        meta,
-        escapeHtml,
-        locale,
-        t,
-        csrfToken: res.locals.csrfToken || '',
-        cspNonce: res.locals.cspNonce || '',
-        clientI18nMessages: res.locals.clientI18nMessages || {},
-        viewModel,
-        navigation,
-        clientNotifications,
-        unreadSiteMessageCount,
-        unreadSupportTicketCount,
-        fontStylesheetUrls,
-        assetUrl,
-        assetVersion,
-        localeSwitchLinks: res.locals.localeSwitchLinks || { 'zh-TW': '?lang=zh-TW', 'zh-CN': '?lang=zh-CN', en: '?lang=en' },
-        liveReloadEnabled,
-        liveReloadAssetVersion,
-      });
-      resolve();
-    });
+    );
   });
 }
 

@@ -32,8 +32,12 @@ function ensureSqliteSiteMessageSchema(db) {
       created_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_site_message_recipient ON site_message_recipients (message_id, user_id)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_site_message_recipients_user_read ON site_message_recipients (user_id, is_read, created_at)');
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_site_message_recipient ON site_message_recipients (message_id, user_id)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_site_message_recipients_user_read ON site_message_recipients (user_id, is_read, created_at)'
+  );
   db.exec('CREATE INDEX IF NOT EXISTS idx_site_messages_created ON site_messages (created_at)');
 }
 

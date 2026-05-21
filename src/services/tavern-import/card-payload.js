@@ -6,7 +6,7 @@
 'use strict';
 
 const { parseTagInput } = require('../character-tag-service');
-const { MAX_CHARACTER_FIELD_LENGTH, clampCharacterField } = require('../../constants/character-limits');
+const { clampCharacterField } = require('../../constants/character-limits');
 const { MAX_TEXT_FIELD } = require('./constants');
 const {
   truncateText,
@@ -16,7 +16,12 @@ const {
   joinSections,
 } = require('./text-utils');
 
-const { LOUGE_PROMPT_SOFT_LIMIT, normalizeWorldBookEntries, findWorldBooks, flattenWorldBooks } = require('./world-book');
+const {
+  LOUGE_PROMPT_SOFT_LIMIT,
+  normalizeWorldBookEntries,
+  findWorldBooks,
+  flattenWorldBooks,
+} = require('./world-book');
 const MAX_PROMPT_ITEM_VALUE_LENGTH = MAX_TEXT_FIELD;
 
 function createPromptItem(key, value, sortOrder, context = {}, options = {}) {
@@ -29,7 +34,10 @@ function createPromptItem(key, value, sortOrder, context = {}, options = {}) {
 function estimatePromptItemsLength(items = []) {
   return (Array.isArray(items) ? items : [])
     .filter(Boolean)
-    .reduce((total, item) => total + String(item.key || '').length + String(item.value || '').length + 8, 0);
+    .reduce(
+      (total, item) => total + String(item.key || '').length + String(item.value || '').length + 8,
+      0
+    );
 }
 
 function normalizeAlternateGreetings(root, data, context = {}) {
@@ -64,21 +72,48 @@ function collectTagsFromCard(root, data) {
   return parseTagInput(tags);
 }
 
-
 function normalizeCardPayload(cardJson) {
   const root = cardJson && typeof cardJson === 'object' ? cardJson : {};
   const data = root.data && typeof root.data === 'object' ? root.data : root;
   const extensions = normalizeExtensions(data.extensions || root.extensions);
   const name = clampCharacterField(pickFirst(data.name, root.name, data.char_name, root.char_name));
   const templateContext = { charName: name };
-  const description = normalizeTavernTemplateText(pickFirst(data.description, root.description, data.personality, root.personality), templateContext);
-  const personality = normalizeTavernTemplateText(pickFirst(data.personality, root.personality), templateContext);
-  const scenario = normalizeTavernTemplateText(pickFirst(data.scenario, root.scenario), templateContext);
-  const mesExample = normalizeTavernTemplateText(pickFirst(data.mes_example, root.mes_example, data.example_dialogue, root.example_dialogue), templateContext);
-  const creatorNotes = normalizeTavernTemplateText(pickFirst(data.creator_notes, root.creator_notes, data.creatorcomment, root.creatorcomment), templateContext);
-  const systemPrompt = normalizeTavernTemplateText(pickFirst(data.system_prompt, root.system_prompt, extensions.system_prompt), templateContext);
-  const postHistory = normalizeTavernTemplateText(pickFirst(data.post_history_instructions, root.post_history_instructions, extensions.post_history_instructions), templateContext);
-  const firstMessage = normalizeTavernTemplateText(pickFirst(data.first_mes, root.first_mes, data.first_message, root.first_message), templateContext);
+  const description = normalizeTavernTemplateText(
+    pickFirst(data.description, root.description, data.personality, root.personality),
+    templateContext
+  );
+  const personality = normalizeTavernTemplateText(
+    pickFirst(data.personality, root.personality),
+    templateContext
+  );
+  const scenario = normalizeTavernTemplateText(
+    pickFirst(data.scenario, root.scenario),
+    templateContext
+  );
+  const mesExample = normalizeTavernTemplateText(
+    pickFirst(data.mes_example, root.mes_example, data.example_dialogue, root.example_dialogue),
+    templateContext
+  );
+  const creatorNotes = normalizeTavernTemplateText(
+    pickFirst(data.creator_notes, root.creator_notes, data.creatorcomment, root.creatorcomment),
+    templateContext
+  );
+  const systemPrompt = normalizeTavernTemplateText(
+    pickFirst(data.system_prompt, root.system_prompt, extensions.system_prompt),
+    templateContext
+  );
+  const postHistory = normalizeTavernTemplateText(
+    pickFirst(
+      data.post_history_instructions,
+      root.post_history_instructions,
+      extensions.post_history_instructions
+    ),
+    templateContext
+  );
+  const firstMessage = normalizeTavernTemplateText(
+    pickFirst(data.first_mes, root.first_mes, data.first_message, root.first_message),
+    templateContext
+  );
   const alternateGreetings = normalizeAlternateGreetings(root, data, templateContext);
   const summary = clampCharacterField(pickFirst(data.summary, root.summary, description));
 
@@ -92,7 +127,14 @@ function normalizeCardPayload(cardJson) {
     createPromptItem('系统提示词', systemPrompt, 6, templateContext),
     createPromptItem('后历史指令', postHistory, 7, templateContext),
     createPromptItem('创作者备注', creatorNotes, 8, templateContext),
-    alternateGreetings.length ? createPromptItem('备用开场白', alternateGreetings.map((item, index) => `${index + 1}. ${item}`).join('\n\n'), 9, templateContext) : null,
+    alternateGreetings.length
+      ? createPromptItem(
+          '备用开场白',
+          alternateGreetings.map((item, index) => `${index + 1}. ${item}`).join('\n\n'),
+          9,
+          templateContext
+        )
+      : null,
   ].filter(Boolean);
 
   let worldBook = flattenWorldBooks(root, data, templateContext);
@@ -101,8 +143,17 @@ function normalizeCardPayload(cardJson) {
   if (worldBook.text && projectedPromptLength > LOUGE_PROMPT_SOFT_LIMIT) {
     const baseLength = estimatePromptItemsLength(basePromptItems);
     const worldBookBudget = Math.max(1200, LOUGE_PROMPT_SOFT_LIMIT - baseLength - 120);
-    worldBook = flattenWorldBooks(root, data, templateContext, { compressed: true, targetLength: worldBookBudget });
-    worldBookItem = createPromptItem('世界书 / 背景资料（压缩）', worldBook.text, 10, templateContext, { maxLength: Math.max(worldBookBudget, 1200) });
+    worldBook = flattenWorldBooks(root, data, templateContext, {
+      compressed: true,
+      targetLength: worldBookBudget,
+    });
+    worldBookItem = createPromptItem(
+      '世界书 / 背景资料（压缩）',
+      worldBook.text,
+      10,
+      templateContext,
+      { maxLength: Math.max(worldBookBudget, 1200) }
+    );
   }
 
   const promptItems = [...basePromptItems, worldBookItem].filter(Boolean);
@@ -116,7 +167,9 @@ function normalizeCardPayload(cardJson) {
     firstMessage: clampCharacterField(firstMessage),
     promptProfileItems: promptItems,
     tags: collectTagsFromCard(root, data),
-    sourceFormat: String(root.spec || root.spec_version || data.spec || data.spec_version || 'tavern-card').slice(0, 80),
+    sourceFormat: String(
+      root.spec || root.spec_version || data.spec || data.spec_version || 'tavern-card'
+    ).slice(0, 80),
     sourceCardJson: root,
     importedWorldBookJson: worldBook.raw,
     flattenedWorldBookText: worldBook.text,
@@ -129,10 +182,13 @@ function normalizeCardPayload(cardJson) {
       alternateGreetingCount: alternateGreetings.length,
       hasFirstMessage: Boolean(firstMessage),
     },
-    warnings: [worldBook.warning, finalPromptLength > LOUGE_PROMPT_SOFT_LIMIT ? '压缩后提示词仍超过 1 万字，请人工复核' : '', name ? '' : '缺少角色名称，请手动填写'].filter(Boolean),
+    warnings: [
+      worldBook.warning,
+      finalPromptLength > LOUGE_PROMPT_SOFT_LIMIT ? '压缩后提示词仍超过 1 万字，请人工复核' : '',
+      name ? '' : '缺少角色名称，请手动填写',
+    ].filter(Boolean),
   };
 }
-
 
 module.exports = {
   normalizeCardPayload,

@@ -11,7 +11,9 @@ const { ensureSqliteSubscriptionsSchema } = require('./sqlite-schema/subscriptio
 const { ensureSqliteEntitlementSchema } = require('./sqlite-schema/entitlements');
 const { ensureSqliteLlmSchema } = require('./sqlite-schema/llm');
 const { ensureSqlitePromptNotificationSchema } = require('./sqlite-schema/prompts-notifications');
-const { ensureSqliteCharacterConversationSchema } = require('./sqlite-schema/characters-conversations');
+const {
+  ensureSqliteCharacterConversationSchema,
+} = require('./sqlite-schema/characters-conversations');
 const { ensureSqliteSiteMessageSchema } = require('./sqlite-schema/site-messages');
 const { ensureSqliteSupportTicketSchema } = require('./sqlite-schema/support-tickets');
 const { ensureSqliteFontsSchema } = require('./sqlite-schema/fonts');

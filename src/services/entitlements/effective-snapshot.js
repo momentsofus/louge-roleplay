@@ -9,7 +9,11 @@ const {
 const { calculateQuotaPercent, quotaState, effectiveAccountTotal, toNumber } = require('./utils');
 const { buildPlanSnapshotFromInstances } = require('./snapshot');
 
-function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActivePlanInstances, listActiveAccounts }) {
+function createEffectiveEntitlementService({
+  ensureEntitlementsForUser,
+  listActivePlanInstances,
+  listActiveAccounts,
+}) {
   async function getEffectiveEntitlementsForUser(userId) {
     // 先补齐用户权益账户，再并行读取实例与账户；任一读取失败交由上层错误处理器记录 requestId/bugId。
     await ensureEntitlementsForUser(userId);
@@ -22,10 +26,22 @@ function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActi
     const subscription = buildPlanSnapshotFromInstances(instances);
     const requestAccounts = accounts.filter((account) => account.account_type === 'request');
     const tokenAccounts = accounts.filter((account) => account.account_type === 'token');
-    const requestQuota = requestAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
-    const tokenQuota = tokenAccounts.reduce((sum, account) => sum + effectiveAccountTotal(account), 0);
-    const remainingRequests = requestAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
-    const remainingTokens = tokenAccounts.reduce((sum, account) => sum + toNumber(account.remaining_amount, 0), 0);
+    const requestQuota = requestAccounts.reduce(
+      (sum, account) => sum + effectiveAccountTotal(account),
+      0
+    );
+    const tokenQuota = tokenAccounts.reduce(
+      (sum, account) => sum + effectiveAccountTotal(account),
+      0
+    );
+    const remainingRequests = requestAccounts.reduce(
+      (sum, account) => sum + toNumber(account.remaining_amount, 0),
+      0
+    );
+    const remainingTokens = tokenAccounts.reduce(
+      (sum, account) => sum + toNumber(account.remaining_amount, 0),
+      0
+    );
     const usedRequests = Math.max(0, requestQuota - remainingRequests);
     const usedTokens = Math.max(0, tokenQuota - remainingTokens);
     const requestUsagePercent = calculateQuotaPercent(usedRequests, requestQuota);
@@ -52,13 +68,14 @@ function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActi
       quota_state: quotaState(requestUsagePercent, tokenUsagePercent),
       billingMode: subscription.billing_mode,
       models: subscription.planModels,
-      defaultModelKey: (subscription.planModels.find((model) => model.isDefault) || subscription.planModels[0])?.modelKey || '',
+      defaultModelKey:
+        (subscription.planModels.find((model) => model.isDefault) || subscription.planModels[0])
+          ?.modelKey || '',
       priorityWeight: subscription.priority_weight,
       concurrencyLimit: subscription.concurrency_limit,
       maxOutputTokens: subscription.max_output_tokens,
     };
   }
-
 
   async function getEffectiveSubscriptionForUser(userId) {
     const snapshot = await getEffectiveEntitlementsForUser(userId);
@@ -76,10 +93,16 @@ function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActi
     const billableEstimatedTokens = getBillableTokenUnits(estimatedTokens, modelConfig);
     const billingMode = String(snapshot.subscription.billing_mode || 'per_request');
 
-    if ((billingMode === 'per_request' || billingMode === 'hybrid') && snapshot.remainingRequests < billableRequestUnits) {
+    if (
+      (billingMode === 'per_request' || billingMode === 'hybrid') &&
+      snapshot.remainingRequests < billableRequestUnits
+    ) {
       throw new Error('REQUEST_QUOTA_EXCEEDED');
     }
-    if ((billingMode === 'per_token' || billingMode === 'hybrid') && snapshot.remainingTokens < billableEstimatedTokens) {
+    if (
+      (billingMode === 'per_token' || billingMode === 'hybrid') &&
+      snapshot.remainingTokens < billableEstimatedTokens
+    ) {
       throw new Error('TOKEN_QUOTA_EXCEEDED');
     }
     return {
@@ -99,13 +122,18 @@ function createEffectiveEntitlementService({ ensureEntitlementsForUser, listActi
 }
 
 function getSubscriptionModelConfig(subscription, selectedModelKey = '') {
-  const modelConfig = findPlanModel(subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]'), selectedModelKey);
+  const modelConfig = findPlanModel(
+    subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]'),
+    selectedModelKey
+  );
   if (!modelConfig) throw new Error('MODEL_NOT_AVAILABLE_FOR_PLAN');
   return modelConfig;
 }
 
 function buildPlanModelOptions(subscription) {
-  return (subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]')).map((item) => ({
+  return (
+    subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]')
+  ).map((item) => ({
     mode: item.modelKey,
     label: item.label,
     description: item.description || '',
@@ -119,4 +147,8 @@ function buildPlanModelOptions(subscription) {
   }));
 }
 
-module.exports = { createEffectiveEntitlementService, getSubscriptionModelConfig, buildPlanModelOptions };
+module.exports = {
+  createEffectiveEntitlementService,
+  getSubscriptionModelConfig,
+  buildPlanModelOptions,
+};

@@ -15,7 +15,7 @@ async function listPlans() {
        request_quota, token_quota, priority_weight, concurrency_limit,
        max_output_tokens, plan_models_json, status, is_default, sort_order
      FROM plans
-     ORDER BY sort_order ASC, id ASC`,
+     ORDER BY sort_order ASC, id ASC`
   );
   return hydratePlanModelsForPlans(rows);
 }
@@ -29,7 +29,7 @@ async function findPlanById(planId) {
      FROM plans
      WHERE id = ?
      LIMIT 1`,
-    [planId],
+    [planId]
   );
   return hydratePlanModelsForPlan(rows[0] || null);
 }
@@ -59,13 +59,17 @@ async function createPlan(payload) {
       normalized.status,
       normalized.isDefault ? 1 : 0,
       normalized.sortOrder,
-    ],
+    ]
   );
 
   if (payload.isDefault) {
     await withTransaction(async (conn) => {
-      await conn.execute('UPDATE plans SET is_default = 0, updated_at = NOW() WHERE id <> ?', [result.insertId]);
-      await conn.execute('UPDATE plans SET is_default = 1, updated_at = NOW() WHERE id = ?', [result.insertId]);
+      await conn.execute('UPDATE plans SET is_default = 0, updated_at = NOW() WHERE id <> ?', [
+        result.insertId,
+      ]);
+      await conn.execute('UPDATE plans SET is_default = 1, updated_at = NOW() WHERE id = ?', [
+        result.insertId,
+      ]);
     });
   }
 
@@ -110,13 +114,17 @@ async function updatePlan(planId, payload) {
       normalized.isDefault ? 1 : 0,
       normalized.sortOrder,
       planId,
-    ],
+    ]
   );
 
   if (payload.isDefault) {
     await withTransaction(async (conn) => {
-      await conn.execute('UPDATE plans SET is_default = 0, updated_at = NOW() WHERE id <> ?', [planId]);
-      await conn.execute('UPDATE plans SET is_default = 1, updated_at = NOW() WHERE id = ?', [planId]);
+      await conn.execute('UPDATE plans SET is_default = 0, updated_at = NOW() WHERE id <> ?', [
+        planId,
+      ]);
+      await conn.execute('UPDATE plans SET is_default = 1, updated_at = NOW() WHERE id = ?', [
+        planId,
+      ]);
     });
   }
 }
@@ -124,7 +132,7 @@ async function updatePlan(planId, payload) {
 async function deletePlan(planId) {
   const rows = await query(
     'SELECT COUNT(*) AS ref_count FROM user_subscriptions WHERE plan_id = ?',
-    [planId],
+    [planId]
   );
 
   if (Number(rows[0]?.ref_count || 0) > 0) {

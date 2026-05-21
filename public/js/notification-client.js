@@ -5,9 +5,10 @@
 
 (function () {
   const bootstrap = window.AI_ROLEPLAY_NOTIFICATIONS || { items: [] };
-  const t = window.AI_ROLEPLAY_I18N && typeof window.AI_ROLEPLAY_I18N.t === 'function'
-    ? window.AI_ROLEPLAY_I18N.t.bind(window.AI_ROLEPLAY_I18N)
-    : (key) => key;
+  const t =
+    window.AI_ROLEPLAY_I18N && typeof window.AI_ROLEPLAY_I18N.t === 'function'
+      ? window.AI_ROLEPLAY_I18N.t.bind(window.AI_ROLEPLAY_I18N)
+      : (key) => key;
   const notifications = Array.isArray(bootstrap.items) ? bootstrap.items : [];
   const storagePrefix = 'louge.notification.seen.';
   let activeOverlay = null;
@@ -16,12 +17,14 @@
     return String(value || '').trim();
   }
 
-  const renderMarkdownInto = window.LougeNotificationMarkdown && typeof window.LougeNotificationMarkdown.renderMarkdownInto === 'function'
-    ? window.LougeNotificationMarkdown.renderMarkdownInto
-    : (element, notification) => {
-      if (!element) return;
-      element.textContent = text(notification.bodyHtml || notification.body);
-    };
+  const renderMarkdownInto =
+    window.LougeNotificationMarkdown &&
+    typeof window.LougeNotificationMarkdown.renderMarkdownInto === 'function'
+      ? window.LougeNotificationMarkdown.renderMarkdownInto
+      : (element, notification) => {
+          if (!element) return;
+          element.textContent = text(notification.bodyHtml || notification.body);
+        };
 
   function storageKey(notification) {
     return storagePrefix + String(notification.id || notification.title || 'unknown');
@@ -38,7 +41,7 @@
   }
 
   function markSeen(notification) {
-    if (!notification || !notification.showOnce) return;
+    if (!notification?.showOnce) return;
     try {
       window.localStorage.setItem(storageKey(notification), '1');
     } catch (_) {
@@ -49,7 +52,10 @@
   function qrImageUrl(rawValue) {
     const value = text(rawValue);
     if (!value) return '';
-    return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' + encodeURIComponent(value);
+    return (
+      'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' +
+      encodeURIComponent(value)
+    );
   }
 
   function closeActiveOverlay(notification) {
@@ -84,7 +90,8 @@
   function renderToast(notification) {
     const toast = document.createElement('div');
     toast.className = 'site-notification-toast';
-    toast.innerHTML = '<strong></strong><span></span><a hidden></a><button type="button">×</button>';
+    toast.innerHTML =
+      '<strong></strong><span></span><a hidden></a><button type="button">×</button>';
     toast.querySelector('button').setAttribute('aria-label', t('关闭通知'));
     const action = toast.querySelector('a');
     if (text(notification.actionUrl)) {
@@ -158,7 +165,7 @@
 
     const kicker = document.createElement('div');
     kicker.className = 'site-notification-kicker';
-    kicker.textContent = options && options.supportMode ? t('联系客服') : t('通知');
+    kicker.textContent = options?.supportMode ? t('联系客服') : t('通知');
 
     const title = document.createElement('h2');
     title.textContent = text(notification.title) || t('通知');
@@ -172,7 +179,8 @@
     const actions = document.createElement('div');
     actions.className = 'site-notification-actions';
 
-    const isSupportModal = Boolean(options && options.supportMode) || text(notification.notificationType) === 'support';
+    const isSupportModal =
+      Boolean(options?.supportMode) || text(notification.notificationType) === 'support';
 
     if (!isSupportModal && text(notification.actionUrl)) {
       const action = document.createElement('a');
@@ -234,7 +242,11 @@
   function showInitialNotifications() {
     notifications
       .filter((item) => !hasSeen(item))
-      .sort((a, b) => Number(b.forceDisplay || 0) - Number(a.forceDisplay || 0) || Number(b.priority || 0) - Number(a.priority || 0))
+      .sort(
+        (a, b) =>
+          Number(b.forceDisplay || 0) - Number(a.forceDisplay || 0) ||
+          Number(b.priority || 0) - Number(a.priority || 0)
+      )
       .slice(0, 3)
       .forEach((notification, index) => {
         window.setTimeout(() => showNotification(notification), index * 450);
@@ -242,7 +254,10 @@
   }
 
   function buildClientBugId() {
-    if (window.LougeClientErrorReporter && typeof window.LougeClientErrorReporter.buildClientBugId === 'function') {
+    if (
+      window.LougeClientErrorReporter &&
+      typeof window.LougeClientErrorReporter.buildClientBugId === 'function'
+    ) {
       return window.LougeClientErrorReporter.buildClientBugId();
     }
     const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -252,19 +267,24 @@
 
   function buildSupportTarget(options) {
     const params = new URLSearchParams();
-    const bugId = text(options && options.bugId) || buildClientBugId();
-    if (window.LougeClientErrorReporter && typeof window.LougeClientErrorReporter.report === 'function' && options && options.reason && options.reason !== 'manual') {
+    const bugId = text(options?.bugId) || buildClientBugId();
+    if (
+      window.LougeClientErrorReporter &&
+      typeof window.LougeClientErrorReporter.report === 'function' &&
+      options?.reason &&
+      options.reason !== 'manual'
+    ) {
       window.LougeClientErrorReporter.report({
         ...(options || {}),
         bugId,
-        errorCode: text(options && options.errorCode) || text(options && options.reason) || 'CLIENT_ERROR',
-        source: text(options && options.source) || 'support-redirect',
+        errorCode: text(options?.errorCode) || text(options?.reason) || 'CLIENT_ERROR',
+        source: text(options?.source) || 'support-redirect',
       });
     }
     params.set('bugId', bugId);
-    params.set('requestId', text(options && options.requestId) || bugId);
-    params.set('errorCode', text(options && options.errorCode) || text(options && options.reason) || 'CLIENT_ERROR');
-    params.set('from', text(options && options.from) || (window.location ? window.location.href : ''));
+    params.set('requestId', text(options?.requestId) || bugId);
+    params.set('errorCode', text(options?.errorCode) || text(options?.reason) || 'CLIENT_ERROR');
+    params.set('from', text(options?.from) || (window.location ? window.location.href : ''));
     params.set('occurredAt', new Date().toISOString());
     return '/support?' + params.toString() + '#new-ticket';
   }
@@ -275,21 +295,26 @@
   }
 
   async function showSupport(options) {
-    if (options && options.reason && options.reason !== 'manual') {
+    if (options?.reason && options.reason !== 'manual') {
       return openSupportTicketDraft(options);
     }
     const target = buildSupportTarget({ ...(options || {}), reason: 'manual' });
-    return showNotification({
-      id: 'support-ticket-entry',
-      title: t('需要客服协助？'),
-      body: t('遇到报错或页面状态不对时，请提交帮助与反馈工单。系统会自动带上 BUG ID、页面和设备信息。'),
-      notificationType: 'support',
-      displayPosition: 'modal',
-      actionUrl: target,
-      actionLabel: t('打开帮助与反馈'),
-      showOnce: false,
-      forceDisplay: false,
-    }, { supportMode: false, ...(options || {}) });
+    return showNotification(
+      {
+        id: 'support-ticket-entry',
+        title: t('需要客服协助？'),
+        body: t(
+          '遇到报错或页面状态不对时，请提交帮助与反馈工单。系统会自动带上 BUG ID、页面和设备信息。'
+        ),
+        notificationType: 'support',
+        displayPosition: 'modal',
+        actionUrl: target,
+        actionLabel: t('打开帮助与反馈'),
+        showOnce: false,
+        forceDisplay: false,
+      },
+      { supportMode: false, ...(options || {}) }
+    );
   }
 
   window.LougeNotifications = {
@@ -299,7 +324,7 @@
   };
 
   document.addEventListener('click', (event) => {
-    const trigger = event.target && event.target.closest ? event.target.closest('[data-open-support]') : null;
+    const trigger = event.target?.closest ? event.target.closest('[data-open-support]') : null;
     if (!trigger) return;
     event.preventDefault();
     showSupport({ reason: trigger.getAttribute('data-support-reason') || 'manual' });

@@ -11,7 +11,10 @@ const { appendDailyLog, getLocalDateKey, listLogEntries } = require('../src/serv
 function removeSyntheticLogLine(bugId) {
   const logPath = path.join(process.cwd(), 'logs', `app-error-${getLocalDateKey()}.log`);
   if (!fs.existsSync(logPath)) return;
-  const lines = fs.readFileSync(logPath, 'utf8').split('\n').filter((line) => line && !line.includes(bugId));
+  const lines = fs
+    .readFileSync(logPath, 'utf8')
+    .split('\n')
+    .filter((line) => line && !line.includes(bugId));
   fs.writeFileSync(logPath, `${lines.join('\n')}${lines.length ? '\n' : ''}`, 'utf8');
 }
 
@@ -20,22 +23,42 @@ assert.ok(Array.isArray(result.entries), 'entries should be array');
 assert.ok(result.page >= 1, 'page should be positive');
 assert.ok(result.totalPages >= 1, 'totalPages should be positive');
 assert.ok(result.entries.length <= 5, 'pageSize should be respected');
-assert.ok(Array.isArray(result.levels) && result.levels.includes('error'), 'levels should include error');
+assert.ok(
+  Array.isArray(result.levels) && result.levels.includes('error'),
+  'levels should include error'
+);
 
 const errorResult = listLogEntries({ level: 'error', page: 1, pageSize: 5 });
-assert.ok(errorResult.entries.every((entry) => entry.level === 'error'), 'level filter should only return errors');
+assert.ok(
+  errorResult.entries.every((entry) => entry.level === 'error'),
+  'level filter should only return errors'
+);
 
 const syntheticBugId = `BUG-${getLocalDateKey().replace(/-/g, '')}-TESTLOG`;
-appendDailyLog('app-error', `[${new Date().toISOString()}] [ERROR] Chat stream request failed ${JSON.stringify({
-  requestId: 'req-test-log-service',
-  bugId: syntheticBugId,
-  path: '/chat/1/message/stream',
-  error: 'Synthetic test error',
-})}`);
-const bugLookupResult = listLogEntries({ date: getLocalDateKey(), level: 'error', q: syntheticBugId, page: 1, pageSize: 20 });
+appendDailyLog(
+  'app-error',
+  `[${new Date().toISOString()}] [ERROR] Chat stream request failed ${JSON.stringify({
+    requestId: 'req-test-log-service',
+    bugId: syntheticBugId,
+    path: '/chat/1/message/stream',
+    error: 'Synthetic test error',
+  })}`
+);
+const bugLookupResult = listLogEntries({
+  date: getLocalDateKey(),
+  level: 'error',
+  q: syntheticBugId,
+  page: 1,
+  pageSize: 20,
+});
 assert.ok(bugLookupResult.total >= 1, 'BUG ID should find at least one error entry');
 assert.ok(
-  bugLookupResult.entries.some((entry) => entry.level === 'error' && entry.logFile.startsWith('app-error-') && entry.meta?.bugId === syntheticBugId),
+  bugLookupResult.entries.some(
+    (entry) =>
+      entry.level === 'error' &&
+      entry.logFile.startsWith('app-error-') &&
+      entry.meta?.bugId === syntheticBugId
+  ),
   'BUG ID should locate the matching app-error entry'
 );
 removeSyntheticLogLine(syntheticBugId);

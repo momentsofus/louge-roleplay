@@ -9,7 +9,15 @@ class SupportTicketValidationError extends Error {
   }
 }
 
-const VALID_CATEGORIES = new Set(['bug', 'account', 'billing', 'model', 'content', 'suggestion', 'other']);
+const VALID_CATEGORIES = new Set([
+  'bug',
+  'account',
+  'billing',
+  'model',
+  'content',
+  'suggestion',
+  'other',
+]);
 const VALID_PRIORITIES = new Set(['low', 'normal', 'high', 'urgent']);
 const VALID_STATUSES = new Set(['open', 'pending_admin', 'pending_user', 'resolved', 'closed']);
 const PUBLIC_MESSAGE_TYPES = new Set(['user_message', 'admin_reply']);

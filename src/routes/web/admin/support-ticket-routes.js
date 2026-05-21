@@ -19,7 +19,10 @@ function registerAdminSupportTicketRoutes(app, ctx) {
   app.get('/admin/support-tickets', requireAdmin, async (req, res, next) => {
     try {
       const [ticketResult, stats, users] = await Promise.all([
-        listSupportTicketsForAdmin(req.query, { adminUserId: req.session?.user?.id || null, limit: 160 }),
+        listSupportTicketsForAdmin(req.query, {
+          adminUserId: req.session?.user?.id || null,
+          limit: 160,
+        }),
         getSupportTicketStats(),
         listUsersWithPlans(),
       ]);
@@ -31,9 +34,11 @@ function registerAdminSupportTicketRoutes(app, ctx) {
         users,
         formMessage: req.query.updated
           ? { type: 'success', text: '工单已更新。' }
-          : (req.query.replied
+          : req.query.replied
             ? { type: 'success', text: '回复已发送。' }
-            : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null)),
+            : req.query.error
+              ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+              : null,
       });
     } catch (error) {
       next(error);
@@ -56,11 +61,13 @@ function registerAdminSupportTicketRoutes(app, ctx) {
         users: users.filter((user) => user.role === 'admin'),
         formMessage: req.query.updated
           ? { type: 'success', text: '工单属性已更新。' }
-          : (req.query.replied
+          : req.query.replied
             ? { type: 'success', text: '回复已发送。' }
-            : (req.query.note
+            : req.query.note
               ? { type: 'success', text: '内部备注已保存。' }
-              : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null))),
+              : req.query.error
+                ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+                : null,
       });
     } catch (error) {
       next(error);
@@ -75,7 +82,9 @@ function registerAdminSupportTicketRoutes(app, ctx) {
       res.redirect(`/admin/support-tickets/${ticketId}?updated=1`);
     } catch (error) {
       if (error?.statusCode === 400 || String(error?.code || '').startsWith('SUPPORT_')) {
-        res.redirect(`/admin/support-tickets/${ticketId || ''}?error=${encodeURIComponent(error.message || '更新失败。')}`);
+        res.redirect(
+          `/admin/support-tickets/${ticketId || ''}?error=${encodeURIComponent(error.message || '更新失败。')}`
+        );
         return;
       }
       next(error);
@@ -86,15 +95,20 @@ function registerAdminSupportTicketRoutes(app, ctx) {
     let ticketId = 0;
     try {
       ticketId = parseIdParam(req.params.ticketId, '工单 ID');
-      const messageType = req.body.messageType === 'internal_note' ? 'internal_note' : 'admin_reply';
+      const messageType =
+        req.body.messageType === 'internal_note' ? 'internal_note' : 'admin_reply';
       await addAdminSupportTicketMessage(ticketId, req.session?.user?.id || null, {
         ...req.body,
         messageType,
       });
-      res.redirect(`/admin/support-tickets/${ticketId}?${messageType === 'internal_note' ? 'note' : 'replied'}=1`);
+      res.redirect(
+        `/admin/support-tickets/${ticketId}?${messageType === 'internal_note' ? 'note' : 'replied'}=1`
+      );
     } catch (error) {
       if (error?.statusCode === 400 || String(error?.code || '').startsWith('SUPPORT_')) {
-        res.redirect(`/admin/support-tickets/${ticketId || ''}?error=${encodeURIComponent(error.message || '回复失败。')}`);
+        res.redirect(
+          `/admin/support-tickets/${ticketId || ''}?error=${encodeURIComponent(error.message || '回复失败。')}`
+        );
         return;
       }
       next(error);

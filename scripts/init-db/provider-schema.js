@@ -26,15 +26,51 @@ async function ensureProviderSchema(connection, helpers) {
       updated_at            DATETIME NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
-  await ensureColumn('llm_providers', 'available_models_json',  'available_models_json LONGTEXT NULL');
-  await ensureColumn('llm_providers', 'standard_model',         "standard_model VARCHAR(160) NOT NULL DEFAULT ''");
-  await ensureColumn('llm_providers', 'jailbreak_model',        "jailbreak_model VARCHAR(160) NOT NULL DEFAULT ''");
-  await ensureColumn('llm_providers', 'force_jailbreak_model',  "force_jailbreak_model VARCHAR(160) NOT NULL DEFAULT ''");
-  await ensureColumn('llm_providers', 'compression_model',      "compression_model VARCHAR(160) NOT NULL DEFAULT ''");
-  await ensureColumn('llm_providers', 'max_context_tokens',     'max_context_tokens INT NOT NULL DEFAULT 81920');
-  await ensureColumn('llm_providers', 'trim_context_tokens',    'trim_context_tokens INT NOT NULL DEFAULT 61440');
-  await ensureColumn('llm_providers', 'input_token_price',      'input_token_price DECIMAL(12,6) NOT NULL DEFAULT 0');
-  await ensureColumn('llm_providers', 'output_token_price',     'output_token_price DECIMAL(12,6) NOT NULL DEFAULT 0');
+  await ensureColumn(
+    'llm_providers',
+    'available_models_json',
+    'available_models_json LONGTEXT NULL'
+  );
+  await ensureColumn(
+    'llm_providers',
+    'standard_model',
+    "standard_model VARCHAR(160) NOT NULL DEFAULT ''"
+  );
+  await ensureColumn(
+    'llm_providers',
+    'jailbreak_model',
+    "jailbreak_model VARCHAR(160) NOT NULL DEFAULT ''"
+  );
+  await ensureColumn(
+    'llm_providers',
+    'force_jailbreak_model',
+    "force_jailbreak_model VARCHAR(160) NOT NULL DEFAULT ''"
+  );
+  await ensureColumn(
+    'llm_providers',
+    'compression_model',
+    "compression_model VARCHAR(160) NOT NULL DEFAULT ''"
+  );
+  await ensureColumn(
+    'llm_providers',
+    'max_context_tokens',
+    'max_context_tokens INT NOT NULL DEFAULT 81920'
+  );
+  await ensureColumn(
+    'llm_providers',
+    'trim_context_tokens',
+    'trim_context_tokens INT NOT NULL DEFAULT 61440'
+  );
+  await ensureColumn(
+    'llm_providers',
+    'input_token_price',
+    'input_token_price DECIMAL(12,6) NOT NULL DEFAULT 0'
+  );
+  await ensureColumn(
+    'llm_providers',
+    'output_token_price',
+    'output_token_price DECIMAL(12,6) NOT NULL DEFAULT 0'
+  );
 
   await connection.query(`
     UPDATE llm_providers
@@ -99,13 +135,32 @@ async function ensureProviderSchema(connection, helpers) {
   `);
   await ensureColumn('llm_usage_logs', 'model_key', 'model_key VARCHAR(64) NULL');
   await ensureColumn('llm_usage_logs', 'model_id', 'model_id VARCHAR(160) NULL');
-  await ensureColumn('llm_usage_logs', 'request_multiplier', 'request_multiplier DECIMAL(8,2) NOT NULL DEFAULT 1');
-  await ensureColumn('llm_usage_logs', 'token_multiplier', 'token_multiplier DECIMAL(8,2) NOT NULL DEFAULT 1');
-  await ensureColumn('llm_usage_logs', 'billable_request_units', 'billable_request_units INT NOT NULL DEFAULT 1');
-  await ensureColumn('llm_usage_logs', 'billable_tokens', 'billable_tokens BIGINT NOT NULL DEFAULT 0');
-  await connection.query('UPDATE llm_usage_logs SET billable_request_units = 1 WHERE billable_request_units <= 0 AND status = \'success\'');
-  await connection.query('UPDATE llm_usage_logs SET billable_tokens = total_tokens WHERE billable_tokens = 0 AND total_tokens > 0 AND status = \'success\'');
-
+  await ensureColumn(
+    'llm_usage_logs',
+    'request_multiplier',
+    'request_multiplier DECIMAL(8,2) NOT NULL DEFAULT 1'
+  );
+  await ensureColumn(
+    'llm_usage_logs',
+    'token_multiplier',
+    'token_multiplier DECIMAL(8,2) NOT NULL DEFAULT 1'
+  );
+  await ensureColumn(
+    'llm_usage_logs',
+    'billable_request_units',
+    'billable_request_units INT NOT NULL DEFAULT 1'
+  );
+  await ensureColumn(
+    'llm_usage_logs',
+    'billable_tokens',
+    'billable_tokens BIGINT NOT NULL DEFAULT 0'
+  );
+  await connection.query(
+    "UPDATE llm_usage_logs SET billable_request_units = 1 WHERE billable_request_units <= 0 AND status = 'success'"
+  );
+  await connection.query(
+    "UPDATE llm_usage_logs SET billable_tokens = total_tokens WHERE billable_tokens = 0 AND total_tokens > 0 AND status = 'success'"
+  );
 }
 
 module.exports = { ensureProviderSchema };

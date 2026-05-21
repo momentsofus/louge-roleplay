@@ -5,7 +5,7 @@
 
 'use strict';
 
-const zlib = require('node:zlib');
+const _zlib = require('node:zlib');
 const { safeJsonParse } = require('./text-utils');
 
 function decodeMaybeBase64Json(value) {
@@ -81,7 +81,11 @@ function extractPngTextEntries(buffer) {
       cursor = translatedEnd + 1;
       let textBuffer = chunk.data.subarray(cursor);
       if (compressionFlag === 1 && compressionMethod === 0) {
-        try { textBuffer = zlib.inflateSync(textBuffer); } catch (_) { continue; }
+        try {
+          textBuffer = zlib.inflateSync(textBuffer);
+        } catch (_) {
+          continue;
+        }
       }
       entries.push({ key, value: textBuffer.toString('utf8') });
     }
@@ -92,7 +96,8 @@ function extractPngTextEntries(buffer) {
 function extractCardJsonFromPng(buffer) {
   const entries = extractPngTextEntries(buffer);
   const preferredKeys = ['chara', 'ccv3', 'character', 'card', 'metadata'];
-  const parseEntry = (entry) => decodeMaybeBase64Json(entry?.value || '') || decodeMaybeBase64Json(entry?.valueUtf8 || '');
+  const parseEntry = (entry) =>
+    decodeMaybeBase64Json(entry?.value || '') || decodeMaybeBase64Json(entry?.valueUtf8 || '');
   for (const key of preferredKeys) {
     const entry = entries.find((item) => String(item.key || '').toLowerCase() === key);
     const parsed = parseEntry(entry);
@@ -100,13 +105,15 @@ function extractCardJsonFromPng(buffer) {
   }
   for (const entry of entries) {
     const parsed = parseEntry(entry);
-    if (parsed && (parsed.data || parsed.name || parsed.char_name || parsed.spec || parsed.character_book)) {
+    if (
+      parsed &&
+      (parsed.data || parsed.name || parsed.char_name || parsed.spec || parsed.character_book)
+    ) {
       return parsed;
     }
   }
   return null;
 }
-
 
 module.exports = {
   extractCardJsonFromPng,

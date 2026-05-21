@@ -15,7 +15,9 @@ function formatNumber(value, locale = 'zh-CN') {
 }
 
 function formatDateTime(value) {
-  return String(value || '—').replace('T', ' ').slice(0, 19);
+  return String(value || '—')
+    .replace('T', ' ')
+    .slice(0, 19);
 }
 
 function roleLabel(role, t = (key) => key) {
@@ -33,19 +35,27 @@ function accountStatusLabel(status, t = (key) => key) {
 }
 
 function billingModeLabel(mode, t = (key) => key) {
-  return ({
-    per_request: t('按请求'),
-    per_token: t('按 Token'),
-    hybrid: t('混合计费'),
-  }[mode] || mode || t('未知'));
+  return (
+    {
+      per_request: t('按请求'),
+      per_token: t('按 Token'),
+      hybrid: t('混合计费'),
+    }[mode] ||
+    mode ||
+    t('未知')
+  );
 }
 
 function quotaPeriodLabel(period, t = (key) => key) {
-  return ({
-    daily: t('每日'),
-    monthly: t('每月'),
-    lifetime: t('永久'),
-  }[period] || period || t('未知'));
+  return (
+    {
+      daily: t('每日'),
+      monthly: t('每月'),
+      lifetime: t('永久'),
+    }[period] ||
+    period ||
+    t('未知')
+  );
 }
 
 function apiOk(data = {}) {

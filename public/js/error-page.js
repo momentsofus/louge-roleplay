@@ -5,4 +5,4 @@
 
 (function () {
   // Intentionally empty: keeps error page CSP-clean while preserving an explicit extension point.
-}());
+})();

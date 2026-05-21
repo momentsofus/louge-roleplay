@@ -25,9 +25,11 @@ function registerAdminFontRoutes(app, ctx) {
         fonts,
         formMessage: req.query.saved
           ? { type: 'success', text: '字体配置已经保存。' }
-          : (req.query.deleted
+          : req.query.deleted
             ? { type: 'success', text: '字体已经删除，使用该字体的用户会回到默认字体。' }
-            : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null)),
+            : req.query.error
+              ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+              : null,
       });
     } catch (error) {
       next(error);
@@ -39,8 +41,14 @@ function registerAdminFontRoutes(app, ctx) {
       await createFont(req.body);
       res.redirect('/admin/fonts?saved=1');
     } catch (error) {
-      if (isValidationError(error) || error?.statusCode === 400 || /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))) {
-        const message = /duplicate|uniq_fonts_code/i.test(String(error?.message || '')) ? '字体标识已存在。' : error.message;
+      if (
+        isValidationError(error) ||
+        error?.statusCode === 400 ||
+        /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))
+      ) {
+        const message = /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))
+          ? '字体标识已存在。'
+          : error.message;
         res.redirect(`/admin/fonts?error=${encodeURIComponent(message || '字体保存失败。')}`);
         return;
       }
@@ -54,8 +62,14 @@ function registerAdminFontRoutes(app, ctx) {
       await updateFont(fontId, req.body);
       res.redirect('/admin/fonts?saved=1');
     } catch (error) {
-      if (isValidationError(error) || error?.statusCode === 400 || /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))) {
-        const message = /duplicate|uniq_fonts_code/i.test(String(error?.message || '')) ? '字体标识已存在。' : error.message;
+      if (
+        isValidationError(error) ||
+        error?.statusCode === 400 ||
+        /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))
+      ) {
+        const message = /duplicate|uniq_fonts_code/i.test(String(error?.message || ''))
+          ? '字体标识已存在。'
+          : error.message;
         res.redirect(`/admin/fonts?error=${encodeURIComponent(message || '字体保存失败。')}`);
         return;
       }

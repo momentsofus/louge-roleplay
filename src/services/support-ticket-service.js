@@ -12,17 +12,11 @@ const {
   PRIORITY_LABELS,
   STATUS_LABELS,
 } = require('./support-tickets/constants');
-const {
-  nowSql,
-  toNumber,
-  buildBugLogUrl,
-} = require('./support-tickets/utils');
+const { nowSql, toNumber, buildBugLogUrl } = require('./support-tickets/utils');
 const { ensureSupportTicketSchema } = require('./support-tickets/schema');
 const { hydrateTicket, hydrateMessage } = require('./support-tickets/payloads');
 const { createSupportTicketAdminActions } = require('./support-tickets/admin-actions');
 const { createSupportTicketUserActions } = require('./support-tickets/user-actions');
-
-
 
 async function listSupportTicketsForUser(userId, options = {}) {
   await ensureSupportTicketSchema();
@@ -36,7 +30,10 @@ async function listSupportTicketsForUser(userId, options = {}) {
 
 async function getSupportTicketForUser(userId, ticketId) {
   await ensureSupportTicketSchema();
-  const rows = await query('SELECT * FROM support_tickets WHERE id = ? AND user_id = ? LIMIT 1', [Number(ticketId), Number(userId)]);
+  const rows = await query('SELECT * FROM support_tickets WHERE id = ? AND user_id = ? LIMIT 1', [
+    Number(ticketId),
+    Number(userId),
+  ]);
   return hydrateTicket(rows[0] || null);
 }
 
@@ -55,7 +52,8 @@ async function getSupportTicketForAdmin(ticketId) {
   return hydrateTicket(rows[0] || null);
 }
 
-const { createSupportTicket, addUserSupportTicketMessage, closeSupportTicketByUser } = createSupportTicketUserActions({ ensureSupportTicketSchema, getSupportTicketForUser });
+const { createSupportTicket, addUserSupportTicketMessage, closeSupportTicketByUser } =
+  createSupportTicketUserActions({ ensureSupportTicketSchema, getSupportTicketForUser });
 
 const {
   listSupportTicketsForAdmin,
@@ -83,18 +81,20 @@ async function listSupportTicketMessages(ticketId, options = {}) {
 async function markSupportTicketReadForUser(userId, ticketId) {
   const ticket = await getSupportTicketForUser(userId, ticketId);
   if (!ticket) return false;
-  await query(`UPDATE support_tickets SET unread_for_user = 0, updated_at = ${nowSql()} WHERE id = ?`, [Number(ticketId)]);
+  await query(
+    `UPDATE support_tickets SET unread_for_user = 0, updated_at = ${nowSql()} WHERE id = ?`,
+    [Number(ticketId)]
+  );
   return true;
 }
 
 async function markSupportTicketReadForAdmin(ticketId) {
   await ensureSupportTicketSchema();
-  await query(`UPDATE support_tickets SET unread_for_admin = 0, updated_at = ${nowSql()} WHERE id = ?`, [Number(ticketId)]);
+  await query(
+    `UPDATE support_tickets SET unread_for_admin = 0, updated_at = ${nowSql()} WHERE id = ?`,
+    [Number(ticketId)]
+  );
 }
-
-
-
-
 
 async function getSupportTicketDetailForUser(userId, ticketId) {
   const ticket = await getSupportTicketForUser(userId, ticketId);

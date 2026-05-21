@@ -6,7 +6,7 @@
 'use strict';
 
 function ensureSqliteSubscriptionsSchema(db) {
-// ─── 用户订阅表 ───────────────────────────────────────────────────────────────
+  // ─── 用户订阅表 ───────────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_subscriptions (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -19,9 +19,17 @@ function ensureSqliteSubscriptionsSchema(db) {
       updated_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_user_subscriptions_user_status ON user_subscriptions (user_id, status)');
-  try { db.exec('ALTER TABLE user_subscriptions ADD COLUMN ends_at TEXT NULL'); } catch (_) { /* column exists */ }
-  db.exec('UPDATE user_subscriptions SET ends_at = ended_at WHERE ends_at IS NULL AND ended_at IS NOT NULL');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_user_subscriptions_user_status ON user_subscriptions (user_id, status)'
+  );
+  try {
+    db.exec('ALTER TABLE user_subscriptions ADD COLUMN ends_at TEXT NULL');
+  } catch (_) {
+    /* column exists */
+  }
+  db.exec(
+    'UPDATE user_subscriptions SET ends_at = ended_at WHERE ends_at IS NULL AND ended_at IS NOT NULL'
+  );
 }
 
 module.exports = { ensureSqliteSubscriptionsSchema };

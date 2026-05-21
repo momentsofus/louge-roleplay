@@ -10,13 +10,12 @@ function registerChatPageRoutes(app, ctx) {
     buildConversationPathView,
     deleteConversationSafely,
     logger,
-    query,
     renderPage,
     parseIntegerField,
     parseIdParam,
     renderChatPage,
     loadConversationForUserOrFail,
-    renderChatMessageHtml
+    renderChatMessageHtml,
   } = ctx;
 
   app.get('/chat/:conversationId', requireAuth, async (req, res, next) => {
@@ -43,16 +42,30 @@ function registerChatPageRoutes(app, ctx) {
   app.get('/chat/:conversationId/messages/history', requireAuth, async (req, res, next) => {
     try {
       const conversationId = parseIdParam(req.params.conversationId, '会话 ID');
-      const beforeId = parseIntegerField(req.query.beforeId || req.query.before, { fieldLabel: '起始消息 ID', min: 1, allowEmpty: true });
-      const limit = Math.min(parseIntegerField(req.query.limit || '10', { fieldLabel: '加载数量', min: 1 }), 30);
+      const beforeId = parseIntegerField(req.query.beforeId || req.query.before, {
+        fieldLabel: '起始消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
+      const limit = Math.min(
+        parseIntegerField(req.query.limit || '10', { fieldLabel: '加载数量', min: 1 }),
+        30
+      );
       const conversation = await loadConversationForUserOrFail(req, res, conversationId);
       if (!conversation) {
         return;
       }
 
-      const latestMessage = conversation.current_message_id ? null : await getLatestMessage(conversationId);
+      const latestMessage = conversation.current_message_id
+        ? null
+        : await getLatestMessage(conversationId);
       const fallbackLeafId = conversation.current_message_id || latestMessage?.id || null;
-      const leafId = parseIntegerField(req.query.leaf || fallbackLeafId || '', { fieldLabel: '当前消息 ID', min: 1, allowEmpty: true }) || fallbackLeafId;
+      const leafId =
+        parseIntegerField(req.query.leaf || fallbackLeafId || '', {
+          fieldLabel: '当前消息 ID',
+          min: 1,
+          allowEmpty: true,
+        }) || fallbackLeafId;
       const view = await buildConversationPathView(conversationId, leafId);
       const beforeIndex = beforeId
         ? view.pathMessages.findIndex((message) => Number(message.id) === Number(beforeId))

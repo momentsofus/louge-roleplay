@@ -9,7 +9,14 @@
  * - EJS 模板可通过 `locale/defaultLocale/supportedLocales/localeSwitchLinks/clientI18nMessages` 渲染语言切换和前端词典。
  */
 
-const { resolveLocale, translate, getClientMessages, buildLocaleSwitchLinks, SUPPORTED_LOCALES, DEFAULT_LOCALE } = require('../i18n');
+const {
+  resolveLocale,
+  translate,
+  getClientMessages,
+  buildLocaleSwitchLinks,
+  SUPPORTED_LOCALES,
+  DEFAULT_LOCALE,
+} = require('../i18n');
 
 /**
  * 解析当前请求语言并注入 req/res.locals。

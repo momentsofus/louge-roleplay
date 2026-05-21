@@ -1,11 +1,7 @@
 'use strict';
 
 const { parsePlanModelsJson, normalizePlanModels } = require('../model-entitlement-service');
-const {
-  isActiveWindow,
-  toNumber,
-  mergeBillingMode,
-} = require('./utils');
+const { isActiveWindow, toNumber, mergeBillingMode } = require('./utils');
 
 function buildPlanSnapshotFromInstances(instances = []) {
   const active = instances.filter((instance) => isActiveWindow(instance));
@@ -14,15 +10,23 @@ function buildPlanSnapshotFromInstances(instances = []) {
   const seen = new Map();
 
   active.forEach((instance) => {
-    const models = parsePlanModelsJson(instance.plan_models_json || JSON.stringify(instance.metadata?.planModels || []));
+    const models = parsePlanModelsJson(
+      instance.plan_models_json || JSON.stringify(instance.metadata?.planModels || [])
+    );
     models.forEach((model) => {
       const existing = seen.get(model.modelKey);
       if (!existing) {
         seen.set(model.modelKey, { ...model, sourceInstanceId: instance.id });
         return;
       }
-      const requestMultiplier = Math.min(toNumber(existing.requestMultiplier, 1), toNumber(model.requestMultiplier, 1));
-      const tokenMultiplier = Math.min(toNumber(existing.tokenMultiplier, 1), toNumber(model.tokenMultiplier, requestMultiplier));
+      const requestMultiplier = Math.min(
+        toNumber(existing.requestMultiplier, 1),
+        toNumber(model.requestMultiplier, 1)
+      );
+      const tokenMultiplier = Math.min(
+        toNumber(existing.tokenMultiplier, 1),
+        toNumber(model.tokenMultiplier, requestMultiplier)
+      );
       seen.set(model.modelKey, {
         ...existing,
         requestMultiplier,
@@ -50,7 +54,10 @@ function buildPlanSnapshotFromInstances(instances = []) {
     token_quota: 0,
     priority_weight: Math.max(...active.map((item) => toNumber(item.priority_weight, 0)), 0),
     concurrency_limit: Math.max(...active.map((item) => toNumber(item.concurrency_limit, 1)), 1),
-    max_output_tokens: Math.max(...active.map((item) => toNumber(item.max_output_tokens, 1024)), 1024),
+    max_output_tokens: Math.max(
+      ...active.map((item) => toNumber(item.max_output_tokens, 1024)),
+      1024
+    ),
     plan_models_json: JSON.stringify(planModels),
     plan_status: 'active',
     planModels,
@@ -58,6 +65,5 @@ function buildPlanSnapshotFromInstances(instances = []) {
     activeInstances: active,
   };
 }
-
 
 module.exports = { buildPlanSnapshotFromInstances };

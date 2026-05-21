@@ -19,16 +19,24 @@ const {
   streamReplyViaGateway,
   streamOptimizeUserInputViaGateway,
 } = require('../../services/llm-gateway-service');
-const {
-  writeNdjson,
-  initNdjsonStream,
-} = require('../../server-helpers');
+const { writeNdjson, initNdjsonStream } = require('../../server-helpers');
 
-const CHAT_MESSAGE_PARTIAL = path.join(__dirname, '..', '..', 'views', 'partials', 'chat-message.ejs');
+const CHAT_MESSAGE_PARTIAL = path.join(
+  __dirname,
+  '..',
+  '..',
+  'views',
+  'partials',
+  'chat-message.ejs'
+);
 
 function mapLlmErrorToUserMessage(error) {
   const errMsg = String(error?.message || '');
-  if (errMsg === 'REQUEST_QUOTA_EXCEEDED' || errMsg === 'TOKEN_QUOTA_EXCEEDED') {
+  if (
+    errMsg === 'REQUEST_QUOTA_EXCEEDED' ||
+    errMsg === 'TOKEN_QUOTA_EXCEEDED' ||
+    errMsg === 'ENTITLEMENT_BALANCE_INSUFFICIENT'
+  ) {
     return '额度不足，暂时没法继续生成。';
   }
   if (/aborted by downstream client/i.test(errMsg)) {
@@ -63,13 +71,18 @@ function renderChatMessageHtml(req, conversation, message) {
   const t = req.t || req.res?.locals?.t || ((key, vars) => translate(locale, key, vars));
 
   return new Promise((resolve, reject) => {
-    ejs.renderFile(CHAT_MESSAGE_PARTIAL, { conversation, message, t, locale }, {}, (error, html) => {
-      if (error) {
-        reject(error);
-        return;
+    ejs.renderFile(
+      CHAT_MESSAGE_PARTIAL,
+      { conversation, message, t, locale },
+      {},
+      (error, html) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(translateHtml(locale, html));
       }
-      resolve(translateHtml(locale, html));
-    });
+    );
   });
 }
 
@@ -249,7 +262,7 @@ async function streamChatReplyToNdjson({
       },
     });
   } catch (error) {
-    if (signal && signal.aborted && latestFullContent.trim()) {
+    if (signal?.aborted && latestFullContent.trim()) {
       return latestFullContent;
     }
     throw error;

@@ -13,8 +13,15 @@ const {
 } = require('./utils');
 
 async function migratePresetModelsFromPlans(connection) {
-  const [presetRows] = await connection.query('SELECT id, provider_id, model_id FROM preset_models');
-  const existingBySignature = new Map((presetRows || []).map((preset) => [`${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`, preset]));
+  const [presetRows] = await connection.query(
+    'SELECT id, provider_id, model_id FROM preset_models'
+  );
+  const existingBySignature = new Map(
+    (presetRows || []).map((preset) => [
+      `${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`,
+      preset,
+    ])
+  );
   const [plans] = await connection.query('SELECT id, plan_models_json FROM plans ORDER BY id ASC');
   const groups = new Map();
 
@@ -32,12 +39,21 @@ async function migratePresetModelsFromPlans(connection) {
       if (!providerId || !modelId) return;
       const signature = `${providerId}::${modelId}`;
       if (!groups.has(signature)) {
-        groups.set(signature, { providerId, modelId, modelKeys: [], labels: [], descriptions: [], planIds: [] });
+        groups.set(signature, {
+          providerId,
+          modelId,
+          modelKeys: [],
+          labels: [],
+          descriptions: [],
+          planIds: [],
+        });
       }
       const group = groups.get(signature);
       group.modelKeys.push(item.modelKey ?? item.model_key ?? '');
       group.labels.push(item.label ?? item.name ?? '');
-      group.descriptions.push(item.description ?? item.modelDescription ?? item.model_description ?? '');
+      group.descriptions.push(
+        item.description ?? item.modelDescription ?? item.model_description ?? ''
+      );
       group.planIds.push(Number(plan.id));
     });
   });
@@ -60,14 +76,25 @@ async function migratePresetModelsFromPlans(connection) {
         name,
         mergePresetLabels(group.descriptions, '') || null,
         JSON.stringify({ migratedFromPlanIds: [...new Set(group.planIds)] }),
-      ],
+      ]
     );
-    existingBySignature.set(signature, { id: result.insertId, provider_id: group.providerId, model_id: group.modelId });
+    existingBySignature.set(signature, {
+      id: result.insertId,
+      provider_id: group.providerId,
+      model_id: group.modelId,
+    });
     created += 1;
   }
 
-  const [freshPresetRows] = await connection.query('SELECT id, provider_id, model_id FROM preset_models');
-  const freshBySignature = new Map((freshPresetRows || []).map((preset) => [`${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`, preset]));
+  const [freshPresetRows] = await connection.query(
+    'SELECT id, provider_id, model_id FROM preset_models'
+  );
+  const freshBySignature = new Map(
+    (freshPresetRows || []).map((preset) => [
+      `${Number(preset.provider_id || 0)}::${String(preset.model_id || '').trim()}`,
+      preset,
+    ])
+  );
 
   for (const plan of plans || []) {
     let items = [];
@@ -82,12 +109,16 @@ async function migratePresetModelsFromPlans(connection) {
       const providerId = Number(item.providerId ?? item.provider_id ?? 0);
       const modelId = String(item.modelId ?? item.model_id ?? '').trim();
       const preset = freshBySignature.get(`${providerId}::${modelId}`);
-      if (!preset || Number(item.presetModelId || item.preset_model_id || 0) === Number(preset.id)) return item;
+      if (!preset || Number(item.presetModelId || item.preset_model_id || 0) === Number(preset.id))
+        return item;
       changed = true;
       return { ...item, presetModelId: Number(preset.id) };
     });
     if (changed) {
-      await connection.query('UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE id = ?', [JSON.stringify(migrated), plan.id]);
+      await connection.query(
+        'UPDATE plans SET plan_models_json = ?, updated_at = NOW() WHERE id = ?',
+        [JSON.stringify(migrated), plan.id]
+      );
       updatedPlans += 1;
     }
   }
@@ -96,13 +127,17 @@ async function migratePresetModelsFromPlans(connection) {
 }
 
 async function backfillUserPublicIds(connection) {
-  const [users] = await connection.query("SELECT id FROM users WHERE public_id IS NULL OR public_id = '' ORDER BY id ASC");
+  const [users] = await connection.query(
+    "SELECT id FROM users WHERE public_id IS NULL OR public_id = '' ORDER BY id ASC"
+  );
   if (!users.length) {
     return;
   }
 
   const exists = async (candidate) => {
-    const [rows] = await connection.query('SELECT id FROM users WHERE public_id = ? LIMIT 1', [candidate]);
+    const [rows] = await connection.query('SELECT id FROM users WHERE public_id = ? LIMIT 1', [
+      candidate,
+    ]);
     return rows.length > 0;
   };
 
@@ -119,7 +154,10 @@ async function backfillUserPublicIds(connection) {
       }
     }
     // eslint-disable-next-line no-await-in-loop
-    await connection.query('UPDATE users SET public_id = ?, updated_at = NOW() WHERE id = ?', [publicId, user.id]);
+    await connection.query('UPDATE users SET public_id = ?, updated_at = NOW() WHERE id = ?', [
+      publicId,
+      user.id,
+    ]);
   }
 
   console.log(`[init-db]   + 已为 ${users.length} 个历史用户补齐公开 ID`);

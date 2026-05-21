@@ -10,14 +10,21 @@ async function confirmTavernImport(adminUserId, submittedItems = []) {
     .map(normalizeImportItemForInsert);
 
   if (!items.length) {
-    return { batchId: null, total: 0, successCount: 0, failedCount: 0, skippedCount: 0, message: '没有选中的可导入角色。' };
+    return {
+      batchId: null,
+      total: 0,
+      successCount: 0,
+      failedCount: 0,
+      skippedCount: 0,
+      message: '没有选中的可导入角色。',
+    };
   }
 
   return withTransaction(async (conn) => {
     const [batchResult] = await conn.execute(
       `INSERT INTO import_batches (admin_user_id, total_count, success_count, failed_count, skipped_count, status, options_json, created_at, updated_at)
        VALUES (?, ?, 0, 0, 0, 'processing', ?, NOW(), NOW())`,
-      [adminUserId, items.length, JSON.stringify({ source: 'admin-tavern-batch' })],
+      [adminUserId, items.length, JSON.stringify({ source: 'admin-tavern-batch' })]
     );
     const batchId = Number(batchResult.insertId);
     let successCount = 0;
@@ -28,7 +35,7 @@ async function confirmTavernImport(adminUserId, submittedItems = []) {
       try {
         let characterId = null;
         let itemStatus = 'success';
-        let errorMessage = '';
+        const errorMessage = '';
         if (item.duplicateId && item.duplicateAction === 'skip') {
           itemStatus = 'skipped';
           skippedCount += 1;
@@ -55,7 +62,7 @@ async function confirmTavernImport(adminUserId, submittedItems = []) {
               item.flattenedWorldBookText || null,
               batchId,
               item.duplicateId,
-            ],
+            ]
           );
           characterId = item.duplicateId;
           await setCharacterTags(characterId, item.tags, conn);
@@ -84,7 +91,7 @@ async function confirmTavernImport(adminUserId, submittedItems = []) {
               item.importedWorldBookJson ? JSON.stringify(item.importedWorldBookJson) : null,
               item.flattenedWorldBookText || null,
               batchId,
-            ],
+            ]
           );
           characterId = Number(insertResult.insertId);
           await setCharacterTags(characterId, item.tags, conn);
@@ -94,26 +101,41 @@ async function confirmTavernImport(adminUserId, submittedItems = []) {
         await conn.execute(
           `INSERT INTO import_items (batch_id, file_name, file_hash, status, error_message, parsed_role_name, created_role_id, raw_json, created_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-          [batchId, item.fileName, item.fileHash, itemStatus, errorMessage, item.name, characterId, JSON.stringify(item.sourceCardJson)],
+          [
+            batchId,
+            item.fileName,
+            item.fileHash,
+            itemStatus,
+            errorMessage,
+            item.name,
+            characterId,
+            JSON.stringify(item.sourceCardJson),
+          ]
         );
       } catch (error) {
         failedCount += 1;
         await conn.execute(
           `INSERT INTO import_items (batch_id, file_name, file_hash, status, error_message, parsed_role_name, created_role_id, raw_json, created_at)
            VALUES (?, ?, ?, 'failed', ?, ?, NULL, ?, NOW())`,
-          [batchId, item.fileName, item.fileHash, String(error.message || '导入失败').slice(0, 1000), item.name, JSON.stringify(item.sourceCardJson)],
+          [
+            batchId,
+            item.fileName,
+            item.fileHash,
+            String(error.message || '导入失败').slice(0, 1000),
+            item.name,
+            JSON.stringify(item.sourceCardJson),
+          ]
         );
       }
     }
 
     await conn.execute(
       `UPDATE import_batches SET success_count = ?, failed_count = ?, skipped_count = ?, status = ?, updated_at = NOW() WHERE id = ?`,
-      [successCount, failedCount, skippedCount, failedCount > 0 ? 'partial' : 'completed', batchId],
+      [successCount, failedCount, skippedCount, failedCount > 0 ? 'partial' : 'completed', batchId]
     );
 
     return { batchId, total: items.length, successCount, failedCount, skippedCount };
   });
 }
-
 
 module.exports = { confirmTavernImport };

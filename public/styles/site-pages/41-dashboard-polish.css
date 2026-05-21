@@ -1,12 +1,21 @@
 /* Dashboard polish — minimal */
 
-.dashboard-stats { align-items: stretch; }
-.stat-card { min-height: 100px; }
+.dashboard-stats {
+  align-items: stretch;
+}
+.stat-card {
+  min-height: 100px;
+}
 
 .dashboard-item {
-  transition: border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
-.dashboard-item:hover { transform: translateY(-1px); border-color: var(--border-hover); }
+.dashboard-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+}
 
 .subscription-card {
   display: grid;
@@ -25,9 +34,19 @@
   justify-content: flex-end;
 }
 
-.subscription-plan-heading { display: grid; gap: 4px; }
-.subscription-plan-heading h3 { margin: 0; color: var(--text); font-size: 17px; }
-.subscription-plan-description { margin-top: 0; line-height: 1.6; }
+.subscription-plan-heading {
+  display: grid;
+  gap: 4px;
+}
+.subscription-plan-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+}
+.subscription-plan-description {
+  margin-top: 0;
+  line-height: 1.6;
+}
 
 .feature-list {
   margin: 0;
@@ -47,9 +66,13 @@
   color: var(--text-secondary);
   font-size: 13px;
 }
-.feature-list strong { color: var(--text); }
+.feature-list strong {
+  color: var(--text);
+}
 
-.quota-bar { height: 8px; }
+.quota-bar {
+  height: 8px;
+}
 
 /* Entitlement instances on dashboard */
 .entitlement-instance-list {
@@ -167,13 +190,17 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm, 6px);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text-soft);
   font-size: 14px;
   flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
-  .subscription-meta { justify-content: flex-start; }
-  .feature-list li { display: grid; }
+  .subscription-meta {
+    justify-content: flex-start;
+  }
+  .feature-list li {
+    display: grid;
+  }
 }

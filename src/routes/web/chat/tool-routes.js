@@ -24,7 +24,7 @@ function registerChatToolRoutes(app, ctx) {
     loadConversationForUserOrFail,
     buildConversationCharacterPayload,
     createNdjsonResponder,
-    streamOptimizedInputToNdjson
+    streamOptimizedInputToNdjson,
   } = ctx;
 
   app.post('/chat/:conversationId/model', requireAuth, async (req, res, next) => {
@@ -37,7 +37,9 @@ function registerChatToolRoutes(app, ctx) {
 
       const selectedModelMode = normalizeModelKey(req.body.modelMode, DEFAULT_MODEL_KEY);
       const chatModelSelector = await getChatModelSelector(req.session.user.id);
-      const allowedModelModes = new Set((chatModelSelector.options || []).map((option) => option.mode));
+      const allowedModelModes = new Set(
+        (chatModelSelector.options || []).map((option) => option.mode)
+      );
       if (!allowedModelModes.has(selectedModelMode)) {
         return renderPage(res, 'message', { title: '提示', message: '当前套餐不支持这个模型。' });
       }
@@ -54,7 +56,11 @@ function registerChatToolRoutes(app, ctx) {
     try {
       const conversationId = parseIdParam(req.params.conversationId, '会话 ID');
       const content = String(req.body.content || '').trim();
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, { fieldLabel: '父消息 ID', min: 1, allowEmpty: true });
+      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+        fieldLabel: '父消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
       const conversation = await loadConversationForUserOrFail(req, res, conversationId);
       if (!conversation) {
         ndjson.end();
@@ -66,8 +72,12 @@ function registerChatToolRoutes(app, ctx) {
         return;
       }
 
-      const latestMessage = parentMessageId || conversation.current_message_id ? null : await getLatestMessage(conversationId);
-      const contextLeafId = parentMessageId || conversation.current_message_id || latestMessage?.id || null;
+      const latestMessage =
+        parentMessageId || conversation.current_message_id
+          ? null
+          : await getLatestMessage(conversationId);
+      const contextLeafId =
+        parentMessageId || conversation.current_message_id || latestMessage?.id || null;
       const history = await fetchPathMessages(conversationId, contextLeafId);
       ndjson.safeWrite({
         type: 'assistant-start',
@@ -115,7 +125,11 @@ function registerChatToolRoutes(app, ctx) {
     try {
       const conversationId = parseIdParam(req.params.conversationId, '会话 ID');
       const content = String(req.body.content || '').trim();
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, { fieldLabel: '父消息 ID', min: 1, allowEmpty: true });
+      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+        fieldLabel: '父消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
       const conversation = await loadConversationForUserOrFail(req, res, conversationId);
       if (!conversation) {
         return;
@@ -124,8 +138,12 @@ function registerChatToolRoutes(app, ctx) {
         return renderPage(res, 'message', { title: '提示', message: '内容不能为空。' });
       }
 
-      const latestMessage = parentMessageId || conversation.current_message_id ? null : await getLatestMessage(conversationId);
-      const contextLeafId = parentMessageId || conversation.current_message_id || latestMessage?.id || null;
+      const latestMessage =
+        parentMessageId || conversation.current_message_id
+          ? null
+          : await getLatestMessage(conversationId);
+      const contextLeafId =
+        parentMessageId || conversation.current_message_id || latestMessage?.id || null;
       const history = await fetchPathMessages(conversationId, contextLeafId);
       const optimizedContent = await optimizeUserInputViaGateway({
         requestId: req.requestId,
@@ -183,7 +201,10 @@ function registerChatToolRoutes(app, ctx) {
         return renderPage(res, 'message', { title: '提示', message: '找不到要复制的位置。' });
       }
 
-      const branchTitle = buildConversationTitle(conversation.character_name, targetMessage.content);
+      const branchTitle = buildConversationTitle(
+        conversation.character_name,
+        targetMessage.content
+      );
       const branchResult = await cloneConversationBranch({
         userId: req.session.user.id,
         characterId: conversation.character_id,
@@ -193,7 +214,9 @@ function registerChatToolRoutes(app, ctx) {
         title: branchTitle,
       });
 
-      return res.redirect(`/chat/${branchResult.conversationId}?leaf=${branchResult.leafMessageId}`);
+      return res.redirect(
+        `/chat/${branchResult.conversationId}?leaf=${branchResult.leafMessageId}`
+      );
     } catch (error) {
       next(error);
     }

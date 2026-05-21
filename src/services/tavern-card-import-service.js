@@ -13,8 +13,16 @@ const { MAX_CHARACTER_FIELD_LENGTH } = require('../constants/character-limits');
 const { safeJsonParse, normalizeTavernTemplateText } = require('./tavern-import/text-utils');
 const { extractCardJsonFromPng } = require('./tavern-import/png-parser');
 const { normalizeCardPayload } = require('./tavern-import/card-payload');
-const { saveImportPreview, loadImportPreview, deleteImportPreview, importPreviewExists } = require('./tavern-import/preview-store');
-const { parseConfirmPayload, buildConfirmItemsFromPreview } = require('./tavern-import/confirm-payload');
+const {
+  saveImportPreview,
+  loadImportPreview,
+  deleteImportPreview,
+  importPreviewExists,
+} = require('./tavern-import/preview-store');
+const {
+  parseConfirmPayload,
+  buildConfirmItemsFromPreview,
+} = require('./tavern-import/confirm-payload');
 const { confirmTavernImport } = require('./tavern-import/confirm-import');
 
 const importUpload = multer({
@@ -23,7 +31,12 @@ const importUpload = multer({
   fileFilter(_req, file, cb) {
     const originalName = String(file.originalname || '').toLowerCase();
     const mime = String(file.mimetype || '').toLowerCase();
-    if (originalName.endsWith('.json') || originalName.endsWith('.png') || mime === 'application/json' || mime === 'image/png') {
+    if (
+      originalName.endsWith('.json') ||
+      originalName.endsWith('.png') ||
+      mime === 'application/json' ||
+      mime === 'image/png'
+    ) {
       cb(null, true);
       return;
     }
@@ -77,7 +90,8 @@ function parseTavernFile(file) {
   }
   const parsed = normalizeCardPayload(cardJson);
   if (!parsed.name) {
-    parsed.name = originalName.replace(/\.[^.]+$/, '').slice(0, MAX_CHARACTER_FIELD_LENGTH) || '未命名角色';
+    parsed.name =
+      originalName.replace(/\.[^.]+$/, '').slice(0, MAX_CHARACTER_FIELD_LENGTH) || '未命名角色';
     parsed.warnings.push('缺少角色名称，已先使用文件名');
   }
   return parsed;
@@ -87,14 +101,14 @@ async function findPossibleDuplicate(name, adminUserId, fileHash = '') {
   const hash = String(fileHash || '').trim();
   if (hash) {
     const byHash = await query(
-      "SELECT id, name FROM characters WHERE user_id = ? AND source_file_hash = ? ORDER BY id DESC LIMIT 1",
-      [adminUserId, hash],
+      'SELECT id, name FROM characters WHERE user_id = ? AND source_file_hash = ? ORDER BY id DESC LIMIT 1',
+      [adminUserId, hash]
     ).catch(() => []);
     if (byHash[0]) return { ...byHash[0], reason: 'file_hash' };
   }
   const rows = await query(
     'SELECT id, name FROM characters WHERE user_id = ? AND name = ? ORDER BY id DESC LIMIT 1',
-    [adminUserId, name],
+    [adminUserId, name]
   );
   return rows[0] ? { ...rows[0], reason: 'name' } : null;
 }
@@ -103,7 +117,10 @@ async function previewTavernImport(files = [], adminUserId) {
   const list = Array.isArray(files) ? files : [];
   const items = [];
   for (const [index, file] of list.entries()) {
-    const fileHash = crypto.createHash('sha256').update(file.buffer || Buffer.alloc(0)).digest('hex');
+    const fileHash = crypto
+      .createHash('sha256')
+      .update(file.buffer || Buffer.alloc(0))
+      .digest('hex');
     const base = {
       index,
       fileName: String(file.originalname || `file-${index + 1}`),
@@ -131,8 +148,6 @@ async function previewTavernImport(files = [], adminUserId) {
   return items;
 }
 
-
-
 async function listImportBatches(limit = 20) {
   const safeLimit = Math.min(100, Math.max(1, Number(limit || 20)));
   const batches = await query(
@@ -140,16 +155,18 @@ async function listImportBatches(limit = 20) {
      FROM import_batches b
      LEFT JOIN users u ON u.id = b.admin_user_id
      ORDER BY b.id DESC
-     LIMIT ${safeLimit}`,
+     LIMIT ${safeLimit}`
   );
   if (!batches.length) return [];
   const ids = batches.map((batch) => Number(batch.id));
   const rows = await query(
     `SELECT * FROM import_items WHERE batch_id IN (${ids.map(() => '?').join(',')}) ORDER BY id ASC`,
-    ids,
+    ids
   );
   const byBatch = new Map(ids.map((id) => [id, []]));
-  rows.forEach((row) => byBatch.get(Number(row.batch_id))?.push(row));
+  rows.forEach((row) => {
+    byBatch.get(Number(row.batch_id))?.push(row);
+  });
   return batches.map((batch) => ({ ...batch, items: byBatch.get(Number(batch.id)) || [] }));
 }
 

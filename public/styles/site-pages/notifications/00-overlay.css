@@ -7,7 +7,8 @@
   z-index: 1000;
   display: grid;
   place-items: center;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: rgba(0, 0, 0, 0.58);
   opacity: 0;
   pointer-events: none;
@@ -32,7 +33,9 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-2xl);
   background: linear-gradient(180deg, rgba(40, 40, 54, 0.98), rgba(22, 22, 29, 0.98));
-  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
   transform: translateY(12px) scale(0.98);
   transition: transform var(--duration-normal) var(--ease-out);
   overflow: hidden;

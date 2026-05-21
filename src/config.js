@@ -28,11 +28,7 @@ function readBool(name, fallback = false) {
 
 function maskSecret(value, options = {}) {
   const raw = String(value || '');
-  const {
-    keepStart = 3,
-    keepEnd = 2,
-    empty = '',
-  } = options;
+  const { keepStart = 3, keepEnd = 2, empty = '' } = options;
 
   if (!raw) {
     return empty;
@@ -120,4 +116,3 @@ const config = {
 };
 
 module.exports = config;
-

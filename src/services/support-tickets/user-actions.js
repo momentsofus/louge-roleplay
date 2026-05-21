@@ -7,36 +7,58 @@ const { buildCreatePayload } = require('./payloads');
 
 function createSupportTicketUserActions({ ensureSupportTicketSchema, getSupportTicketForUser }) {
   async function createSupportTicket(userId, payload = {}, options = {}) {
-  await ensureSupportTicketSchema();
-  const data = buildCreatePayload(payload, options.currentUrl || '');
-  const ticketCode = buildTicketCode();
-  const result = await withTransaction(async (conn) => {
-    const [ticketResult] = await conn.execute(
-      `INSERT INTO support_tickets (
+    await ensureSupportTicketSchema();
+    const data = buildCreatePayload(payload, options.currentUrl || '');
+    const ticketCode = buildTicketCode();
+    const result = await withTransaction(async (conn) => {
+      const [ticketResult] = await conn.execute(
+        `INSERT INTO support_tickets (
         ticket_code, user_id, title, category, priority, status, contact_method, related_url, request_id, bug_id, bug_occurred_at,
         environment, last_message_at, last_user_message_at, unread_for_admin, reply_count, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, 'pending_admin', ?, ?, ?, ?, ?, ?, ${nowSql()}, ${nowSql()}, 1, 1, ${nowSql()}, ${nowSql()})`,
-      [ticketCode, Number(userId), data.title, data.category, data.priority, data.contactMethod, data.relatedUrl, data.requestId, data.bugId, data.bugOccurredAt, data.environment]
-    );
-    const ticketId = Number(ticketResult.insertId);
-    await conn.execute(
-      `INSERT INTO support_ticket_messages (ticket_id, sender_user_id, message_type, body, metadata_json, created_at)
+        [
+          ticketCode,
+          Number(userId),
+          data.title,
+          data.category,
+          data.priority,
+          data.contactMethod,
+          data.relatedUrl,
+          data.requestId,
+          data.bugId,
+          data.bugOccurredAt,
+          data.environment,
+        ]
+      );
+      const ticketId = Number(ticketResult.insertId);
+      await conn.execute(
+        `INSERT INTO support_ticket_messages (ticket_id, sender_user_id, message_type, body, metadata_json, created_at)
        VALUES (?, ?, 'user_message', ?, ?, ${nowSql()})`,
-      [ticketId, Number(userId), data.body, JSON.stringify({ source: data.bugId ? 'bug_auto_prefill' : 'support_form', bugId: data.bugId || undefined })]
-    );
-    return { ticketId };
-  });
-  return getSupportTicketForUser(userId, result.ticketId);
-}
-
+        [
+          ticketId,
+          Number(userId),
+          data.body,
+          JSON.stringify({
+            source: data.bugId ? 'bug_auto_prefill' : 'support_form',
+            bugId: data.bugId || undefined,
+          }),
+        ]
+      );
+      return { ticketId };
+    });
+    return getSupportTicketForUser(userId, result.ticketId);
+  }
 
   async function addUserSupportTicketMessage(userId, ticketId, bodyValue = '') {
     await ensureSupportTicketSchema();
     const ticket = await getSupportTicketForUser(userId, ticketId);
-    if (!ticket) throw new SupportTicketValidationError('工单不存在或无权访问。', 'SUPPORT_TICKET_NOT_FOUND');
-    if (ticket.status === 'closed') throw new SupportTicketValidationError('工单已关闭，不能继续回复。', 'SUPPORT_TICKET_CLOSED');
+    if (!ticket)
+      throw new SupportTicketValidationError('工单不存在或无权访问。', 'SUPPORT_TICKET_NOT_FOUND');
+    if (ticket.status === 'closed')
+      throw new SupportTicketValidationError('工单已关闭，不能继续回复。', 'SUPPORT_TICKET_CLOSED');
     const body = normalizeString(bodyValue, 8000);
-    if (!body) throw new SupportTicketValidationError('回复内容不能为空。', 'SUPPORT_REPLY_REQUIRED');
+    if (!body)
+      throw new SupportTicketValidationError('回复内容不能为空。', 'SUPPORT_REPLY_REQUIRED');
     await withTransaction(async (conn) => {
       await conn.execute(
         `INSERT INTO support_ticket_messages (ticket_id, sender_user_id, message_type, body, metadata_json, created_at)
@@ -58,7 +80,8 @@ function createSupportTicketUserActions({ ensureSupportTicketSchema, getSupportT
   async function closeSupportTicketByUser(userId, ticketId, payload = {}) {
     await ensureSupportTicketSchema();
     const ticket = await getSupportTicketForUser(userId, ticketId);
-    if (!ticket) throw new SupportTicketValidationError('工单不存在或无权访问。', 'SUPPORT_TICKET_NOT_FOUND');
+    if (!ticket)
+      throw new SupportTicketValidationError('工单不存在或无权访问。', 'SUPPORT_TICKET_NOT_FOUND');
     const rating = Number(payload.rating || payload.satisfactionRating || 0);
     const normalizedRating = Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null;
     const comment = normalizeNullableString(payload.comment || payload.satisfactionComment, 500);

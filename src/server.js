@@ -61,7 +61,7 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
 function buildCspDirectives() {
-  const nonceValue = (req, res) => `'nonce-${res.locals.cspNonce}'`;
+  const nonceValue = (_req, res) => `'nonce-${res.locals.cspNonce}'`;
   let appOrigin = "'self'";
   try {
     appOrigin = config.appUrl ? new URL(config.appUrl).origin : "'self'";
@@ -115,64 +115,71 @@ async function bootstrap() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
 
-  app.use(compression({
-    threshold: 1024,
-    level: 6,
-    filter: (req, res) => {
-      const contentType = String(res.getHeader('Content-Type') || '').toLowerCase();
-      if (contentType.includes('application/x-ndjson')) {
-        return false;
-      }
-      return compression.filter(req, res);
-    },
-  }));
-  app.use('/public', express.static(path.join(__dirname, '..', 'public'), {
-    etag: true,
-    lastModified: true,
-    maxAge: '7d',
-    immutable: true,
-    setHeaders(res, filePath) {
-      if (/[/\\]uploads[/\\]/.test(filePath)) {
-        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
-        return;
-      }
-      if (/\.(?:html?|json|webmanifest)$/i.test(filePath)) {
-        res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
-      }
-    },
-  }));
+  app.use(
+    compression({
+      threshold: 1024,
+      level: 6,
+      filter: (req, res) => {
+        const contentType = String(res.getHeader('Content-Type') || '').toLowerCase();
+        if (contentType.includes('application/x-ndjson')) {
+          return false;
+        }
+        return compression.filter(req, res);
+      },
+    })
+  );
+  app.use(
+    '/public',
+    express.static(path.join(__dirname, '..', 'public'), {
+      etag: true,
+      lastModified: true,
+      maxAge: '7d',
+      immutable: true,
+      setHeaders(res, filePath) {
+        if (/[/\\]uploads[/\\]/.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+          return;
+        }
+        if (/\.(?:html?|json|webmanifest)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+        }
+      },
+    })
+  );
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));
   app.use(express.json({ limit: '256kb' }));
-  app.use(morgan('combined', {
-    stream: {
-      write(line) {
-        appendDailyLog('access', String(line || '').trimEnd());
-        process.stdout.write(line);
+  app.use(
+    morgan('combined', {
+      stream: {
+        write(line) {
+          appendDailyLog('access', String(line || '').trimEnd());
+          process.stdout.write(line);
+        },
       },
-    },
-  }));
+    })
+  );
 
-  const sessionStore = isRedisReal()
-    ? new RedisStore({ client: redisClient })
-    : undefined;
+  const sessionStore = isRedisReal() ? new RedisStore({ client: redisClient }) : undefined;
 
   if (!isRedisReal()) {
     logger.warn('[bootstrap] Session 使用内存存储（重启后登录状态清空，不适合生产）');
   }
 
-  app.use(session({
-    store: sessionStore,
-    secret: config.sessionSecret,
-    resave: false,
-    saveUninitialized: false,
-    name: 'louge.sid',
-    cookie: {
-      httpOnly: true,
-      secure: config.cookieSecure,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: 'lax',
-    },
-  }));
+  app.use(
+    session({
+      store: sessionStore,
+      secret: config.sessionSecret,
+      resave: false,
+      saveUninitialized: false,
+      name: 'louge.sid',
+      cookie: {
+        httpOnly: true,
+        secure: config.cookieSecure,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        sameSite: 'lax',
+      },
+    })
+  );
 
   app.use(requestContext);
   if (config.liveReloadEnabled) {
@@ -180,12 +187,14 @@ async function bootstrap() {
   }
   app.use(csrfProtection);
   app.use(attachI18n);
-  app.use(helmet({
-    contentSecurityPolicy: {
-      useDefaults: false,
-      directives: buildCspDirectives(),
-    },
-  }));
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: buildCspDirectives(),
+      },
+    })
+  );
   registerWebRoutes(app);
   startLiveReloadWatcher();
 

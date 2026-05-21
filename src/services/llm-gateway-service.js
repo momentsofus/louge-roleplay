@@ -4,7 +4,12 @@
  */
 
 const logger = require('../lib/logger');
-const { getActiveSubscriptionForUser, assertUserQuotaAvailable, getSubscriptionModelConfig, buildPlanModelOptions } = require('./plan-service');
+const {
+  getActiveSubscriptionForUser,
+  assertUserQuotaAvailable,
+  getSubscriptionModelConfig,
+  buildPlanModelOptions,
+} = require('./plan-service');
 const { getBillableRequestUnits, getBillableTokenUnits } = require('./model-entitlement-service');
 const { consumeEntitlementsForUsage } = require('./entitlement-ledger-service');
 const { getActiveProvider } = require('./llm-provider-service');
@@ -15,17 +20,34 @@ const {
   estimateTokens,
   estimatePromptTokens,
 } = require('./llm-gateway/content-utils');
-const { DEFAULT_MAX_GLOBAL_CONCURRENCY: MAX_GLOBAL_CONCURRENCY, createPriorityQueue } = require('./llm-gateway/priority-queue');
+const {
+  DEFAULT_MAX_GLOBAL_CONCURRENCY: MAX_GLOBAL_CONCURRENCY,
+  createPriorityQueue,
+} = require('./llm-gateway/priority-queue');
 const { callProvider, callProviderStream } = require('./llm-gateway/provider-client');
-const { buildRuntimeContext, resolveProviderForPlanModel, attachSelectedModel, buildPromptMessages } = require('./llm-gateway/prompt-builder');
+const {
+  buildRuntimeContext,
+  resolveProviderForPlanModel,
+  attachSelectedModel,
+  buildPromptMessages,
+} = require('./llm-gateway/prompt-builder');
 const { createLlmJobFinalizers } = require('./llm-gateway/job-finalizer');
 const { createInputOptimizer } = require('./llm-gateway/optimize-input');
 
 const llmQueue = createPriorityQueue({ maxConcurrency: MAX_GLOBAL_CONCURRENCY, log: logger });
 
-
-
-async function executeLlmRequest({ requestId, userId, conversationId = null, character, messages, userMessage, systemHint = '', promptKind = 'chat', modelMode = 'standard', user = null }) {
+async function executeLlmRequest({
+  requestId,
+  userId,
+  conversationId = null,
+  character,
+  messages,
+  userMessage,
+  systemHint = '',
+  promptKind = 'chat',
+  modelMode = 'standard',
+  user = null,
+}) {
   const subscription = await getActiveSubscriptionForUser(userId);
   if (!subscription) {
     throw new Error('User plan is not configured');
@@ -58,7 +80,8 @@ async function executeLlmRequest({ requestId, userId, conversationId = null, cha
       usage: {
         inputTokens: estimatePromptTokens(fallbackPromptMessages),
         outputTokens: estimateTokens(userMessage || ''),
-        totalTokens: estimatePromptTokens(fallbackPromptMessages) + estimateTokens(userMessage || ''),
+        totalTokens:
+          estimatePromptTokens(fallbackPromptMessages) + estimateTokens(userMessage || ''),
         totalCost: 0,
         latencyMs: 0,
       },
@@ -73,9 +96,17 @@ async function executeLlmRequest({ requestId, userId, conversationId = null, cha
   const providerForRequest = attachSelectedModel(provider, modelConfig);
 
   const runtimeContext = buildRuntimeContext({ user });
-  const promptBuild = await buildPromptMessages({ provider: providerForRequest, character, messages, userMessage, systemHint, runtimeContext });
+  const promptBuild = await buildPromptMessages({
+    provider: providerForRequest,
+    character,
+    messages,
+    userMessage,
+    systemHint,
+    runtimeContext,
+  });
   const promptMessages = promptBuild.promptMessages;
-  const estimatedTokens = estimatePromptTokens(promptMessages) + Number(subscription.max_output_tokens || 0);
+  const estimatedTokens =
+    estimatePromptTokens(promptMessages) + Number(subscription.max_output_tokens || 0);
   const quotaCheck = await assertUserQuotaAvailable(userId, estimatedTokens, modelConfig);
 
   const jobId = await createLlmJob({
@@ -100,7 +131,6 @@ async function executeLlmRequest({ requestId, userId, conversationId = null, cha
   };
 }
 
-
 const { finalizeLlmJobSuccess, finalizeLlmJobFailure } = createLlmJobFinalizers({
   logger,
   updateLlmJob,
@@ -116,71 +146,136 @@ async function executeLlmQueued(requestMeta, runner) {
   if (!prepared.provider) {
     return prepared;
   }
-  const { subscription, provider, modelConfig, modelOptions, promptBuild, promptMessages, jobId } = prepared;
-  return llmQueue.enqueueWithPriority(async () => {
-    const startedAt = new Date();
-    await updateLlmJob(jobId, {
-      providerId: provider.id,
-      status: 'running',
-      startedAt,
-    });
+  const { subscription, provider, modelConfig, modelOptions, promptBuild, promptMessages, jobId } =
+    prepared;
+  return llmQueue.enqueueWithPriority(
+    async () => {
+      const startedAt = new Date();
+      await updateLlmJob(jobId, {
+        providerId: provider.id,
+        status: 'running',
+        startedAt,
+      });
 
-    try {
-      const result = await runner({ provider, promptMessages, subscription, promptBuild });
-      return await finalizeLlmJobSuccess({
-        jobId,
-        startedAt,
-        provider,
-        subscription,
-        requestId: requestMeta.requestId,
-        userId: requestMeta.userId,
-        conversationId: requestMeta.conversationId,
-        promptKind: requestMeta.promptKind,
-        result,
-        modelMode: requestMeta.modelMode,
-        modelConfig,
-        modelOptions,
-        promptBuild,
-      });
-    } catch (error) {
-      await finalizeLlmJobFailure({
-        jobId,
-        startedAt,
-        provider,
-        subscription,
-        requestId: requestMeta.requestId,
-        userId: requestMeta.userId,
-        conversationId: requestMeta.conversationId,
-        promptKind: requestMeta.promptKind,
-        error,
-      });
-      throw error;
-    }
-  }, Number(subscription.priority_weight || 0));
+      try {
+        const result = await runner({ provider, promptMessages, subscription, promptBuild });
+        return await finalizeLlmJobSuccess({
+          jobId,
+          startedAt,
+          provider,
+          subscription,
+          requestId: requestMeta.requestId,
+          userId: requestMeta.userId,
+          conversationId: requestMeta.conversationId,
+          promptKind: requestMeta.promptKind,
+          result,
+          modelMode: requestMeta.modelMode,
+          modelConfig,
+          modelOptions,
+          promptBuild,
+        });
+      } catch (error) {
+        await finalizeLlmJobFailure({
+          jobId,
+          startedAt,
+          provider,
+          subscription,
+          requestId: requestMeta.requestId,
+          userId: requestMeta.userId,
+          conversationId: requestMeta.conversationId,
+          promptKind: requestMeta.promptKind,
+          error,
+        });
+      }
+    },
+    Number(subscription.priority_weight || 0)
+  );
 }
 
 function resolveCallModelMode(provider, modelMode) {
   return provider?.selected_model_key || modelMode;
 }
 
-const { streamOptimizeUserInputViaGateway, optimizeUserInputViaGateway } = createInputOptimizer({ executeLlmQueued, resolveCallModelMode });
+const { streamOptimizeUserInputViaGateway, optimizeUserInputViaGateway } = createInputOptimizer({
+  executeLlmQueued,
+  resolveCallModelMode,
+});
 
-async function generateReplyViaGateway({ requestId, userId, conversationId = null, character, messages, userMessage, systemHint = '', promptKind = 'chat', modelMode = 'standard', signal = null, user = null }) {
+async function generateReplyViaGateway({
+  requestId,
+  userId,
+  conversationId = null,
+  character,
+  messages,
+  userMessage,
+  systemHint = '',
+  promptKind = 'chat',
+  modelMode = 'standard',
+  signal = null,
+  user = null,
+}) {
   const result = await executeLlmQueued(
-    { requestId, userId, conversationId, character, messages, userMessage, systemHint, promptKind, modelMode, user },
-    ({ provider, promptMessages, subscription }) => callProvider(provider, promptMessages, subscription.max_output_tokens || 0, resolveCallModelMode(provider, modelMode), { signal }),
+    {
+      requestId,
+      userId,
+      conversationId,
+      character,
+      messages,
+      userMessage,
+      systemHint,
+      promptKind,
+      modelMode,
+      user,
+    },
+    ({ provider, promptMessages, subscription }) =>
+      callProvider(
+        provider,
+        promptMessages,
+        subscription.max_output_tokens || 0,
+        resolveCallModelMode(provider, modelMode),
+        { signal }
+      )
   );
   return result.content;
 }
 
-async function streamReplyViaGateway({ requestId, userId, conversationId = null, character, messages, userMessage, systemHint = '', promptKind = 'chat', modelMode = 'standard', onDelta = null, signal = null, user = null }) {
+async function streamReplyViaGateway({
+  requestId,
+  userId,
+  conversationId = null,
+  character,
+  messages,
+  userMessage,
+  systemHint = '',
+  promptKind = 'chat',
+  modelMode = 'standard',
+  onDelta = null,
+  signal = null,
+  user = null,
+}) {
   return executeLlmQueued(
-    { requestId, userId, conversationId, character, messages, userMessage, systemHint, promptKind, modelMode, user },
-    ({ provider, promptMessages, subscription }) => callProviderStream(provider, promptMessages, subscription.max_output_tokens || 0, resolveCallModelMode(provider, modelMode), { onDelta, signal }),
+    {
+      requestId,
+      userId,
+      conversationId,
+      character,
+      messages,
+      userMessage,
+      systemHint,
+      promptKind,
+      modelMode,
+      user,
+    },
+    ({ provider, promptMessages, subscription }) =>
+      callProviderStream(
+        provider,
+        promptMessages,
+        subscription.max_output_tokens || 0,
+        resolveCallModelMode(provider, modelMode),
+        { onDelta, signal }
+      )
   );
 }
-
-
 
 async function getChatModelSelector(userId = null) {
   const subscription = userId ? await getActiveSubscriptionForUser(userId) : null;

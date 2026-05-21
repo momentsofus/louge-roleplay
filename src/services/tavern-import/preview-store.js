@@ -18,15 +18,17 @@ async function cleanupExpiredPreviewFiles() {
   try {
     const entries = await fs.readdir(PREVIEW_DIR, { withFileTypes: true });
     const cutoff = Date.now() - PREVIEW_TTL_MS;
-    await Promise.all(entries
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-      .map(async (entry) => {
-        const filePath = path.join(PREVIEW_DIR, entry.name);
-        try {
-          const stat = await fs.stat(filePath);
-          if (stat.mtimeMs < cutoff) await fs.unlink(filePath);
-        } catch (_) {}
-      }));
+    await Promise.all(
+      entries
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+        .map(async (entry) => {
+          const filePath = path.join(PREVIEW_DIR, entry.name);
+          try {
+            const stat = await fs.stat(filePath);
+            if (stat.mtimeMs < cutoff) await fs.unlink(filePath);
+          } catch (_) {}
+        })
+    );
   } catch (_) {}
 }
 
@@ -55,7 +57,9 @@ async function loadImportPreview(token) {
 async function deleteImportPreview(token) {
   const safeToken = String(token || '').trim();
   if (!/^[0-9a-f-]{36}$/i.test(safeToken)) return;
-  try { await fs.unlink(path.join(PREVIEW_DIR, `${safeToken}.json`)); } catch (_) {}
+  try {
+    await fs.unlink(path.join(PREVIEW_DIR, `${safeToken}.json`));
+  } catch (_) {}
 }
 
 async function importPreviewExists(token) {
@@ -68,7 +72,6 @@ async function importPreviewExists(token) {
     return false;
   }
 }
-
 
 module.exports = {
   saveImportPreview,

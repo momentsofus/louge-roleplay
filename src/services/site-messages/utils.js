@@ -1,5 +1,7 @@
 'use strict';
 
+const { redisClient } = require('../../lib/redis');
+
 class SiteMessageValidationError extends Error {
   constructor(message, code = 'SITE_MESSAGE_VALIDATION_ERROR') {
     super(message);
@@ -15,13 +17,21 @@ const VALID_STATUSES = new Set(['any', 'active', 'blocked']);
 const TRUTHY_VALUES = new Set(['1', 'true', 'on', 'yes', 'y']);
 
 function normalizeString(value, maxLength = 255) {
-  return String(value || '').trim().slice(0, maxLength);
+  return String(value || '')
+    .trim()
+    .slice(0, maxLength);
 }
 
 function normalizeBoolean(value) {
   if (typeof value === 'boolean') return value ? 1 : 0;
   if (typeof value === 'number') return value ? 1 : 0;
-  return TRUTHY_VALUES.has(String(value || '').trim().toLowerCase()) ? 1 : 0;
+  return TRUTHY_VALUES.has(
+    String(value || '')
+      .trim()
+      .toLowerCase()
+  )
+    ? 1
+    : 0;
 }
 
 function normalizeChoice(value, allowedSet, fallback) {
@@ -39,12 +49,14 @@ function isDuplicateIndexError(error) {
 
 function isDeadlockOrLockWaitError(error) {
   const message = String(error?.message || '');
-  return error?.code === 'ER_LOCK_DEADLOCK'
-    || error?.errno === 1213
-    || /deadlock found when trying to get lock/i.test(message)
-    || error?.code === 'ER_LOCK_WAIT_TIMEOUT'
-    || error?.errno === 1205
-    || /lock wait timeout exceeded/i.test(message);
+  return (
+    error?.code === 'ER_LOCK_DEADLOCK' ||
+    error?.errno === 1213 ||
+    /deadlock found when trying to get lock/i.test(message) ||
+    error?.code === 'ER_LOCK_WAIT_TIMEOUT' ||
+    error?.errno === 1205 ||
+    /lock wait timeout exceeded/i.test(message)
+  );
 }
 
 function delay(ms) {
@@ -53,15 +65,23 @@ function delay(ms) {
 
 function normalizeUserIdList(value) {
   const source = Array.isArray(value) ? value : String(value || '').split(/[\s,，;；]+/);
-  return Array.from(new Set(source
-    .map((item) => Number(String(item || '').trim()))
-    .filter((item) => Number.isFinite(item) && item > 0)));
+  return Array.from(
+    new Set(
+      source
+        .map((item) => Number(String(item || '').trim()))
+        .filter((item) => Number.isFinite(item) && item > 0)
+    )
+  );
 }
 
 async function invalidateUnreadSiteMessageCountCache(userIds = []) {
-  const ids = Array.from(new Set((Array.isArray(userIds) ? userIds : [userIds])
-    .map((id) => Number(id || 0))
-    .filter((id) => id > 0)));
+  const ids = Array.from(
+    new Set(
+      (Array.isArray(userIds) ? userIds : [userIds])
+        .map((id) => Number(id || 0))
+        .filter((id) => id > 0)
+    )
+  );
   if (!ids.length) return;
   try {
     await redisClient.del(ids.map((id) => `site-message:unread-count:${id}:v1`));
@@ -75,17 +95,30 @@ async function invalidateAllUnreadSiteMessageCountCacheBestEffort() {
 function buildMessagePayload(payload = {}) {
   const title = normalizeString(payload.title, 120);
   const body = normalizeString(payload.body, 6000);
-  if (!title) throw new SiteMessageValidationError('站内信标题不能为空。', 'SITE_MESSAGE_TITLE_REQUIRED');
-  if (!body) throw new SiteMessageValidationError('站内信内容不能为空。', 'SITE_MESSAGE_BODY_REQUIRED');
+  if (!title)
+    throw new SiteMessageValidationError('站内信标题不能为空。', 'SITE_MESSAGE_TITLE_REQUIRED');
+  if (!body)
+    throw new SiteMessageValidationError('站内信内容不能为空。', 'SITE_MESSAGE_BODY_REQUIRED');
 
-  const targetMode = normalizeChoice(payload.targetMode || payload.target_mode, VALID_TARGET_MODES, 'all');
+  const targetMode = normalizeChoice(
+    payload.targetMode || payload.target_mode,
+    VALID_TARGET_MODES,
+    'all'
+  );
   const filterRole = normalizeChoice(payload.filterRole || payload.filter_role, VALID_ROLES, 'any');
-  const filterStatus = normalizeChoice(payload.filterStatus || payload.filter_status, VALID_STATUSES, 'any');
+  const filterStatus = normalizeChoice(
+    payload.filterStatus || payload.filter_status,
+    VALID_STATUSES,
+    'any'
+  );
   const filterPlanCode = normalizeString(payload.filterPlanCode || payload.filter_plan_code, 50);
   const userIds = normalizeUserIdList(payload.userIds || payload.user_ids);
 
   if (targetMode === 'users' && !userIds.length) {
-    throw new SiteMessageValidationError('请至少填写一个用户 ID。', 'SITE_MESSAGE_RECIPIENT_REQUIRED');
+    throw new SiteMessageValidationError(
+      '请至少填写一个用户 ID。',
+      'SITE_MESSAGE_RECIPIENT_REQUIRED'
+    );
   }
 
   return {
@@ -99,7 +132,6 @@ function buildMessagePayload(payload = {}) {
     isImportant: normalizeBoolean(payload.isImportant || payload.is_important),
   };
 }
-
 
 module.exports = {
   SiteMessageValidationError,

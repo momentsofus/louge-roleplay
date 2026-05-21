@@ -65,7 +65,13 @@ function combineReplyContent(content, reasoning) {
 function collectFoldTitles(raw) {
   const folds = [];
   let normalized = String(raw || '').replace(THINK_BLOCK_RE, (_, tagName, inner) => {
-    folds.push({ title: tagName.toLowerCase() === 'think' || tagName.toLowerCase() === 'thinking' ? '思考内容' : `<${tagName}>`, body: String(inner || '').trim() });
+    folds.push({
+      title:
+        tagName.toLowerCase() === 'think' || tagName.toLowerCase() === 'thinking'
+          ? '思考内容'
+          : `<${tagName}>`,
+      body: String(inner || '').trim(),
+    });
     return '';
   });
 
@@ -85,7 +91,10 @@ function collectFoldTitles(raw) {
 
 (function main() {
   const withThink = '你好\n<think>先分析一下</think>\n正式回复';
-  assert(normalizeLooseText(stripThinkTags(withThink)) === '你好\n正式回复', 'stripThinkTags should remove inline think blocks');
+  assert(
+    normalizeLooseText(stripThinkTags(withThink)) === '你好\n正式回复',
+    'stripThinkTags should remove inline think blocks'
+  );
 
   const apiReasoning = extractReasoningText({
     choices: [{ message: { content: '外层正文', reasoning_content: '这是思考' } }],
@@ -98,8 +107,14 @@ function collectFoldTitles(raw) {
 
   const folded = collectFoldTitles('开头<foo>标签内容</foo><thinking>思考片段</thinking>结尾');
   assert(folded.visibleText === '开头结尾', 'collectFoldTitles should keep non-tag visible text');
-  assert(folded.folds.length === 2, 'collectFoldTitles should collect both generic and think folds');
-  assert(folded.folds[0].title === '思考内容' || folded.folds[1].title === '思考内容', 'think fold title should be 思考内容');
+  assert(
+    folded.folds.length === 2,
+    'collectFoldTitles should collect both generic and think folds'
+  );
+  assert(
+    folded.folds[0].title === '思考内容' || folded.folds[1].title === '思考内容',
+    'think fold title should be 思考内容'
+  );
 
   console.log('Think parser test passed.');
 })();

@@ -1,7 +1,7 @@
 'use strict';
 
 async function ensureEntitlementLedgerSchema(connection, helpers = {}) {
-  const { ensureColumn, ensureIndex } = helpers;
+  const { ensureIndex } = helpers;
   console.log('[init-db] 初始化权益账本表...');
   await connection.query(`
     CREATE TABLE IF NOT EXISTS user_plan_instances (
@@ -95,8 +95,16 @@ async function ensureEntitlementLedgerSchema(connection, helpers = {}) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
   if (ensureIndex) {
-    await ensureIndex('user_plan_instances', 'idx_user_plan_instances_user_status', '(user_id, status, starts_at, ends_at)');
-    await ensureIndex('entitlement_accounts', 'idx_entitlement_accounts_user_type', '(user_id, account_type, status, starts_at, ends_at)');
+    await ensureIndex(
+      'user_plan_instances',
+      'idx_user_plan_instances_user_status',
+      '(user_id, status, starts_at, ends_at)'
+    );
+    await ensureIndex(
+      'entitlement_accounts',
+      'idx_entitlement_accounts_user_type',
+      '(user_id, account_type, status, starts_at, ends_at)'
+    );
   }
   await migrateLegacySubscriptionsToEntitlements(connection);
 }
@@ -113,7 +121,16 @@ async function migrateLegacySubscriptionsToEntitlements(connection) {
       `INSERT INTO user_plan_instances (
          user_id, plan_id, instance_type, status, starts_at, ends_at, source_type, source_id, title, metadata_json, created_at, updated_at
        ) VALUES (?, ?, 'base', ?, ?, ?, 'legacy_subscription', ?, ?, ?, NOW(), NOW())`,
-      [sub.user_id, sub.plan_id, sub.status, sub.started_at, sub.ended_at, String(sub.id), sub.plan_name, JSON.stringify({ legacySubscriptionId: sub.id })],
+      [
+        sub.user_id,
+        sub.plan_id,
+        sub.status,
+        sub.started_at,
+        sub.ended_at,
+        String(sub.id),
+        sub.plan_name,
+        JSON.stringify({ legacySubscriptionId: sub.id }),
+      ]
     );
     const instanceId = instanceResult.insertId;
     const createAccount = async (type, amount) => {
@@ -123,18 +140,37 @@ async function migrateLegacySubscriptionsToEntitlements(connection) {
            user_id, plan_instance_id, account_type, scope_key, quota_period, total_amount, used_amount, remaining_amount,
            reset_policy, starts_at, ends_at, status, priority, metadata_json, created_at, updated_at
          ) VALUES (?, ?, ?, 'global', ?, ?, 0, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW())`,
-        [sub.user_id, instanceId, type, sub.quota_period || 'monthly', amount, amount, sub.quota_period === 'lifetime' ? 'none' : sub.quota_period || 'monthly', sub.started_at, sub.ended_at, sub.status === 'active' ? 'active' : 'expired', JSON.stringify({ legacySubscriptionId: sub.id })],
+        [
+          sub.user_id,
+          instanceId,
+          type,
+          sub.quota_period || 'monthly',
+          amount,
+          amount,
+          sub.quota_period === 'lifetime' ? 'none' : sub.quota_period || 'monthly',
+          sub.started_at,
+          sub.ended_at,
+          sub.status === 'active' ? 'active' : 'expired',
+          JSON.stringify({ legacySubscriptionId: sub.id }),
+        ]
       );
       await connection.execute(
         `INSERT INTO entitlement_ledger (user_id, account_id, plan_instance_id, event_type, delta_amount, balance_after, source_type, source_id, metadata_json, created_at)
          VALUES (?, ?, ?, 'grant', ?, ?, 'legacy_subscription', ?, ?, NOW())`,
-        [sub.user_id, accountResult.insertId, instanceId, amount, amount, String(sub.id), JSON.stringify({ legacySubscriptionId: sub.id })],
+        [
+          sub.user_id,
+          accountResult.insertId,
+          instanceId,
+          amount,
+          amount,
+          String(sub.id),
+          JSON.stringify({ legacySubscriptionId: sub.id }),
+        ]
       );
     };
     await createAccount('request', sub.request_quota);
     await createAccount('token', sub.token_quota);
   }
 }
-
 
 module.exports = { ensureEntitlementLedgerSchema, migrateLegacySubscriptionsToEntitlements };

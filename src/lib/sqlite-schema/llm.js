@@ -5,7 +5,6 @@
 
 'use strict';
 
-
 function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
   const columns = db.prepare(`PRAGMA table_info(${tableName})`).all();
   const hasColumn = columns.some((column) => String(column.name || '').trim() === columnName);
@@ -15,7 +14,7 @@ function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
 }
 
 function ensureSqliteLlmSchema(db) {
-// ─── 预设模型表 ───────────────────────────────────────────────────────────────
+  // ─── 预设模型表 ───────────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS preset_models (
       id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,10 +35,14 @@ function ensureSqliteLlmSchema(db) {
   ensureSqliteColumn(db, 'preset_models', 'status', "status TEXT NOT NULL DEFAULT 'active'");
   ensureSqliteColumn(db, 'preset_models', 'sort_order', 'sort_order INTEGER NOT NULL DEFAULT 0');
   ensureSqliteColumn(db, 'preset_models', 'metadata_json', 'metadata_json TEXT NULL');
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_preset_models_provider_model ON preset_models (provider_id, model_id)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_preset_models_status ON preset_models (status, sort_order)');
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_preset_models_provider_model ON preset_models (provider_id, model_id)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_preset_models_status ON preset_models (status, sort_order)'
+  );
 
-// ─── LLM 提供商表 ─────────────────────────────────────────────────────────────
+  // ─── LLM 提供商表 ─────────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS llm_providers (
       id                    INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,17 +69,72 @@ function ensureSqliteLlmSchema(db) {
       updated_at            TEXT NOT NULL
     )
   `);
-  ensureSqliteColumn(db, 'llm_providers', 'standard_model', "standard_model TEXT NOT NULL DEFAULT ''");
-  ensureSqliteColumn(db, 'llm_providers', 'jailbreak_model', "jailbreak_model TEXT NOT NULL DEFAULT ''");
-  ensureSqliteColumn(db, 'llm_providers', 'force_jailbreak_model', "force_jailbreak_model TEXT NOT NULL DEFAULT ''");
-  ensureSqliteColumn(db, 'llm_providers', 'compression_model', "compression_model TEXT NOT NULL DEFAULT ''");
-  ensureSqliteColumn(db, 'llm_providers', 'available_models_json', 'available_models_json TEXT NULL');
-  ensureSqliteColumn(db, 'llm_providers', 'max_context_tokens', 'max_context_tokens INTEGER NOT NULL DEFAULT 81920');
-  ensureSqliteColumn(db, 'llm_providers', 'trim_context_tokens', 'trim_context_tokens INTEGER NOT NULL DEFAULT 61440');
-  ensureSqliteColumn(db, 'llm_providers', 'max_concurrency', 'max_concurrency INTEGER NOT NULL DEFAULT 5');
-  ensureSqliteColumn(db, 'llm_providers', 'timeout_ms', 'timeout_ms INTEGER NOT NULL DEFAULT 60000');
-  ensureSqliteColumn(db, 'llm_providers', 'input_token_price', 'input_token_price REAL NOT NULL DEFAULT 0');
-  ensureSqliteColumn(db, 'llm_providers', 'output_token_price', 'output_token_price REAL NOT NULL DEFAULT 0');
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'standard_model',
+    "standard_model TEXT NOT NULL DEFAULT ''"
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'jailbreak_model',
+    "jailbreak_model TEXT NOT NULL DEFAULT ''"
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'force_jailbreak_model',
+    "force_jailbreak_model TEXT NOT NULL DEFAULT ''"
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'compression_model',
+    "compression_model TEXT NOT NULL DEFAULT ''"
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'available_models_json',
+    'available_models_json TEXT NULL'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'max_context_tokens',
+    'max_context_tokens INTEGER NOT NULL DEFAULT 81920'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'trim_context_tokens',
+    'trim_context_tokens INTEGER NOT NULL DEFAULT 61440'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'max_concurrency',
+    'max_concurrency INTEGER NOT NULL DEFAULT 5'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'timeout_ms',
+    'timeout_ms INTEGER NOT NULL DEFAULT 60000'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'input_token_price',
+    'input_token_price REAL NOT NULL DEFAULT 0'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_providers',
+    'output_token_price',
+    'output_token_price REAL NOT NULL DEFAULT 0'
+  );
   db.exec(`
     UPDATE llm_providers
     SET
@@ -109,7 +167,9 @@ function ensureSqliteLlmSchema(db) {
       updated_at      TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_llm_jobs_status ON llm_jobs (status, priority, created_at)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_llm_jobs_status ON llm_jobs (status, priority, created_at)'
+  );
 
   // ─── LLM 用量日志表 ───────────────────────────────────────────────────────────
   db.exec(`
@@ -137,16 +197,42 @@ function ensureSqliteLlmSchema(db) {
       created_at      TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_llm_usage_logs_user ON llm_usage_logs (user_id, created_at)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_llm_usage_logs_user ON llm_usage_logs (user_id, created_at)'
+  );
   db.exec('CREATE INDEX IF NOT EXISTS idx_llm_usage_logs_request ON llm_usage_logs (request_id)');
   ensureSqliteColumn(db, 'llm_usage_logs', 'model_key', 'model_key TEXT NULL');
   ensureSqliteColumn(db, 'llm_usage_logs', 'model_id', 'model_id TEXT NULL');
-  ensureSqliteColumn(db, 'llm_usage_logs', 'request_multiplier', 'request_multiplier REAL NOT NULL DEFAULT 1');
-  ensureSqliteColumn(db, 'llm_usage_logs', 'token_multiplier', 'token_multiplier REAL NOT NULL DEFAULT 1');
-  ensureSqliteColumn(db, 'llm_usage_logs', 'billable_request_units', 'billable_request_units INTEGER NOT NULL DEFAULT 1');
-  ensureSqliteColumn(db, 'llm_usage_logs', 'billable_tokens', 'billable_tokens INTEGER NOT NULL DEFAULT 0');
-  db.exec("UPDATE llm_usage_logs SET billable_request_units = 1 WHERE billable_request_units <= 0 AND status = 'success'");
-  db.exec("UPDATE llm_usage_logs SET billable_tokens = total_tokens WHERE billable_tokens = 0 AND total_tokens > 0 AND status = 'success'");
+  ensureSqliteColumn(
+    db,
+    'llm_usage_logs',
+    'request_multiplier',
+    'request_multiplier REAL NOT NULL DEFAULT 1'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_usage_logs',
+    'token_multiplier',
+    'token_multiplier REAL NOT NULL DEFAULT 1'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_usage_logs',
+    'billable_request_units',
+    'billable_request_units INTEGER NOT NULL DEFAULT 1'
+  );
+  ensureSqliteColumn(
+    db,
+    'llm_usage_logs',
+    'billable_tokens',
+    'billable_tokens INTEGER NOT NULL DEFAULT 0'
+  );
+  db.exec(
+    "UPDATE llm_usage_logs SET billable_request_units = 1 WHERE billable_request_units <= 0 AND status = 'success'"
+  );
+  db.exec(
+    "UPDATE llm_usage_logs SET billable_tokens = total_tokens WHERE billable_tokens = 0 AND total_tokens > 0 AND status = 'success'"
+  );
 }
 
 module.exports = { ensureSqliteLlmSchema };

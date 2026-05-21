@@ -5,12 +5,20 @@
 
 const { query } = require('../lib/db');
 
-async function createLlmJob({ requestId, userId, conversationId = null, providerId = null, priority = 0, status = 'queued', promptKind = 'chat' }) {
+async function createLlmJob({
+  requestId,
+  userId,
+  conversationId = null,
+  providerId = null,
+  priority = 0,
+  status = 'queued',
+  promptKind = 'chat',
+}) {
   const result = await query(
     `INSERT INTO llm_jobs (
       request_id, user_id, conversation_id, provider_id, priority, status, prompt_kind, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-    [requestId, userId, conversationId, providerId, priority, status, promptKind],
+    [requestId, userId, conversationId, providerId, priority, status, promptKind]
   );
   return result.insertId;
 }
@@ -32,7 +40,7 @@ async function updateLlmJob(jobId, payload) {
       payload.finishedAt || null,
       payload.errorMessage || null,
       jobId,
-    ],
+    ]
   );
 }
 
@@ -83,12 +91,14 @@ async function createUsageLog({
       totalCost,
       latencyMs,
       errorMessage,
-    ],
+    ]
   );
   return result.insertId;
 }
 
-async function recoverInterruptedLlmJobs(reason = 'Job interrupted by application restart before completion') {
+async function recoverInterruptedLlmJobs(
+  reason = 'Job interrupted by application restart before completion'
+) {
   const result = await query(
     `UPDATE llm_jobs
      SET status = 'failed',
@@ -96,7 +106,7 @@ async function recoverInterruptedLlmJobs(reason = 'Job interrupted by applicatio
          error_message = COALESCE(error_message, ?),
          updated_at = NOW()
      WHERE status IN ('queued', 'running')`,
-    [String(reason || '').slice(0, 255)],
+    [String(reason || '').slice(0, 255)]
   );
   return Number(result?.affectedRows || 0);
 }
