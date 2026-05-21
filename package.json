@@ -49,7 +49,11 @@
     "build:js": "node scripts/build-js.js",
     "build": "npm run build:css && npm run build:js",
     "conversation-management:test": "node scripts/test-user-conversation-management.js",
-    "render-pages:test": "node scripts/test-render-pages.js"
+    "render-pages:test": "node scripts/test-render-pages.js",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "check": "biome lint .",
+    "format:check": "biome format ."
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",
@@ -72,6 +76,7 @@
     "redis": "^5.8.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.4.15",
     "nodemon": "^3.1.10"
   }
 }

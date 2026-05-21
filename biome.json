@@ -1,0 +1,91 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.15/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/package-lock.json",
+      "!**/public/styles/site-pages.css",
+      "!**/public/scripts/bundles",
+      "!**/public/uploads",
+      "!**/data",
+      "!**/logs",
+      "!**/backups",
+      "!**/coverage",
+      "!**/public/vendor",
+      "!**/public/js/generated"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "es5"
+    }
+  },
+  "json": {
+    "formatter": {
+      "enabled": true,
+      "trailingCommas": "none"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedFunctionParameters": "error"
+      },
+      "suspicious": {
+        "noDuplicateObjectKeys": "error",
+        "noAssignInExpressions": "error",
+        "noPrototypeBuiltins": "error",
+        "noDebugger": "error",
+        "useIterableCallbackReturn": "error",
+        "noRedundantUseStrict": "off",
+        "noControlCharactersInRegex": "off",
+        "noShorthandPropertyOverrides": "error"
+      },
+      "complexity": {
+        "useOptionalChain": "error",
+        "useArrowFunction": "off",
+        "noImportantStyles": "off"
+      },
+      "style": {
+        "useConst": "error",
+        "useNodejsImportProtocol": "off",
+        "useTemplate": "off",
+        "noDescendingSpecificity": "off"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "warn",
+        "noGlobalEval": "error",
+        "noSecrets": "off"
+      },
+      "performance": {
+        "noAccumulatingSpread": "warn",
+        "noDelete": "error",
+        "noReExportAll": "warn"
+      }
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}
