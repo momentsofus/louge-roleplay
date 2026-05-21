@@ -48,7 +48,6 @@ function extractBugContextHints(matchedEntries, bugId) {
 
   matchedEntries.forEach((entry) => {
     const lowSignal = isLowSignalContextEntry(entry);
-    const requestPathForHint = extractRequestPathFromMessage(entry.message);
     if (!lowSignal && entry.meta?.ip) ips.add(String(entry.meta.ip));
     if (entry.meta?.userId) userIds.add(String(entry.meta.userId));
     if (entry.timestamp && !Number.isNaN(entry.timestamp.getTime())) timestamps.push(entry.timestamp.getTime());

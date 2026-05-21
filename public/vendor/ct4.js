@@ -1,4 +1,4 @@
-"v1.0.0 Captcha4 Inc.";
+/* v1.0.0 Captcha4 Inc. */
 
 (function (window) {
     "use strict";
@@ -175,7 +175,7 @@ var loadScript = function (url, cb, timeout) {
     script.async = true;
 
     // 对geetest的静态资源添加 crossOrigin
-    if ( /static\.geetest\.com/g.test(url)) {
+    if ( /^https?:\/\/static\.geetest\.com(?:\/|$)/.test(url)) {
         script.crossOrigin = "anonymous";
     }
 
@@ -333,8 +333,8 @@ var reportError = function (config, url) {
         challenge: config.challenge,
         exception_url: url,
         error_code: config.error_code
-    }, function (err) {})
-}
+    }, function (err) { void err; });
+};
 
 var throwError = function (errorType, config, errObj) {
     var errors = {

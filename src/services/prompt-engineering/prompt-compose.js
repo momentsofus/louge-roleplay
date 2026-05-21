@@ -15,7 +15,7 @@ function safeParseJson(value, fallback = []) {
     return fallback;
   }
 
-  if (Array.isArray(value) || (typeof value === 'object' && value !== null)) {
+  if (Array.isArray(value) || typeof value === 'object') {
     return value;
   }
 

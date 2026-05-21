@@ -82,6 +82,10 @@ function registerAuthRegisterRoutes(app, ctx) {
         );
       }
 
+      if (!/^[\w\u4e00-\u9fa5.-]{1,50}$/u.test(username)) {
+        return renderRegisterError('用户名包含不允许的字符。', 'USERNAME_INVALID_CHARS');
+      }
+
       const existingUser = await findUserByUsername(username);
       if (existingUser) {
         return renderRegisterError('用户名已存在。', 'USERNAME_ALREADY_EXISTS');
@@ -93,6 +97,9 @@ function registerAuthRegisterRoutes(app, ctx) {
       if (countryType === 'domestic') {
         if (!phone || !isDomesticPhone(phone)) {
           return renderRegisterError('国内用户必须填写正确手机号。', 'DOMESTIC_PHONE_INVALID');
+        }
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+          return renderRegisterError('手机号格式不正确。', 'DOMESTIC_PHONE_INVALID');
         }
         if (await findUserByPhone(phone)) {
           return renderRegisterError('手机号已被注册。', 'PHONE_ALREADY_EXISTS');

@@ -74,16 +74,22 @@ function registerAuthSessionRoutes(app, ctx) {
         ...buildLoginLogMeta(req, { login }),
         userId: user.id,
       });
-      req.session.user = {
-        id: user.id,
-        publicId: user.public_id || null,
-        username: user.username,
-        role: user.role || 'user',
-        status: user.status || 'active',
-        show_nsfw: Number(user.show_nsfw || 0),
-        reply_length_preference: user.reply_length_preference || 'medium',
-        chat_visible_message_count: Number(user.chat_visible_message_count || 8) || 8,
-      };
+      await new Promise((resolve, reject) => {
+        req.session.regenerate((err) => {
+          if (err) return reject(err);
+          req.session.user = {
+            id: user.id,
+            publicId: user.public_id || null,
+            username: user.username,
+            role: user.role || 'user',
+            status: user.status || 'active',
+            show_nsfw: Number(user.show_nsfw || 0),
+            reply_length_preference: user.reply_length_preference || 'medium',
+            chat_visible_message_count: Number(user.chat_visible_message_count || 8) || 8,
+          };
+          resolve();
+        });
+      });
       return res.redirect('/dashboard');
     } catch (error) {
       logger.error('Login request failed', {
@@ -96,7 +102,10 @@ function registerAuthSessionRoutes(app, ctx) {
   });
 
   app.post('/logout', (req, res) => {
-    req.session.destroy(() => res.redirect('/'));
+    req.session.destroy(() => {
+      res.clearCookie('louge.sid');
+      res.redirect('/');
+    });
   });
 }
 

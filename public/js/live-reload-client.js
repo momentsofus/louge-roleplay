@@ -18,7 +18,7 @@
       return parsed.toString();
     } catch (_) {
       const sep = String(url || '').includes('?') ? '&' : '?';
-      return `${url}${sep}v=${encodeURIComponent(version || String(Date.now()))}`;
+      return `${url}${sep}v=${encodeURIComponent(version)}`;
     }
   }
 

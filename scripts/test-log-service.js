@@ -10,9 +10,14 @@ const { appendDailyLog, getLocalDateKey, listLogEntries } = require('../src/serv
 
 function removeSyntheticLogLine(bugId) {
   const logPath = path.join(process.cwd(), 'logs', `app-error-${getLocalDateKey()}.log`);
-  if (!fs.existsSync(logPath)) return;
-  const lines = fs
-    .readFileSync(logPath, 'utf8')
+  let rawLog = '';
+  try {
+    rawLog = fs.readFileSync(logPath, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  const lines = rawLog
     .split('\n')
     .filter((line) => line && !line.includes(bugId));
   fs.writeFileSync(logPath, `${lines.join('\n')}${lines.length ? '\n' : ''}`, 'utf8');

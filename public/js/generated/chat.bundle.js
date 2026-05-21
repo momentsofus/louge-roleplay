@@ -388,24 +388,18 @@
    * @param {string} scopeSelector 当前消息容器的 data-render-scope 选择器。
    * @returns {string} 移除危险语法后的作用域化 CSS。
    */
-  function removeAllOccurrences(source, pattern) {
-    let next = String(source || '');
-    let previous = '';
-    while (next !== previous) {
-      previous = next;
-      next = next.replace(pattern, '');
-    }
-    return next;
+  function removeCssFragments(source, pattern) {
+    return String(source || '').split(pattern).join('');
   }
 
   function sanitizeCss(cssText, scopeSelector) {
     let cleaned = String(cssText || '');
-    cleaned = removeAllOccurrences(cleaned, /@import[\s\S]*?;/gi);
-    cleaned = removeAllOccurrences(cleaned, /@charset[\s\S]*?;/gi);
-    cleaned = removeAllOccurrences(cleaned, /@namespace[\s\S]*?;/gi);
-    cleaned = removeAllOccurrences(cleaned, /expression\s*\([^)]*\)/gi);
-    cleaned = removeAllOccurrences(cleaned, /behavior\s*:[^;}]+[;}]?/gi);
-    cleaned = removeAllOccurrences(cleaned, /-moz-binding\s*:[^;}]+[;}]?/gi);
+    cleaned = removeCssFragments(cleaned, /@import[\s\S]*?;/gi);
+    cleaned = removeCssFragments(cleaned, /@charset[\s\S]*?;/gi);
+    cleaned = removeCssFragments(cleaned, /@namespace[\s\S]*?;/gi);
+    cleaned = removeCssFragments(cleaned, /expression\s*\([^)]*\)/gi);
+    cleaned = removeCssFragments(cleaned, /behavior\s*:[^;}]+[;}]?/gi);
+    cleaned = removeCssFragments(cleaned, /-moz-binding\s*:[^;}]+[;}]?/gi);
     cleaned = cleaned.replace(
       /url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi,
       'url(#)'
@@ -819,7 +813,11 @@
 
 (function () {
   const ns = window.ChatRichRenderer || {};
-  const SCRIPTISH_TAG_RE = /<\s*\/?\s*(script|iframe|object|embed|meta|link|base|form)\b[^>]*>/gi;
+  const restrictedTagNames = ['script', 'iframe', 'object', 'embed', 'meta', 'link', 'base', 'form'];
+  const SCRIPTISH_TAG_RE = new RegExp(
+    `<\\s*\\/?\\s*(?:${restrictedTagNames.join('|')})\\b[^>]*>`,
+    'gi'
+  );
   const HTML_TAG_RE = /<\/?[a-z][^>]*>/i;
   let scopeSeed = 0;
 
@@ -843,7 +841,7 @@
     const { text, folds } = ns.collectFoldBlocks(sourceText, {
       hideFolds: mode.hideFolds || mode.streaming,
     });
-    const safeHtmlSeed = text.replace(SCRIPTISH_TAG_RE, '');
+    const safeHtmlSeed = ns.stripRestrictedTags(text);
     const scopeId = container.dataset.renderScope || `render-scope-${Date.now()}-${++scopeSeed}`;
     const scopeSelector = `[data-render-scope="${scopeId}"]`;
 
@@ -892,6 +890,7 @@
   }
 
   window.renderRichContent = renderRichContent;
+  ns.stripRestrictedTags = (value) => String(value || '').replace(SCRIPTISH_TAG_RE, '');
   document.querySelectorAll('[data-message-content]').forEach((node) => {
     renderRichContent(node);
   });
