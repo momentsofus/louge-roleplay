@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --ignore-scripts
       - name: Verify Biome is configured before running it
         run: node scripts/ci/check-biome-presence.js
       - name: Run Biome
@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --ignore-scripts
       - run: npm run i18n:check
       - run: npm run version:check
       - run: npm run test:think
@@ -54,7 +54,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --ignore-scripts
       - run: npm run build
       - name: Ensure generated asset build completed
         run: test -s public/styles/site-pages.css && test -s public/js/generated/admin.bundle.js && test -s public/js/generated/chat.bundle.js && test -s public/js/generated/notification.bundle.js

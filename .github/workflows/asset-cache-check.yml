@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --ignore-scripts
       - run: npm run build
       - run: node scripts/ci/check-static-assets.js
       - name: Ensure generated asset build completed
