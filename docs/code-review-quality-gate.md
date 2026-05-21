@@ -16,7 +16,7 @@
 ## GitHub Actions
 
 - `PR Quality`：Biome 变更文件门禁、i18n/version/render 静态检查、静态构建。
-- `Security`：项目安全审计报告、npm critical audit、dependency review、gitleaks、CodeQL。
+- `Security`：dependency review 与 CodeQL。仓库级 Secret Scanning 由 GitHub 配置负责，避免在本静态 workflow 中引入需要许可证或 Docker 的第三方扫描器。
 - `Static Asset Cache Check`：检查静态资源入口、`assetUrl()` 使用和构建结果存在。
 - `Static Package Check`：纯静态 pack dry-run 检查，不启动服务、不访问上游。
 - `Risk Report`：生成并评论 PR 风险报告。
@@ -29,7 +29,7 @@
 - 不在 Action 中调用真实 AI Provider、短信、支付或其他外部业务上游。
 - `pack` 检查只做 dry-run 和文件清单审查。
 - Biome 门禁先检查 Biome 是否存在，再只检查相对 `origin/master` 的变更文件，避免历史基线一次性压垮 PR。
-- 项目自定义 `security:audit` 当前作为报告型步骤运行；`npm audit --audit-level=critical` 仍是硬阻断。
+- 项目自定义 `security:audit` 与 `npm audit` 可在本地或后续专用安全流水线中运行；本轮 GitHub Actions 先保持无安装、无服务器、无上游调用的静态门禁。
 
 ## 后续收敛建议
 
