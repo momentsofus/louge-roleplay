@@ -3,6 +3,8 @@
  * @description 个人资料维护路由，支持用户名、邮箱、手机和密码变更。
  */
 
+const { profileUpdateRateLimit } = require('../../../middleware/request-rate-limits');
+
 function registerAuthProfileRoutes(app, ctx) {
   const {
     requireAuth,
@@ -57,7 +59,7 @@ function registerAuthProfileRoutes(app, ctx) {
     }
   });
 
-  app.post('/profile', requireAuth, async (req, res, next) => {
+  app.post('/profile', requireAuth, profileUpdateRateLimit, async (req, res, next) => {
     try {
       const action = String(req.body.action || '').trim();
       const userId = req.session.user.id;
