@@ -31,9 +31,11 @@ npm ci
 cp .env.example .env
 # 编辑 .env：DATABASE_URL / REDIS_URL / SESSION_SECRET / APP_URL / TRUST_PROXY / COOKIE_SECURE
 npm run build
+npm run render-pages:test
 npm run db:init
 npm run health:check
 npm run smoke:test
+npm run version:check
 ```
 
 生产 `.env` 最小基线见 `docs/ENVIRONMENT.md`。
@@ -53,6 +55,7 @@ journalctl -u ai-roleplay-site.service -f
 ```bash
 npm run health:check
 npm run smoke:test
+npm run version:check
 curl -fsS https://aicafe.momentsofus.cn/healthz
 ```
 
@@ -90,10 +93,12 @@ git switch master
 git pull --ff-only origin master
 npm ci
 npm run build
+npm run render-pages:test
 npm run db:init
 systemctl restart ai-roleplay-site.service
 npm run health:check
 npm run smoke:test
+npm run version:check
 ```
 
 ## 回滚
@@ -115,6 +120,7 @@ npm run health:check
 
 ```bash
 npm run security:audit
+npm run render-pages:test
 npm run health:check
 npm run version:check
 ```

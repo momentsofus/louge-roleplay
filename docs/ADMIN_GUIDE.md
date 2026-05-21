@@ -122,9 +122,9 @@ npm run health:check
 
 入口：`/admin/logs`
 
-支持：日期、等级、文件报错、错误类型、函数名、分页。
+支持：日期、等级、文件报错、错误类型、函数名、BUG ID 上下文和分页。
 
-排障优先用 requestId：
+排障优先用 requestId；用户工单带 BUG ID 时可直接在后台日志页搜索 `BUG-YYYYMMDD-XXXX`：
 
 ```bash
 grep '<requestId>' logs/app-*.log logs/app-error-*.log

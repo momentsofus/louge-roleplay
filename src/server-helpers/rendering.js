@@ -144,7 +144,14 @@ async function renderPage(res, view, params = {}) {
   return new Promise((resolve) => {
     res.render(view, { ...params, viewModel, navigation, assetUrl, assetVersion }, (viewError, html) => {
       if (viewError) {
-        logger.error('[renderPage] View 渲染失败', { view, error: viewError.message });
+        logger.error('[renderPage] View 渲染失败', {
+          view,
+          error: viewError.message,
+          errorName: viewError.name,
+          stack: viewError.stack,
+          userId: res.locals.currentUser?.id || null,
+          path: res.req?.originalUrl || res.req?.url || '',
+        });
         res.status(500).type('text').send(t('页面渲染失败，请稍后重试。'));
         resolve();
         return;

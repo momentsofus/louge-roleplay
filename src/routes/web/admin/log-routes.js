@@ -6,10 +6,11 @@
 const { buildPageUrl } = require('./admin-route-utils');
 
 function registerAdminLogRoutes(app, ctx) {
-  const { requireAdmin, listLogEntries, renderPage, parseIntegerField } = ctx;
+  const { requireAdmin, listLogEntries, renderPage, parseIntegerField, logger } = ctx;
 
   app.get('/admin/logs', requireAdmin, async (req, res, next) => {
     try {
+      const startedAt = Date.now();
       const logResult = listLogEntries({
         date: req.query.date,
         level: req.query.level,
@@ -19,6 +20,19 @@ function registerAdminLogRoutes(app, ctx) {
         q: req.query.q,
         page: parseIntegerField(req.query.page, { fieldLabel: '页码', defaultValue: 1, min: 1 }),
         pageSize: parseIntegerField(req.query.pageSize, { fieldLabel: '分页大小', defaultValue: 50, min: 1 }),
+      });
+
+      logger?.debug?.('[admin-log-routes] 日志查询完成', {
+        adminUserId: req.session?.user?.id || null,
+        date: logResult.filters.date || 'all',
+        level: logResult.filters.level || 'all',
+        file: logResult.filters.file || 'all',
+        hasQuery: Boolean(logResult.filters.q),
+        scannedFileCount: logResult.scannedFiles.length,
+        matchedEntryCount: logResult.total,
+        page: logResult.page,
+        pageSize: logResult.pageSize,
+        elapsedMs: Date.now() - startedAt,
       });
 
       renderPage(res, 'admin-logs', {

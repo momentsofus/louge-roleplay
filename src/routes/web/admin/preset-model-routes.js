@@ -50,6 +50,9 @@ function registerAdminPresetModelRoutes(app, ctx) {
       });
       return res.redirect('/admin/models');
     } catch (error) {
+      if (error.message === 'PRESET_MODEL_DUPLICATE_PROVIDER_MODEL') {
+        return renderValidationMessage(res, '这个 Provider 下已经有相同模型 ID 的预设。请直接编辑已有预设，或先改成另一个模型 ID。');
+      }
       if (isValidationError(error) || String(error.message || '').startsWith('PRESET_MODEL_')) {
         return renderValidationMessage(res, '预设模型配置无效：请确认 Provider、模型 ID、前台显示名都已填写，且不要重复添加同一 Provider 下的同一模型。');
       }
@@ -71,6 +74,9 @@ function registerAdminPresetModelRoutes(app, ctx) {
       });
       return res.redirect('/admin/models');
     } catch (error) {
+      if (error.message === 'PRESET_MODEL_DUPLICATE_PROVIDER_MODEL') {
+        return renderValidationMessage(res, '这个 Provider 下已经有相同模型 ID 的预设，不能保存成重复项。请换一个模型 ID，或编辑已有那条预设。');
+      }
       if (isValidationError(error) || String(error.message || '').startsWith('PRESET_MODEL_')) {
         return renderValidationMessage(res, '预设模型配置无效：请确认字段完整，且不要和已有预设重复。');
       }

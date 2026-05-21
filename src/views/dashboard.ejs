@@ -38,16 +38,16 @@
   Object.assign(locals, { characterList, conversationList, hasSubscription, subscriptionDescription, hasQuota, entitlements, entitlementInstances, entitlementAccounts, entitlementModels, baseInstance, addonInstances, hasMultipleInstances, isAdmin, isActive, publicId, vm, safeNum, formatNum, publicCharacterCount, privateCharacterCount, requestQuotaTotal, tokenQuotaTotal, requestUsagePercent, tokenUsagePercent, recentConversations, latestConversation, accountInitial, unreadSiteMessages, unreadSupportTickets });%>
 
 <div class="dashboard-shell">
-  <%- include("partials/dashboard/hero.ejs") %>
+  <%- include("partials/dashboard/hero.ejs", { latestConversation, unreadSiteMessages, unreadSupportTickets, accountInitial, publicId, isActive, isAdmin }) %>
 
-  <%- include("partials/dashboard/commands.ejs") %>
+  <%- include("partials/dashboard/commands.ejs", { latestConversation, isAdmin }) %>
 
-  <%- include("partials/dashboard/stats.ejs") %>
+  <%- include("partials/dashboard/stats.ejs", { latestConversation, characterList, conversationList, publicCharacterCount, privateCharacterCount, requestUsagePercent, tokenUsagePercent, unreadSiteMessages, unreadSupportTickets, hasSubscription, subscription, subscriptionDescription, entitlementInstances, hasQuota, quota, formatNum }) %>
 
   <section class="dashboard-grid">
-    <%- include("partials/dashboard/main-content.ejs") %>
+    <%- include("partials/dashboard/main-content.ejs", { latestConversation, recentConversations, characterList, conversationList, hasSubscription, subscriptionDescription, hasQuota, entitlementInstances, entitlementAccounts, entitlementModels, baseInstance, addonInstances, hasMultipleInstances, formatNum, safeNum, requestQuotaTotal, tokenQuotaTotal }) %>
 
-    <%- include("partials/dashboard/side-content.ejs") %>
+    <%- include("partials/dashboard/side-content.ejs", { latestConversation, accountInitial, publicId, isActive, isAdmin, user, hasSubscription, subscription, subscriptionDescription, hasQuota, quota, entitlementInstances, entitlementModels, hasMultipleInstances, formatNum, requestQuotaTotal, tokenQuotaTotal, requestUsagePercent, tokenUsagePercent, unreadSiteMessages, unreadSupportTickets }) %>
   </section>
 </div>
 <script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/quota-bars.js') %>"></script>
