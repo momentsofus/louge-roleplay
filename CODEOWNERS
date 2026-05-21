@@ -1,0 +1,11 @@
+# Default ownership for all project files.
+* @XueJourney
+
+# Risk-sensitive areas should always get owner attention.
+/.github/ @XueJourney
+/scripts/ci/ @XueJourney
+/src/db/ @XueJourney
+/src/middleware/ @XueJourney
+/src/routes/ @XueJourney
+/public/styles/ @XueJourney
+/public/js/ @XueJourney
