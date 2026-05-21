@@ -30,7 +30,11 @@ function ok(message) {
 
 function maybeExec(command, args) {
   try {
-    return execFileSync(command, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync(command, args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
   } catch (_) {
     return '';
   }
@@ -39,7 +43,8 @@ function maybeExec(command, args) {
 const pkg = readJson(packagePath);
 const lock = fs.existsSync(lockPath) ? readJson(lockPath) : null;
 const version = String(pkg.version || '').trim();
-const semverPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const semverPattern =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 if (semverPattern.test(version)) ok(`package.json version ${version}`);
 else fail(`package.json version is not valid SemVer: ${version || '<empty>'}`);
@@ -48,9 +53,13 @@ if (lock) {
   if (lock.version === version) ok('package-lock.json root version matches package.json');
   else fail(`package-lock.json version ${lock.version} does not match package.json ${version}`);
 
-  const rootPackage = lock.packages && lock.packages[''];
-  if (!rootPackage || rootPackage.version === version) ok('package-lock packages[""] version matches package.json');
-  else fail(`package-lock packages[""] version ${rootPackage.version} does not match package.json ${version}`);
+  const rootPackage = lock.packages?.[''];
+  if (!rootPackage || rootPackage.version === version)
+    ok('package-lock packages[""] version matches package.json');
+  else
+    fail(
+      `package-lock packages[""] version ${rootPackage.version} does not match package.json ${version}`
+    );
 } else {
   fail('package-lock.json missing');
 }

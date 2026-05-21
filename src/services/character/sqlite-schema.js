@@ -25,13 +25,19 @@ async function ensureSqliteCharacterSchema() {
       if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
     });
   }
-  await query('ALTER TABLE users ADD COLUMN show_nsfw INTEGER NOT NULL DEFAULT 0').catch((error) => {
+  await query('ALTER TABLE users ADD COLUMN show_nsfw INTEGER NOT NULL DEFAULT 0').catch(
+    (error) => {
+      if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
+    }
+  );
+  await query(
+    "ALTER TABLE users ADD COLUMN reply_length_preference TEXT NOT NULL DEFAULT 'medium'"
+  ).catch((error) => {
     if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
   });
-  await query("ALTER TABLE users ADD COLUMN reply_length_preference TEXT NOT NULL DEFAULT 'medium'").catch((error) => {
-    if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
-  });
-  await query('ALTER TABLE users ADD COLUMN chat_visible_message_count INTEGER NOT NULL DEFAULT 8').catch((error) => {
+  await query(
+    'ALTER TABLE users ADD COLUMN chat_visible_message_count INTEGER NOT NULL DEFAULT 8'
+  ).catch((error) => {
     if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
   });
   await query(`CREATE TABLE IF NOT EXISTS tags (
@@ -48,10 +54,18 @@ async function ensureSqliteCharacterSchema() {
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`);
-  await query('CREATE INDEX IF NOT EXISTS idx_characters_public_nsfw ON characters (visibility, status, is_nsfw, id)');
-  await query('CREATE INDEX IF NOT EXISTS idx_characters_public_heat ON characters (visibility, status, is_nsfw, like_count, comment_count, usage_count, id)');
-  await query('CREATE INDEX IF NOT EXISTS idx_characters_user_status ON characters (user_id, status, id)');
-  await query('CREATE INDEX IF NOT EXISTS idx_characters_source_file_hash ON characters (source_file_hash)');
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_characters_public_nsfw ON characters (visibility, status, is_nsfw, id)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_characters_public_heat ON characters (visibility, status, is_nsfw, like_count, comment_count, usage_count, id)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_characters_user_status ON characters (user_id, status, id)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_characters_source_file_hash ON characters (source_file_hash)'
+  );
   await query('CREATE UNIQUE INDEX IF NOT EXISTS uniq_tags_slug ON tags (slug)');
   await query(`CREATE TABLE IF NOT EXISTS character_tags (
     character_id INTEGER NOT NULL,
@@ -59,7 +73,9 @@ async function ensureSqliteCharacterSchema() {
     created_at TEXT NOT NULL,
     PRIMARY KEY (character_id, tag_id)
   )`);
-  await query('CREATE INDEX IF NOT EXISTS idx_character_tags_tag ON character_tags (tag_id, character_id)');
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_character_tags_tag ON character_tags (tag_id, character_id)'
+  );
   await query(`CREATE TABLE IF NOT EXISTS import_batches (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     admin_user_id INTEGER NULL,
@@ -85,6 +101,5 @@ async function ensureSqliteCharacterSchema() {
     created_at TEXT NOT NULL
   )`);
 }
-
 
 module.exports = { ensureSqliteCharacterSchema };

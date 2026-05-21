@@ -49,7 +49,9 @@
       syncDefaultValue();
     }
 
-    providerSelect?.addEventListener('change', () => filterOptionsByProvider(providerSelect, modelSelect));
+    providerSelect?.addEventListener('change', () =>
+      filterOptionsByProvider(providerSelect, modelSelect)
+    );
     presetSelect?.addEventListener('change', applyPresetPreview);
     keyInput?.addEventListener('input', syncDefaultValue);
 
@@ -58,8 +60,15 @@
       if (list && list.querySelectorAll('.plan-model-row').length <= 1) {
         row.querySelectorAll('input, select').forEach((field) => {
           if (field.type === 'radio') field.checked = true;
-          else if (field.name === 'planModelRequestMultiplier' || field.name === 'planModelTokenMultiplier') field.value = '1';
-          else if (field.tagName === 'SELECT') field.selectedIndex = field.querySelector('option[value]:not([value=""])') ? Array.from(field.options).findIndex((option) => option.value) : 0;
+          else if (
+            field.name === 'planModelRequestMultiplier' ||
+            field.name === 'planModelTokenMultiplier'
+          )
+            field.value = '1';
+          else if (field.tagName === 'SELECT')
+            field.selectedIndex = field.querySelector('option[value]:not([value=""])')
+              ? Array.from(field.options).findIndex((option) => option.value)
+              : 0;
           else field.value = '';
         });
         syncDefaultValue();
@@ -87,8 +96,10 @@
     const tokenField = group.querySelector('[data-token-quota-field]');
     function apply() {
       const mode = select.value;
-      if (requestField) requestField.style.display = mode === 'per_request' || mode === 'hybrid' ? '' : 'none';
-      if (tokenField) tokenField.style.display = mode === 'per_token' || mode === 'hybrid' ? '' : 'none';
+      if (requestField)
+        requestField.style.display = mode === 'per_request' || mode === 'hybrid' ? '' : 'none';
+      if (tokenField)
+        tokenField.style.display = mode === 'per_token' || mode === 'hybrid' ? '' : 'none';
     }
     select.addEventListener('change', apply);
     apply();
@@ -118,4 +129,4 @@
     providerSelect.addEventListener('change', applyPresetModelFilter);
     applyPresetModelFilter();
   });
-}());
+})();

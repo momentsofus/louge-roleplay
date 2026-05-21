@@ -8,7 +8,7 @@ async function mysqlColumnExists(tableName, columnName) {
     `SELECT COUNT(*) AS count
      FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
-    [tableName, columnName],
+    [tableName, columnName]
   );
   return Number(rows[0]?.count || 0) > 0;
 }
@@ -18,7 +18,7 @@ async function mysqlIndexExists(tableName, indexName) {
     `SELECT COUNT(*) AS count
      FROM information_schema.STATISTICS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?`,
-    [tableName, indexName],
+    [tableName, indexName]
   );
   return Number(rows[0]?.count || 0) > 0;
 }
@@ -34,31 +34,67 @@ async function ensureMysqlIndex(tableName, indexName, columnsSql) {
 }
 
 async function ensureMysqlCharacterSchema() {
-  await query(`ALTER TABLE \`characters\` MODIFY COLUMN \`name\` VARCHAR(${MAX_CHARACTER_FIELD_LENGTH}) NOT NULL`);
-  await query(`ALTER TABLE \`characters\` MODIFY COLUMN \`summary\` VARCHAR(${MAX_CHARACTER_FIELD_LENGTH}) NOT NULL`);
+  await query(
+    `ALTER TABLE \`characters\` MODIFY COLUMN \`name\` VARCHAR(${MAX_CHARACTER_FIELD_LENGTH}) NOT NULL`
+  );
+  await query(
+    `ALTER TABLE \`characters\` MODIFY COLUMN \`summary\` VARCHAR(${MAX_CHARACTER_FIELD_LENGTH}) NOT NULL`
+  );
   await query('ALTER TABLE `characters` MODIFY COLUMN `personality` TEXT NULL');
   await query('ALTER TABLE `characters` MODIFY COLUMN `first_message` TEXT NULL');
-  await ensureMysqlColumn('characters', 'avatar_image_path', '`avatar_image_path` VARCHAR(500) NULL');
-  await ensureMysqlColumn('characters', 'background_image_path', '`background_image_path` VARCHAR(500) NULL');
+  await ensureMysqlColumn(
+    'characters',
+    'avatar_image_path',
+    '`avatar_image_path` VARCHAR(500) NULL'
+  );
+  await ensureMysqlColumn(
+    'characters',
+    'background_image_path',
+    '`background_image_path` VARCHAR(500) NULL'
+  );
   await ensureMysqlColumn('characters', 'is_nsfw', '`is_nsfw` TINYINT(1) NOT NULL DEFAULT 0');
   await ensureMysqlColumn('characters', 'source_type', '`source_type` VARCHAR(40) NULL');
   await ensureMysqlColumn('characters', 'source_format', '`source_format` VARCHAR(80) NULL');
   await ensureMysqlColumn('characters', 'source_file_name', '`source_file_name` VARCHAR(255) NULL');
   await ensureMysqlColumn('characters', 'source_file_hash', '`source_file_hash` VARCHAR(64) NULL');
   await ensureMysqlColumn('characters', 'source_card_json', '`source_card_json` JSON NULL');
-  await ensureMysqlColumn('characters', 'imported_world_book_json', '`imported_world_book_json` JSON NULL');
-  await ensureMysqlColumn('characters', 'flattened_world_book_text', '`flattened_world_book_text` LONGTEXT NULL');
+  await ensureMysqlColumn(
+    'characters',
+    'imported_world_book_json',
+    '`imported_world_book_json` JSON NULL'
+  );
+  await ensureMysqlColumn(
+    'characters',
+    'flattened_world_book_text',
+    '`flattened_world_book_text` LONGTEXT NULL'
+  );
   await ensureMysqlColumn('characters', 'import_batch_id', '`import_batch_id` BIGINT NULL');
   await ensureMysqlColumn('characters', 'like_count', '`like_count` INT NOT NULL DEFAULT 0');
   await ensureMysqlColumn('characters', 'comment_count', '`comment_count` INT NOT NULL DEFAULT 0');
   await ensureMysqlColumn('characters', 'usage_count', '`usage_count` INT NOT NULL DEFAULT 0');
-  await ensureMysqlIndex('characters', 'idx_characters_public_nsfw', '(`visibility`, `status`, `is_nsfw`, `id`)');
-  await ensureMysqlIndex('characters', 'idx_characters_public_heat', '(`visibility`, `status`, `is_nsfw`, `like_count`, `comment_count`, `usage_count`, `id`)');
+  await ensureMysqlIndex(
+    'characters',
+    'idx_characters_public_nsfw',
+    '(`visibility`, `status`, `is_nsfw`, `id`)'
+  );
+  await ensureMysqlIndex(
+    'characters',
+    'idx_characters_public_heat',
+    '(`visibility`, `status`, `is_nsfw`, `like_count`, `comment_count`, `usage_count`, `id`)'
+  );
   await ensureMysqlIndex('characters', 'idx_characters_user_status', '(`user_id`, `status`, `id`)');
   await ensureMysqlIndex('characters', 'idx_characters_source_file_hash', '(`source_file_hash`)');
   await ensureMysqlColumn('users', 'show_nsfw', '`show_nsfw` TINYINT(1) NOT NULL DEFAULT 0');
-  await ensureMysqlColumn('users', 'reply_length_preference', "`reply_length_preference` ENUM('low','medium','high') NOT NULL DEFAULT 'medium'");
-  await ensureMysqlColumn('users', 'chat_visible_message_count', '`chat_visible_message_count` INT NOT NULL DEFAULT 8');
+  await ensureMysqlColumn(
+    'users',
+    'reply_length_preference',
+    "`reply_length_preference` ENUM('low','medium','high') NOT NULL DEFAULT 'medium'"
+  );
+  await ensureMysqlColumn(
+    'users',
+    'chat_visible_message_count',
+    '`chat_visible_message_count` INT NOT NULL DEFAULT 8'
+  );
   await query(`CREATE TABLE IF NOT EXISTS tags (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(32) NOT NULL,
@@ -108,6 +144,5 @@ async function ensureMysqlCharacterSchema() {
     INDEX idx_import_items_batch (batch_id, id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
-
 
 module.exports = { ensureMysqlCharacterSchema };

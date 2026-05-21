@@ -7,7 +7,10 @@ const logger = require('../../lib/logger');
 
 const DEFAULT_MAX_GLOBAL_CONCURRENCY = 5;
 
-function createPriorityQueue({ maxConcurrency = DEFAULT_MAX_GLOBAL_CONCURRENCY, log = logger } = {}) {
+function createPriorityQueue({
+  maxConcurrency = DEFAULT_MAX_GLOBAL_CONCURRENCY,
+  log = logger,
+} = {}) {
   let activeCount = 0;
   const pendingQueue = [];
 

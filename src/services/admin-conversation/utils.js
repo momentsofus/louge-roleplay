@@ -14,7 +14,9 @@ function normalizePositiveInteger(value, fallback = 0) {
 }
 
 function trimPreview(value = '', maxLength = 180) {
-  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  const text = String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
@@ -62,7 +64,6 @@ function buildConversationWhere(filters = {}) {
     normalized: { userId, characterId, date, status },
   };
 }
-
 
 module.exports = {
   DEFAULT_PAGE_SIZE,

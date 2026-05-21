@@ -24,7 +24,7 @@ async function insertLedger(conn, payload = {}) {
       payload.operatorAdminId || null,
       payload.note || null,
       jsonStringify(payload.metadata || {}),
-    ],
+    ]
   );
   return result.insertId;
 }
@@ -50,7 +50,7 @@ async function createAccount(conn, payload = {}) {
       payload.endsAt || null,
       payload.priority || 0,
       jsonStringify(payload.metadata || {}),
-    ],
+    ]
   );
   const accountId = result.insertId;
   await insertLedger(conn, {
@@ -90,10 +90,9 @@ async function createPlanInstance(conn, payload = {}) {
       payload.note || null,
       jsonStringify(payload.metadata || {}),
       payload.createdByAdminId || null,
-    ],
+    ]
   );
   return result.insertId;
 }
-
 
 module.exports = { insertLedger, createAccount, createPlanInstance };

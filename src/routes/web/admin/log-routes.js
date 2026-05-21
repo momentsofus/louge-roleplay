@@ -19,7 +19,11 @@ function registerAdminLogRoutes(app, ctx) {
         functionName: req.query.functionName,
         q: req.query.q,
         page: parseIntegerField(req.query.page, { fieldLabel: '页码', defaultValue: 1, min: 1 }),
-        pageSize: parseIntegerField(req.query.pageSize, { fieldLabel: '分页大小', defaultValue: 50, min: 1 }),
+        pageSize: parseIntegerField(req.query.pageSize, {
+          fieldLabel: '分页大小',
+          defaultValue: 50,
+          min: 1,
+        }),
       });
 
       logger?.debug?.('[admin-log-routes] 日志查询完成', {
@@ -38,7 +42,8 @@ function registerAdminLogRoutes(app, ctx) {
       renderPage(res, 'admin-logs', {
         title: '日志查询',
         logResult,
-        buildPageUrl: (targetPage) => buildPageUrl('/admin/logs', logResult.filters, targetPage, logResult.pageSize),
+        buildPageUrl: (targetPage) =>
+          buildPageUrl('/admin/logs', logResult.filters, targetPage, logResult.pageSize),
       });
     } catch (error) {
       next(error);

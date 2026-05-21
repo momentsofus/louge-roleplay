@@ -6,7 +6,7 @@
 (function () {
   const data = document.getElementById('app-bootstrap-data');
   let payload = {};
-  if (data && data.textContent) {
+  if (data?.textContent) {
     try {
       payload = JSON.parse(data.textContent);
     } catch (_) {
@@ -20,4 +20,4 @@
   window.AI_ROLEPLAY_SUPPORT_TICKETS = payload.supportTickets || { unreadCount: 0 };
   window.AI_ROLEPLAY_CURRENT_USER = payload.currentUser || null;
   window.AI_ROLEPLAY_CSRF_TOKEN = payload.csrfToken || '';
-}());
+})();

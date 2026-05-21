@@ -21,11 +21,15 @@ function normalizeVisibilityFilter(value) {
 }
 
 function normalizeKeyword(value) {
-  return String(value || '').trim().slice(0, 120);
+  return String(value || '')
+    .trim()
+    .slice(0, 120);
 }
 
 function trimPreview(value = '', maxLength = 180) {
-  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  const text = String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
@@ -68,7 +72,6 @@ function buildCharacterWhere(filters = {}) {
     normalized: { userId, keyword, status, visibility },
   };
 }
-
 
 module.exports = {
   DEFAULT_PAGE_SIZE,

@@ -14,7 +14,7 @@ function registerAuthSessionRoutes(app, ctx) {
     buildLoginLogMeta,
   } = ctx;
 
-  app.get('/login', (req, res) => renderPage(res, 'login', { title: '登录' }));
+  app.get('/login', (_req, res) => renderPage(res, 'login', { title: '登录' }));
   app.post('/login', async (req, res, next) => {
     try {
       const login = String(req.body.login || '').trim();
@@ -23,7 +23,10 @@ function registerAuthSessionRoutes(app, ctx) {
       const limited = await hitLimit(`rate:login:${ip}`, 60, 20);
       if (limited) {
         logger.warn('Login rate limited', buildLoginLogMeta(req, { login }));
-        return renderPage(res, 'message', { title: '提示', message: '登录请求太频繁，请稍后再试。' });
+        return renderPage(res, 'message', {
+          title: '提示',
+          message: '登录请求太频繁，请稍后再试。',
+        });
       }
       if (!login || !password) {
         logger.warn('Login validation failed', {
@@ -49,7 +52,10 @@ function registerAuthSessionRoutes(app, ctx) {
           status: user.status,
           reason: 'USER_BLOCKED',
         });
-        return renderPage(res, 'message', { title: '提示', message: '这个账号已被禁用，请联系管理员。' });
+        return renderPage(res, 'message', {
+          title: '提示',
+          message: '这个账号已被禁用，请联系管理员。',
+        });
       }
 
       const isValidPassword = await verifyPassword(password, user.password_hash);
@@ -66,7 +72,16 @@ function registerAuthSessionRoutes(app, ctx) {
         ...buildLoginLogMeta(req, { login }),
         userId: user.id,
       });
-      req.session.user = { id: user.id, publicId: user.public_id || null, username: user.username, role: user.role || 'user', status: user.status || 'active', show_nsfw: Number(user.show_nsfw || 0), reply_length_preference: user.reply_length_preference || 'medium', chat_visible_message_count: Number(user.chat_visible_message_count || 8) || 8 };
+      req.session.user = {
+        id: user.id,
+        publicId: user.public_id || null,
+        username: user.username,
+        role: user.role || 'user',
+        status: user.status || 'active',
+        show_nsfw: Number(user.show_nsfw || 0),
+        reply_length_preference: user.reply_length_preference || 'medium',
+        chat_visible_message_count: Number(user.chat_visible_message_count || 8) || 8,
+      };
       return res.redirect('/dashboard');
     } catch (error) {
       logger.error('Login request failed', {
@@ -81,7 +96,6 @@ function registerAuthSessionRoutes(app, ctx) {
   app.post('/logout', (req, res) => {
     req.session.destroy(() => res.redirect('/'));
   });
-
 }
 
 module.exports = { registerAuthSessionRoutes };

@@ -29,7 +29,7 @@ async function listConversationFilterOptions() {
        JOIN conversations c ON c.user_id = u.id
        GROUP BY u.id, u.username, u.nickname
        ORDER BY MAX(c.updated_at) DESC, u.id DESC
-       LIMIT 300`,
+       LIMIT 300`
     ),
     query(
       `SELECT ch.id, ch.name, COUNT(c.id) AS conversation_count
@@ -37,7 +37,7 @@ async function listConversationFilterOptions() {
        JOIN conversations c ON c.character_id = ch.id
        GROUP BY ch.id, ch.name
        ORDER BY MAX(c.updated_at) DESC, ch.id DESC
-       LIMIT 300`,
+       LIMIT 300`
     ),
   ]);
 
@@ -67,7 +67,7 @@ async function getConversationFilterStats(options = {}) {
      JOIN users u ON u.id = c.user_id
      JOIN characters ch ON ch.id = c.character_id
      ${whereSql}`,
-    params,
+    params
   );
   const row = rows[0] || {};
   return {
@@ -79,7 +79,10 @@ async function getConversationFilterStats(options = {}) {
 }
 
 async function listAdminConversations(options = {}) {
-  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE)));
+  const pageSize = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE))
+  );
   const requestedPage = Math.max(1, Number(options.page || 1));
   const { whereSql, params, normalized } = buildConversationWhere(options);
 
@@ -89,7 +92,7 @@ async function listAdminConversations(options = {}) {
      JOIN users u ON u.id = c.user_id
      JOIN characters ch ON ch.id = c.character_id
      ${whereSql}`,
-    params,
+    params
   );
   const total = Number(countRows[0]?.total || 0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -126,7 +129,7 @@ async function listAdminConversations(options = {}) {
      ${whereSql}
      ORDER BY c.updated_at DESC, c.id DESC
      LIMIT ${limit} OFFSET ${skip}`,
-    params,
+    params
   );
 
   const [filterOptions, stats] = await Promise.all([
@@ -160,14 +163,12 @@ async function listAdminConversations(options = {}) {
   };
 }
 
-
-
 async function restoreConversation(conversationId) {
   const id = normalizePositiveInteger(conversationId);
   if (!id) return false;
   const result = await query(
     "UPDATE conversations SET status = 'active', deleted_at = NULL, updated_at = NOW() WHERE id = ? AND status = 'deleted'",
-    [id],
+    [id]
   );
   if (Number(result.affectedRows || 0) > 0) {
     await invalidateConversationCache(id);
@@ -179,7 +180,10 @@ async function restoreConversation(conversationId) {
 async function permanentlyDeleteConversation(conversationId) {
   const id = normalizePositiveInteger(conversationId);
   if (!id) return false;
-  const rows = await query("SELECT id FROM conversations WHERE id = ? AND status = 'deleted' LIMIT 1", [id]);
+  const rows = await query(
+    "SELECT id FROM conversations WHERE id = ? AND status = 'deleted' LIMIT 1",
+    [id]
+  );
   if (!rows.length) return false;
   await query('DELETE FROM messages WHERE conversation_id = ?', [id]);
   const result = await query("DELETE FROM conversations WHERE id = ? AND status = 'deleted'", [id]);
@@ -192,8 +196,8 @@ async function restoreMessage(conversationId, messageId) {
   const message = normalizePositiveInteger(messageId);
   if (!conversation || !message) return false;
   const result = await query(
-    "UPDATE messages SET deleted_at = NULL WHERE id = ? AND conversation_id = ? AND deleted_at IS NOT NULL",
-    [message, conversation],
+    'UPDATE messages SET deleted_at = NULL WHERE id = ? AND conversation_id = ? AND deleted_at IS NOT NULL',
+    [message, conversation]
   );
   if (Number(result.affectedRows || 0) > 0) {
     await invalidateConversationCache(conversation);
@@ -208,7 +212,7 @@ async function permanentlyDeleteMessage(conversationId, messageId) {
   if (!conversation || !message) return false;
   const childRows = await query(
     'SELECT COUNT(*) AS childCount FROM messages WHERE conversation_id = ? AND parent_message_id = ?',
-    [conversation, message],
+    [conversation, message]
   );
   if (Number(childRows[0]?.childCount || 0) > 0) {
     const error = new Error('MESSAGE_HAS_CHILDREN');
@@ -216,7 +220,10 @@ async function permanentlyDeleteMessage(conversationId, messageId) {
     error.childMessageCount = Number(childRows[0]?.childCount || 0);
     throw error;
   }
-  const result = await query("DELETE FROM messages WHERE id = ? AND conversation_id = ? AND deleted_at IS NOT NULL", [message, conversation]);
+  const result = await query(
+    'DELETE FROM messages WHERE id = ? AND conversation_id = ? AND deleted_at IS NOT NULL',
+    [message, conversation]
+  );
   if (Number(result.affectedRows || 0) > 0) {
     await invalidateConversationCache(conversation);
     return true;

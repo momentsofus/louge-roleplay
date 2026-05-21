@@ -27,7 +27,7 @@ async function listCharacterFilterUsers() {
      JOIN characters c ON c.user_id = u.id
      GROUP BY u.id, u.username, u.nickname
      ORDER BY MAX(c.updated_at) DESC, u.id DESC
-     LIMIT 300`,
+     LIMIT 300`
   );
 
   return users.map((user) => ({
@@ -50,7 +50,7 @@ async function getCharacterFilterStats(options = {}) {
      FROM characters c
      JOIN users u ON u.id = c.user_id
      ${whereSql}`,
-    params,
+    params
   );
   const row = rows[0] || {};
   return {
@@ -64,7 +64,10 @@ async function getCharacterFilterStats(options = {}) {
 }
 
 async function listAdminCharacters(options = {}) {
-  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE)));
+  const pageSize = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE))
+  );
   const requestedPage = Math.max(1, Number(options.page || 1));
   const { whereSql, params, normalized } = buildCharacterWhere(options);
 
@@ -73,7 +76,7 @@ async function listAdminCharacters(options = {}) {
      FROM characters c
      JOIN users u ON u.id = c.user_id
      ${whereSql}`,
-    params,
+    params
   );
   const total = Number(countRows[0]?.total || 0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -106,7 +109,7 @@ async function listAdminCharacters(options = {}) {
      ${whereSql}
      ORDER BY c.updated_at DESC, c.id DESC
      LIMIT ${Number(pageSize)} OFFSET ${Number(offset)}`,
-    params,
+    params
   );
 
   const [filterUsers, stats] = await Promise.all([
@@ -144,7 +147,6 @@ async function listAdminCharacters(options = {}) {
   };
 }
 
-
 async function getAdminCharacterById(characterId) {
   const id = normalizePositiveInteger(characterId);
   if (!id) return null;
@@ -154,7 +156,7 @@ async function getAdminCharacterById(characterId) {
      JOIN users u ON u.id = c.user_id
      WHERE c.id = ?
      LIMIT 1`,
-    [id],
+    [id]
   );
   return rows[0] || null;
 }
@@ -165,7 +167,10 @@ async function updateAdminCharacterStatus(characterId, status) {
   if (!id || !VALID_STATUSES.has(normalizedStatus)) {
     return false;
   }
-  const result = await query('UPDATE characters SET status = ?, updated_at = NOW() WHERE id = ?', [normalizedStatus, id]);
+  const result = await query('UPDATE characters SET status = ?, updated_at = NOW() WHERE id = ?', [
+    normalizedStatus,
+    id,
+  ]);
   if (Number(result.affectedRows || 0) > 0) {
     await invalidatePublicCharacterCache('admin-character-status-updated');
     return true;
@@ -180,7 +185,10 @@ async function deleteAdminCharacter(characterId) {
   let imagePaths = { avatarImagePath: null, backgroundImagePath: null };
 
   const result = await withTransaction(async (conn) => {
-    const [characterRows] = await conn.execute('SELECT id, avatar_image_path, background_image_path FROM characters WHERE id = ? LIMIT 1', [id]);
+    const [characterRows] = await conn.execute(
+      'SELECT id, avatar_image_path, background_image_path FROM characters WHERE id = ? LIMIT 1',
+      [id]
+    );
     if (!characterRows.length) {
       return { deleted: false, reason: 'not-found' };
     }
@@ -190,14 +198,28 @@ async function deleteAdminCharacter(characterId) {
       backgroundImagePath: characterRows[0].background_image_path || null,
     };
 
-    const [conversationRows] = await conn.execute('SELECT id FROM conversations WHERE character_id = ?', [id]);
-    const conversationIds = conversationRows.map((row) => Number(row.id)).filter((value) => value > 0);
+    const [conversationRows] = await conn.execute(
+      'SELECT id FROM conversations WHERE character_id = ?',
+      [id]
+    );
+    const conversationIds = conversationRows
+      .map((row) => Number(row.id))
+      .filter((value) => value > 0);
 
     if (conversationIds.length) {
       const placeholders = conversationIds.map(() => '?').join(',');
-      await conn.execute(`DELETE FROM messages WHERE conversation_id IN (${placeholders})`, conversationIds);
-      await conn.execute(`DELETE FROM llm_usage_logs WHERE conversation_id IN (${placeholders})`, conversationIds);
-      await conn.execute(`DELETE FROM conversations WHERE id IN (${placeholders})`, conversationIds);
+      await conn.execute(
+        `DELETE FROM messages WHERE conversation_id IN (${placeholders})`,
+        conversationIds
+      );
+      await conn.execute(
+        `DELETE FROM llm_usage_logs WHERE conversation_id IN (${placeholders})`,
+        conversationIds
+      );
+      await conn.execute(
+        `DELETE FROM conversations WHERE id IN (${placeholders})`,
+        conversationIds
+      );
     }
 
     await conn.execute('DELETE FROM character_likes WHERE character_id = ?', [id]);
@@ -229,7 +251,7 @@ async function ensureCharactersStatusEnumSupportsBlocked() {
     `ALTER TABLE \`characters\`
      MODIFY COLUMN \`status\`
        ENUM('draft','published','blocked')
-       NOT NULL DEFAULT 'published'`,
+       NOT NULL DEFAULT 'published'`
   );
   return true;
 }

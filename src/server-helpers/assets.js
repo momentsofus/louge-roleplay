@@ -20,7 +20,7 @@ function normalizeAssetPath(assetPath = '') {
 
 function canUseFileFingerprint(assetPath = '') {
   const normalizedPath = normalizeAssetPath(assetPath);
-  if (!normalizedPath || !normalizedPath.startsWith('/public/')) return false;
+  if (!normalizedPath?.startsWith('/public/')) return false;
   if (normalizedPath.includes('\0') || normalizedPath.includes('..')) return false;
   return true;
 }
@@ -45,7 +45,11 @@ function assetVersion(assetPath = '') {
 
   // 开发热更新客户端需要跟随 live reload 服务的即时版本，其他资源优先使用显式 ASSET_VERSION，未配置则按文件指纹自动失效缓存。
   if (normalizedPath === '/public/js/live-reload-client.js' && config.liveReloadEnabled) {
-    return require('../services/live-reload-service').getClientAssetVersion() || config.assetVersion || PACKAGE_VERSION;
+    return (
+      require('../services/live-reload-service').getClientAssetVersion() ||
+      config.assetVersion ||
+      PACKAGE_VERSION
+    );
   }
 
   if (config.assetVersion) return config.assetVersion;
@@ -59,7 +63,8 @@ function assetVersion(assetPath = '') {
 function assetUrl(assetPath = '') {
   const normalizedPath = normalizeAssetPath(assetPath);
   if (!normalizedPath) return '';
-  if (/^(?:https?:)?\/\//i.test(normalizedPath) || normalizedPath.startsWith('data:')) return normalizedPath;
+  if (/^(?:https?:)?\/\//i.test(normalizedPath) || normalizedPath.startsWith('data:'))
+    return normalizedPath;
 
   const version = assetVersion(normalizedPath);
   if (!version) return normalizedPath;

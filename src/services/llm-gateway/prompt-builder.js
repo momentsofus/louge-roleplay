@@ -1,7 +1,13 @@
 'use strict';
 
 const { getProviderById } = require('../llm-provider-service');
-const { listPromptBlocks, buildCharacterPromptItems, composeSystemPrompt, applyRuntimeTemplateToCharacter, formatRuntimeTime } = require('../prompt-engineering-service');
+const {
+  listPromptBlocks,
+  buildCharacterPromptItems,
+  composeSystemPrompt,
+  applyRuntimeTemplateToCharacter,
+  formatRuntimeTime,
+} = require('../prompt-engineering-service');
 const { callProvider } = require('./provider-client');
 const {
   normalizeMessageRole,
@@ -16,7 +22,9 @@ function buildRuntimeContext({ user = null, now = new Date() } = {}) {
   return {
     user: username,
     username,
-    replyLengthPreference: String(user?.reply_length_preference || user?.replyLengthPreference || 'medium').trim() || 'medium',
+    replyLengthPreference:
+      String(user?.reply_length_preference || user?.replyLengthPreference || 'medium').trim() ||
+      'medium',
     now,
     timeZone: 'Asia/Hong_Kong',
     time: formatRuntimeTime(now, { timeZone: 'Asia/Hong_Kong' }),
@@ -52,15 +60,18 @@ async function summarizeDiscardedMessages(provider, discardedMessages = []) {
     return '';
   }
 
-  const transcript = buildSummaryTranscript(discardedMessages.map((message) => ({
-    sender_type: message.role === 'user' ? 'user' : 'character',
-    content: message.content,
-  })));
+  const transcript = buildSummaryTranscript(
+    discardedMessages.map((message) => ({
+      sender_type: message.role === 'user' ? 'user' : 'character',
+      content: message.content,
+    }))
+  );
 
   const compressionPrompt = [
     {
       role: 'system',
-      content: '请压缩总结被舍弃的历史对话，保留人物关系、事件进展、关键约定、情绪状态与未完成事项。输出简洁中文摘要，不要解释。',
+      content:
+        '请压缩总结被舍弃的历史对话，保留人物关系、事件进展、关键约定、情绪状态与未完成事项。输出简洁中文摘要，不要解释。',
     },
     {
       role: 'user',
@@ -72,7 +83,14 @@ async function summarizeDiscardedMessages(provider, discardedMessages = []) {
   return String(result.content || '').trim();
 }
 
-async function buildPromptMessages({ provider, character, messages, userMessage, systemHint = '', runtimeContext = {} }) {
+async function buildPromptMessages({
+  provider,
+  character,
+  messages,
+  userMessage,
+  systemHint = '',
+  runtimeContext = {},
+}) {
   const promptBlocks = await listPromptBlocks({ enabledOnly: true });
   const runtimeCharacter = applyRuntimeTemplateToCharacter(character, runtimeContext);
   const systemPrompt = composeSystemPrompt({
@@ -101,7 +119,9 @@ async function buildPromptMessages({ provider, character, messages, userMessage,
       content: systemPrompt,
     },
     ...historyPromptMessages,
-    ...(shouldAppendUserMessage(messages, userMessage) ? [{ role: 'user', content: normalizedUserMessage }] : []),
+    ...(shouldAppendUserMessage(messages, userMessage)
+      ? [{ role: 'user', content: normalizedUserMessage }]
+      : []),
   ];
 
   const trimmed = trimMessagesForContext(initialMessages, provider);
@@ -135,5 +155,9 @@ async function buildPromptMessages({ provider, character, messages, userMessage,
   };
 }
 
-
-module.exports = { buildRuntimeContext, resolveProviderForPlanModel, attachSelectedModel, buildPromptMessages };
+module.exports = {
+  buildRuntimeContext,
+  resolveProviderForPlanModel,
+  attachSelectedModel,
+  buildPromptMessages,
+};

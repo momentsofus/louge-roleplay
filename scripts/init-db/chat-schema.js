@@ -22,20 +22,44 @@ async function ensureChatSchema(connection, helpers) {
       CONSTRAINT fk_conversations_character FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  await ensureColumn('conversations', 'parent_conversation_id',   'parent_conversation_id BIGINT NULL');
-  await ensureColumn('conversations', 'branched_from_message_id', 'branched_from_message_id BIGINT NULL');
-  await ensureColumn('conversations', 'current_message_id',       'current_message_id BIGINT NULL');
-  await ensureColumn('conversations', 'selected_model_mode',      "selected_model_mode VARCHAR(64) NOT NULL DEFAULT 'standard'");
+  await ensureColumn(
+    'conversations',
+    'parent_conversation_id',
+    'parent_conversation_id BIGINT NULL'
+  );
+  await ensureColumn(
+    'conversations',
+    'branched_from_message_id',
+    'branched_from_message_id BIGINT NULL'
+  );
+  await ensureColumn('conversations', 'current_message_id', 'current_message_id BIGINT NULL');
+  await ensureColumn(
+    'conversations',
+    'selected_model_mode',
+    "selected_model_mode VARCHAR(64) NOT NULL DEFAULT 'standard'"
+  );
   await connection.query(`
     ALTER TABLE \`conversations\`
     MODIFY COLUMN \`selected_model_mode\` VARCHAR(64) NOT NULL DEFAULT 'standard'
   `);
-  await ensureColumn('conversations', 'deleted_at',               'deleted_at DATETIME NULL');
-  await ensureIndex('conversations', 'idx_conversations_parent',         '(parent_conversation_id)');
-  await ensureIndex('conversations', 'idx_conversations_user_status_updated', '(user_id, status, updated_at, id)');
-  await ensureIndex('conversations', 'idx_conversations_character_status', '(character_id, status, id)');
-  await ensureIndex('conversations', 'idx_conversations_branch_message', '(branched_from_message_id)');
-  await ensureIndex('conversations', 'idx_conversations_current_message','(current_message_id)');
+  await ensureColumn('conversations', 'deleted_at', 'deleted_at DATETIME NULL');
+  await ensureIndex('conversations', 'idx_conversations_parent', '(parent_conversation_id)');
+  await ensureIndex(
+    'conversations',
+    'idx_conversations_user_status_updated',
+    '(user_id, status, updated_at, id)'
+  );
+  await ensureIndex(
+    'conversations',
+    'idx_conversations_character_status',
+    '(character_id, status, id)'
+  );
+  await ensureIndex(
+    'conversations',
+    'idx_conversations_branch_message',
+    '(branched_from_message_id)'
+  );
+  await ensureIndex('conversations', 'idx_conversations_current_message', '(current_message_id)');
 
   console.log('[init-db] 初始化 messages 表...');
   await connection.query(`
@@ -57,16 +81,27 @@ async function ensureChatSchema(connection, helpers) {
       INDEX idx_messages_conversation_sequence (conversation_id, sequence_no)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  await ensureColumn('messages', 'parent_message_id',      'parent_message_id BIGINT NULL');
+  await ensureColumn('messages', 'parent_message_id', 'parent_message_id BIGINT NULL');
   await ensureColumn('messages', 'branch_from_message_id', 'branch_from_message_id BIGINT NULL');
   await ensureColumn('messages', 'edited_from_message_id', 'edited_from_message_id BIGINT NULL');
-  await ensureColumn('messages', 'prompt_kind',
-    "prompt_kind ENUM('normal','regenerate','branch','edit','optimized','replay','conversation-start','first-message') NOT NULL DEFAULT 'normal'");
+  await ensureColumn(
+    'messages',
+    'prompt_kind',
+    "prompt_kind ENUM('normal','regenerate','branch','edit','optimized','replay','conversation-start','first-message') NOT NULL DEFAULT 'normal'"
+  );
   await ensureColumn('messages', 'metadata_json', 'metadata_json JSON NULL');
   await ensureColumn('messages', 'deleted_at', 'deleted_at DATETIME NULL');
-  await ensureIndex('messages', 'idx_messages_parent',      '(parent_message_id)');
-  await ensureIndex('messages', 'idx_messages_conversation_deleted_id', '(conversation_id, deleted_at, id)');
-  await ensureIndex('messages', 'idx_messages_conversation_deleted_sequence', '(conversation_id, deleted_at, sequence_no, id)');
+  await ensureIndex('messages', 'idx_messages_parent', '(parent_message_id)');
+  await ensureIndex(
+    'messages',
+    'idx_messages_conversation_deleted_id',
+    '(conversation_id, deleted_at, id)'
+  );
+  await ensureIndex(
+    'messages',
+    'idx_messages_conversation_deleted_sequence',
+    '(conversation_id, deleted_at, sequence_no, id)'
+  );
   await ensureIndex('messages', 'idx_messages_branch_from', '(branch_from_message_id)');
   await ensureIndex('messages', 'idx_messages_edited_from', '(edited_from_message_id)');
   await connection.query(`
@@ -77,6 +112,5 @@ async function ensureChatSchema(connection, helpers) {
   `);
   console.log('[init-db]   ~ messages.prompt_kind ENUM 已确认完整');
 }
-
 
 module.exports = { ensureChatSchema };

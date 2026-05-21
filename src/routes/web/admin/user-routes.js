@@ -26,12 +26,9 @@ function registerAdminUserRoutes(app, ctx) {
     parseIntegerField,
   } = ctx;
 
-  app.get('/admin/users', requireAdmin, async (req, res, next) => {
+  app.get('/admin/users', requireAdmin, async (_req, res, next) => {
     try {
-      const [users, plans] = await Promise.all([
-        listUsersWithPlans(),
-        listPlans(),
-      ]);
+      const [users, plans] = await Promise.all([listUsersWithPlans(), listPlans()]);
       renderPage(res, 'admin-users', {
         title: '用户管理 · 管理员后台',
         users,
@@ -49,7 +46,11 @@ function registerAdminUserRoutes(app, ctx) {
       const [user, plans, entitlements] = await Promise.all([
         findUserById(userId),
         listPlans(),
-        listUserEntitlementDetails(userId).catch(() => ({ instances: [], accounts: [], ledger: [] })),
+        listUserEntitlementDetails(userId).catch(() => ({
+          instances: [],
+          accounts: [],
+          ledger: [],
+        })),
       ]);
       if (!user) return renderValidationMessage(res, '用户不存在。');
       renderPage(res, 'admin-user-detail', {
@@ -133,8 +134,16 @@ function registerAdminUserRoutes(app, ctx) {
       await grantCustomEntitlementToUser(userId, {
         title: req.body.title || '自定义权益包',
         note: req.body.note || null,
-        requestQuota: parseIntegerField(req.body.requestQuota, { fieldLabel: '请求额度', defaultValue: 0, min: 0 }),
-        tokenQuota: parseIntegerField(req.body.tokenQuota, { fieldLabel: '文字额度', defaultValue: 0, min: 0 }),
+        requestQuota: parseIntegerField(req.body.requestQuota, {
+          fieldLabel: '请求额度',
+          defaultValue: 0,
+          min: 0,
+        }),
+        tokenQuota: parseIntegerField(req.body.tokenQuota, {
+          fieldLabel: '文字额度',
+          defaultValue: 0,
+          min: 0,
+        }),
         quotaPeriod: String(req.body.quotaPeriod || 'lifetime').trim(),
         startsAt: req.body.startsAt || null,
         endsAt: req.body.endsAt || null,
@@ -148,17 +157,21 @@ function registerAdminUserRoutes(app, ctx) {
     }
   });
 
-  app.post('/admin/users/:userId/entitlements/:instanceId/cancel', requireAdmin, async (req, res, next) => {
-    try {
-      const userId = parseIdParam(req.params.userId, '用户 ID');
-      const instanceId = parseIdParam(req.params.instanceId, '权益实例 ID');
-      await cancelPlanInstance(userId, instanceId, req.session?.user?.id || null);
-      return res.redirect(`/admin/users/${userId}`);
-    } catch (error) {
-      if (isValidationError(error)) return renderValidationMessage(res, error.message);
-      next(error);
+  app.post(
+    '/admin/users/:userId/entitlements/:instanceId/cancel',
+    requireAdmin,
+    async (req, res, next) => {
+      try {
+        const userId = parseIdParam(req.params.userId, '用户 ID');
+        const instanceId = parseIdParam(req.params.instanceId, '权益实例 ID');
+        await cancelPlanInstance(userId, instanceId, req.session?.user?.id || null);
+        return res.redirect(`/admin/users/${userId}`);
+      } catch (error) {
+        if (isValidationError(error)) return renderValidationMessage(res, error.message);
+        next(error);
+      }
     }
-  });
+  );
 
   app.post('/admin/users/:userId/status', requireAdmin, async (req, res, next) => {
     try {
@@ -192,7 +205,10 @@ function registerAdminUserRoutes(app, ctx) {
       }
       const result = await safelyDeleteUserById(userId);
       if (!result.deleted && result.blocked) {
-        return renderValidationMessage(res, '该用户已有角色、会话、订阅或用量记录，已改为禁用，避免误删业务数据。');
+        return renderValidationMessage(
+          res,
+          '该用户已有角色、会话、订阅或用量记录，已改为禁用，避免误删业务数据。'
+        );
       }
       return res.redirect('/admin');
     } catch (error) {

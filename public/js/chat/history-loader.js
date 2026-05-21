@@ -17,7 +17,9 @@
 
     async function loadOlderMessages(button) {
       if (!button || button.disabled || !chatContainer) return;
-      const beforeId = String(button.dataset.beforeId || chatContainer.dataset.oldestVisibleId || '').trim();
+      const beforeId = String(
+        button.dataset.beforeId || chatContainer.dataset.oldestVisibleId || ''
+      ).trim();
       if (!beforeId) return;
       const previousText = button.textContent;
       const anchor = chatContainer.firstElementChild;
@@ -25,7 +27,10 @@
       button.disabled = true;
       button.textContent = t('加载中…');
       try {
-        const url = new URL(button.dataset.endpoint || `/chat/${conversationId}/messages/history`, window.location.origin);
+        const url = new URL(
+          button.dataset.endpoint || `/chat/${conversationId}/messages/history`,
+          window.location.origin
+        );
         url.searchParams.set('beforeId', beforeId);
         url.searchParams.set('limit', '10');
         const currentMessage = new URLSearchParams(window.location.search).get('leaf');
@@ -34,7 +39,7 @@
         }
         const response = await fetch(url.toString(), {
           headers: {
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'fetch',
           },
         });
@@ -73,12 +78,14 @@
         console.error(error);
         button.disabled = false;
         button.textContent = previousText || t('查看更早的消息');
-        alert(error && error.message ? error.message : t('历史消息加载失败。'));
+        alert(error?.message ? error.message : t('历史消息加载失败。'));
       }
     }
 
     document.addEventListener('click', (event) => {
-      const button = event.target && event.target.closest ? event.target.closest('[data-load-older-messages]') : null;
+      const button = event.target?.closest
+        ? event.target.closest('[data-load-older-messages]')
+        : null;
       if (!button) return;
       event.preventDefault();
       loadOlderMessages(button);

@@ -4,11 +4,15 @@
  */
 
 function text(value, maxLength = 600) {
-  return String(value == null ? '' : value).trim().slice(0, maxLength);
+  return String(value == null ? '' : value)
+    .trim()
+    .slice(0, maxLength);
 }
 
 function normalizeBugId(value) {
-  return text(value, 48).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  return text(value, 48)
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '');
 }
 
 function pickObject(value) {

@@ -40,7 +40,9 @@ function registerAuthProfileRoutes(app, ctx) {
         ctx.listActiveFonts ? ctx.listActiveFonts() : [],
         createCaptcha(),
       ]);
-      const profileFontStylesheetUrls = [...new Set(fonts.map((font) => font.stylesheet_url).filter(Boolean))];
+      const profileFontStylesheetUrls = [
+        ...new Set(fonts.map((font) => font.stylesheet_url).filter(Boolean)),
+      ];
       renderPage(res, 'profile', {
         title: '个人资料',
         user,
@@ -66,7 +68,9 @@ function registerAuthProfileRoutes(app, ctx) {
 
       const renderProfileMessage = async (message, status = 'error', targetUser = user) => {
         const profileFonts = ctx.listActiveFonts ? await ctx.listActiveFonts() : [];
-        const profileFontStylesheetUrls = [...new Set(profileFonts.map((font) => font.stylesheet_url).filter(Boolean))];
+        const profileFontStylesheetUrls = [
+          ...new Set(profileFonts.map((font) => font.stylesheet_url).filter(Boolean)),
+        ];
         return renderPage(res, 'profile', {
           title: '个人资料',
           user: targetUser,
@@ -102,7 +106,9 @@ function registerAuthProfileRoutes(app, ctx) {
       }
 
       if (action === 'email') {
-        const email = String(req.body.email || '').trim().toLowerCase();
+        const email = String(req.body.email || '')
+          .trim()
+          .toLowerCase();
         const emailCode = String(req.body.emailCode || '').trim();
 
         if (!email || !isEmail(email)) {
@@ -122,7 +128,11 @@ function registerAuthProfileRoutes(app, ctx) {
 
         await updateUserEmail(userId, email, 1);
         const refreshedUser = await findUserById(userId);
-        return await renderProfileMessage(user.email ? '邮箱已经切换好了。' : '邮箱已经绑定好了。', 'success', refreshedUser);
+        return await renderProfileMessage(
+          user.email ? '邮箱已经切换好了。' : '邮箱已经绑定好了。',
+          'success',
+          refreshedUser
+        );
       }
 
       if (action === 'unbindEmail') {
@@ -155,7 +165,11 @@ function registerAuthProfileRoutes(app, ctx) {
 
         await updateUserPhone(userId, phone, 1);
         const refreshedUser = await findUserById(userId);
-        return await renderProfileMessage(user.phone ? '手机号已经切换好了。' : '手机号已经绑定好了。', 'success', refreshedUser);
+        return await renderProfileMessage(
+          user.phone ? '手机号已经切换好了。' : '手机号已经绑定好了。',
+          'success',
+          refreshedUser
+        );
       }
 
       if (action === 'unbindPhone') {
@@ -172,7 +186,11 @@ function registerAuthProfileRoutes(app, ctx) {
         await updateUserNsfwPreference(userId, showNsfw);
         req.session.user.show_nsfw = showNsfw ? 1 : 0;
         const refreshedUser = await findUserById(userId);
-        return await renderProfileMessage(showNsfw ? 'NSFW 角色显示已开启。' : 'NSFW 角色显示已关闭，公共角色大厅会默认隐藏。', 'success', refreshedUser);
+        return await renderProfileMessage(
+          showNsfw ? 'NSFW 角色显示已开启。' : 'NSFW 角色显示已关闭，公共角色大厅会默认隐藏。',
+          'success',
+          refreshedUser
+        );
       }
 
       if (action === 'replyLength') {
@@ -200,7 +218,11 @@ function registerAuthProfileRoutes(app, ctx) {
         await updateUserChatVisibleMessageCount(userId, parsedCount);
         req.session.user.chat_visible_message_count = Math.max(4, Math.min(80, parsedCount));
         const refreshedUser = await findUserById(userId);
-        return await renderProfileMessage(`聊天页默认显示最新 ${req.session.user.chat_visible_message_count} 条消息。`, 'success', refreshedUser);
+        return await renderProfileMessage(
+          `聊天页默认显示最新 ${req.session.user.chat_visible_message_count} 条消息。`,
+          'success',
+          refreshedUser
+        );
       }
 
       if (action === 'chatFont') {
@@ -208,7 +230,11 @@ function registerAuthProfileRoutes(app, ctx) {
         await ctx.updateUserChatFontPreference(userId, fontId);
         req.session.user.chat_font_id = fontId || null;
         const refreshedUser = await findUserById(userId);
-        return await renderProfileMessage(fontId ? '聊天对话字体已经保存。' : '聊天对话字体已恢复默认。', 'success', refreshedUser);
+        return await renderProfileMessage(
+          fontId ? '聊天对话字体已经保存。' : '聊天对话字体已恢复默认。',
+          'success',
+          refreshedUser
+        );
       }
 
       if (action === 'password') {

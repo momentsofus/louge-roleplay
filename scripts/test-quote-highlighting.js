@@ -21,32 +21,44 @@ const manyQuotes = '他说 "第一句"，停了一下，接着 "第二句"，又
 assert.deepEqual(
   Array.from(collectQuoteMatches(manyQuotes), (match) => match.text),
   ['"第一句"', '"第二句"', '“第三句”', '「第四句」'],
-  'multiple quotes in one long text node should all match',
+  'multiple quotes in one long text node should all match'
 );
 
 const longQuote = `开头 ${'铺垫'.repeat(120)} "${'长内容'.repeat(120)}" 结尾 "短句"`;
-assert.equal(collectQuoteMatches(longQuote).length, 2, 'long quoted segments should still be highlighted');
-
+assert.equal(
+  collectQuoteMatches(longQuote).length,
+  2,
+  'long quoted segments should still be highlighted'
+);
 
 const mixedQuotes = `混用 “中文开英文关"，还有 "英文开中文关”，单引号 ‘中文开英文关'，以及 '英文开中文关’。`;
 assert.deepEqual(
   Array.from(collectQuoteMatches(mixedQuotes), (match) => match.text),
   ['“中文开英文关"', '"英文开中文关”', "‘中文开英文关'", "'英文开中文关’"],
-  'mixed quote pairs should match within the same quote family',
+  'mixed quote pairs should match within the same quote family'
 );
 
 const adjacentMixedQuotes = '"123”123“123"';
 assert.deepEqual(
   Array.from(collectQuoteMatches(adjacentMixedQuotes), (match) => match.text),
   ['"123”', '“123"'],
-  'adjacent mixed double quote pairs should match separately',
+  'adjacent mixed double quote pairs should match separately'
 );
 
 const htmlEscaped = '她说 &quot;HTML 转义双引号&quot;，然后说 &#39;HTML 转义单引号&#39;。';
 assert.deepEqual(
   Array.from(collectQuoteMatches(htmlEscaped), (match) => match.text),
   ['&quot;HTML 转义双引号&quot;', '&#39;HTML 转义单引号&#39;'],
-  'HTML-escaped quotes should match',
+  'HTML-escaped quotes should match'
 );
 
-console.log(JSON.stringify({ status: 'passed', checks: ['multiple quotes', 'long quotes', 'mixed quotes', 'escaped quotes'] }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      status: 'passed',
+      checks: ['multiple quotes', 'long quotes', 'mixed quotes', 'escaped quotes'],
+    },
+    null,
+    2
+  )
+);

@@ -21,12 +21,9 @@ function registerAdminPromptRoutes(app, ctx) {
     parseIdParam,
   } = ctx;
 
-  app.get('/admin/prompts', requireAdmin, async (req, res, next) => {
+  app.get('/admin/prompts', requireAdmin, async (_req, res, next) => {
     try {
-      const [overview, promptBlocks] = await Promise.all([
-        getAdminOverview(),
-        listPromptBlocks(),
-      ]);
+      const [overview, promptBlocks] = await Promise.all([getAdminOverview(), listPromptBlocks()]);
       const promptPreview = buildPromptPreview({
         promptBlocks: promptBlocks.map((item) => ({
           key: item.block_key,
@@ -65,7 +62,11 @@ function registerAdminPromptRoutes(app, ctx) {
       await createPromptBlock({
         key,
         value,
-        sortOrder: parseIntegerField(req.body.sortOrder, { fieldLabel: '排序值', defaultValue: 0, min: 0 }),
+        sortOrder: parseIntegerField(req.body.sortOrder, {
+          fieldLabel: '排序值',
+          defaultValue: 0,
+          min: 0,
+        }),
         isEnabled: String(req.body.isEnabled || '1') !== '0',
       });
       return res.redirect('/admin/prompts');
@@ -83,7 +84,11 @@ function registerAdminPromptRoutes(app, ctx) {
       await updatePromptBlock(blockId, {
         key: req.body.key,
         value: req.body.value,
-        sortOrder: parseIntegerField(req.body.sortOrder, { fieldLabel: '排序值', defaultValue: 0, min: 0 }),
+        sortOrder: parseIntegerField(req.body.sortOrder, {
+          fieldLabel: '排序值',
+          defaultValue: 0,
+          min: 0,
+        }),
         isEnabled: String(req.body.isEnabled || '1') !== '0',
       });
       return res.redirect('/admin/prompts');
@@ -99,7 +104,9 @@ function registerAdminPromptRoutes(app, ctx) {
     try {
       const blockIds = String(req.body.blockIds || '')
         .split(',')
-        .map((item) => parseIntegerField(item, { fieldLabel: '提示词片段 ID', min: 1, allowEmpty: true }))
+        .map((item) =>
+          parseIntegerField(item, { fieldLabel: '提示词片段 ID', min: 1, allowEmpty: true })
+        )
         .filter((item) => item > 0);
       await reorderPromptBlocks(blockIds);
       return res.redirect('/admin/prompts');

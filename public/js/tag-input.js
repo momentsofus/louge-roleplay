@@ -3,7 +3,9 @@
  * @description 可复用标签输入增强：逗号/回车生成标签 chip，保留原始 input 提交兼容。
  */
 (function () {
-  const t = window.AI_ROLEPLAY_I18N?.t || ((key, vars = {}) => String(key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? `{${name}}`));
+  const t =
+    window.AI_ROLEPLAY_I18N?.t ||
+    ((key, vars = {}) => String(key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? `{${name}}`));
   const MAX_TAGS = 12;
   const MAX_TAG_LENGTH = 32;
 
@@ -19,14 +21,16 @@
   function parseTags(value) {
     const seen = new Set();
     const tags = [];
-    String(value || '').split(/[，,\n]/g).forEach((item) => {
-      const tag = normalizeTag(item);
-      if (!tag) return;
-      const key = tag.toLowerCase();
-      if (seen.has(key)) return;
-      seen.add(key);
-      tags.push(tag);
-    });
+    String(value || '')
+      .split(/[，,\n]/g)
+      .forEach((item) => {
+        const tag = normalizeTag(item);
+        if (!tag) return;
+        const key = tag.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        tags.push(tag);
+      });
     return tags.slice(0, MAX_TAGS);
   }
 
@@ -47,7 +51,10 @@
     const editor = document.createElement('input');
     editor.type = 'text';
     editor.className = 'tag-input-editor';
-    editor.placeholder = input.getAttribute('data-tag-placeholder') || input.getAttribute('placeholder') || t('输入标签后按回车');
+    editor.placeholder =
+      input.getAttribute('data-tag-placeholder') ||
+      input.getAttribute('placeholder') ||
+      t('输入标签后按回车');
     editor.setAttribute('aria-label', t('新增标签'));
     const meta = document.createElement('div');
     meta.className = 'tag-input-meta';
@@ -136,16 +143,19 @@
   }
 
   document.addEventListener('click', (event) => {
-    const button = event.target && event.target.closest ? event.target.closest('[data-tag-suggestion]') : null;
+    const button = event.target?.closest ? event.target.closest('[data-tag-suggestion]') : null;
     if (!button) return;
-    const scope = button.closest('.public-filter-main') || button.closest('.field-group') || document;
+    const scope =
+      button.closest('.public-filter-main') || button.closest('.field-group') || document;
     const input = scope.querySelector('[data-tag-input]');
     if (!input?.__lougeTagInput) return;
     event.preventDefault();
-    input.__lougeTagInput.add(button.getAttribute('data-tag-suggestion') || button.textContent || '');
+    input.__lougeTagInput.add(
+      button.getAttribute('data-tag-suggestion') || button.textContent || ''
+    );
     input.__lougeTagInput.focus();
   });
 
   document.addEventListener('DOMContentLoaded', () => boot());
   window.LougeTagInput = { boot, parseTags, normalizeTag };
-}());
+})();

@@ -33,17 +33,33 @@ async function ensureUsersAndPlans(connection, helpers, backfillUserPublicIds) {
       updated_at    DATETIME NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  await ensureColumn('users', 'public_id',      'public_id VARCHAR(32) NULL AFTER id');
-  await ensureColumn('users', 'email',          'email VARCHAR(120) NULL');
-  await ensureColumn('users', 'phone',          'phone VARCHAR(30) NULL');
-  await ensureColumn('users', 'country_type',   "country_type ENUM('domestic','international') NOT NULL DEFAULT 'domestic'");
+  await ensureColumn('users', 'public_id', 'public_id VARCHAR(32) NULL AFTER id');
+  await ensureColumn('users', 'email', 'email VARCHAR(120) NULL');
+  await ensureColumn('users', 'phone', 'phone VARCHAR(30) NULL');
+  await ensureColumn(
+    'users',
+    'country_type',
+    "country_type ENUM('domestic','international') NOT NULL DEFAULT 'domestic'"
+  );
   await ensureColumn('users', 'email_verified', 'email_verified TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn('users', 'phone_verified', 'phone_verified TINYINT(1) NOT NULL DEFAULT 0');
-  await ensureColumn('users', 'role',           "role ENUM('user','admin') NOT NULL DEFAULT 'user'");
-  await ensureColumn('users', 'status',         "status ENUM('active','blocked') NOT NULL DEFAULT 'active'");
-  await ensureColumn('users', 'show_nsfw',      'show_nsfw TINYINT(1) NOT NULL DEFAULT 0');
-  await ensureColumn('users', 'reply_length_preference', "reply_length_preference ENUM('low','medium','high') NOT NULL DEFAULT 'medium'");
-  await ensureColumn('users', 'chat_visible_message_count', 'chat_visible_message_count INT NOT NULL DEFAULT 8');
+  await ensureColumn('users', 'role', "role ENUM('user','admin') NOT NULL DEFAULT 'user'");
+  await ensureColumn(
+    'users',
+    'status',
+    "status ENUM('active','blocked') NOT NULL DEFAULT 'active'"
+  );
+  await ensureColumn('users', 'show_nsfw', 'show_nsfw TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(
+    'users',
+    'reply_length_preference',
+    "reply_length_preference ENUM('low','medium','high') NOT NULL DEFAULT 'medium'"
+  );
+  await ensureColumn(
+    'users',
+    'chat_visible_message_count',
+    'chat_visible_message_count INT NOT NULL DEFAULT 8'
+  );
   await ensureColumn('users', 'chat_font_id', 'chat_font_id BIGINT NULL');
   await ensureIndex('users', 'idx_users_chat_font', '(chat_font_id)');
   await ensureUniqueIndex('users', 'uniq_users_email', 'email');
@@ -72,9 +88,21 @@ async function ensureUsersAndPlans(connection, helpers, backfillUserPublicIds) {
       updated_at       DATETIME NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  await ensureColumn('plans', 'quota_period', "quota_period ENUM('daily','monthly','lifetime') NOT NULL DEFAULT 'monthly'");
-  await ensureColumn('plans', 'plan_type', "plan_type ENUM('base','addon','trial','grant','system') NOT NULL DEFAULT 'base'");
-  await ensureColumn('plans', 'stacking_policy', "stacking_policy ENUM('replace','additive','override','isolated') NOT NULL DEFAULT 'replace'");
+  await ensureColumn(
+    'plans',
+    'quota_period',
+    "quota_period ENUM('daily','monthly','lifetime') NOT NULL DEFAULT 'monthly'"
+  );
+  await ensureColumn(
+    'plans',
+    'plan_type',
+    "plan_type ENUM('base','addon','trial','grant','system') NOT NULL DEFAULT 'base'"
+  );
+  await ensureColumn(
+    'plans',
+    'stacking_policy',
+    "stacking_policy ENUM('replace','additive','override','isolated') NOT NULL DEFAULT 'replace'"
+  );
   await ensureColumn('plans', 'duration_days', 'duration_days INT NULL');
   await ensureColumn('plans', 'is_stackable', 'is_stackable TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn('plans', 'is_purchaseable', 'is_purchaseable TINYINT(1) NOT NULL DEFAULT 0');
@@ -103,12 +131,20 @@ async function ensureUsersAndPlans(connection, helpers, backfillUserPublicIds) {
       INDEX idx_preset_models_status (status, sort_order)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  await ensureColumn('preset_models', 'model_key',     "model_key VARCHAR(80) NOT NULL DEFAULT ''");
-  await ensureColumn('preset_models', 'description',   'description VARCHAR(1000) NULL');
-  await ensureColumn('preset_models', 'status',        "status ENUM('active','disabled') NOT NULL DEFAULT 'active'");
-  await ensureColumn('preset_models', 'sort_order',    'sort_order INT NOT NULL DEFAULT 0');
+  await ensureColumn('preset_models', 'model_key', "model_key VARCHAR(80) NOT NULL DEFAULT ''");
+  await ensureColumn('preset_models', 'description', 'description VARCHAR(1000) NULL');
+  await ensureColumn(
+    'preset_models',
+    'status',
+    "status ENUM('active','disabled') NOT NULL DEFAULT 'active'"
+  );
+  await ensureColumn('preset_models', 'sort_order', 'sort_order INT NOT NULL DEFAULT 0');
   await ensureColumn('preset_models', 'metadata_json', 'metadata_json LONGTEXT NULL');
-  await ensureUniqueIndex('preset_models', 'uniq_preset_models_provider_model', 'provider_id, model_id');
+  await ensureUniqueIndex(
+    'preset_models',
+    'uniq_preset_models_provider_model',
+    'provider_id, model_id'
+  );
   await ensureIndex('preset_models', 'idx_preset_models_status', '(status, sort_order)');
 
   console.log('[init-db] 初始化 fonts 表...');
@@ -148,8 +184,6 @@ async function ensureUsersAndPlans(connection, helpers, backfillUserPublicIds) {
   await ensureColumn('user_subscriptions', 'ended_at', 'ended_at DATETIME NULL');
   await ensureEntitlementLedgerSchema(connection, helpers);
 }
-
-
 
 module.exports = {
   ensureUsersAndPlans,

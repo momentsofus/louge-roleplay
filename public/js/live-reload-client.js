@@ -5,7 +5,7 @@
 
 (function () {
   const config = window.LOUGE_LIVE_RELOAD;
-  if (!config || !config.enabled || typeof EventSource === 'undefined') return;
+  if (!config?.enabled || typeof EventSource === 'undefined') return;
 
   let cssVersion = String(config.cssVersion || '');
   let reloadVersion = String(config.reloadVersion || '');
@@ -23,8 +23,9 @@
   }
 
   function reloadCss(version) {
-    const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
-      .filter((link) => /\/public\/styles\/.*\.css/.test(link.href || ''));
+    const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).filter((link) =>
+      /\/public\/styles\/.*\.css/.test(link.href || '')
+    );
 
     if (!links.length) {
       window.location.reload();
@@ -34,18 +35,26 @@
     links.forEach((link) => {
       const clone = link.cloneNode(true);
       clone.href = withVersion(link.href, version);
-      clone.addEventListener('load', () => {
-        link.remove();
-      }, { once: true });
-      clone.addEventListener('error', () => {
-        clone.remove();
-      }, { once: true });
+      clone.addEventListener(
+        'load',
+        () => {
+          link.remove();
+        },
+        { once: true }
+      );
+      clone.addEventListener(
+        'error',
+        () => {
+          clone.remove();
+        },
+        { once: true }
+      );
       link.after(clone);
     });
   }
 
   function handlePayload(payload) {
-    if (!payload || !payload.kind) return;
+    if (!payload?.kind) return;
     if (payload.kind === 'css') {
       const nextCssVersion = String(payload.cssVersion || Date.now());
       if (nextCssVersion && nextCssVersion !== cssVersion) {
@@ -82,4 +91,4 @@
   }
 
   connect();
-}());
+})();

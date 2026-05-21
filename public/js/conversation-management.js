@@ -39,7 +39,9 @@
     if (modal) modal.remove();
     activeConversationId = '';
     document.body.classList.remove('has-conversation-actions-modal');
-    document.querySelectorAll('.conversations-card.is-actions-active').forEach((card) => card.classList.remove('is-actions-active'));
+    document.querySelectorAll('.conversations-card.is-actions-active').forEach((card) => {
+      card.classList.remove('is-actions-active');
+    });
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
       previousActiveElement.focus({ preventScroll: true });
     }
@@ -75,7 +77,10 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'conversation-actions-close';
-    closeButton.setAttribute('aria-label', window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板');
+    closeButton.setAttribute(
+      'aria-label',
+      window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'
+    );
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
     closeButton.appendChild(closeIcon);
@@ -114,31 +119,39 @@
     checkbox.addEventListener('change', syncState);
   });
 
-  form.addEventListener('click', (event) => {
-    const trigger = event.target?.closest?.('[data-conversation-actions-trigger]');
-    if (trigger) {
-      event.preventDefault();
-      renderConversationActions(trigger);
-      return;
-    }
+  form.addEventListener(
+    'click',
+    (event) => {
+      const trigger = event.target?.closest?.('[data-conversation-actions-trigger]');
+      if (trigger) {
+        event.preventDefault();
+        renderConversationActions(trigger);
+        return;
+      }
 
-    const singleAction = event.target?.closest?.('[data-single-conversation-action]');
-    if (singleAction) {
-      setOnlyConversationSelected(singleAction.getAttribute('data-conversation-id'));
-    }
-  }, true);
+      const singleAction = event.target?.closest?.('[data-single-conversation-action]');
+      if (singleAction) {
+        setOnlyConversationSelected(singleAction.getAttribute('data-conversation-id'));
+      }
+    },
+    true
+  );
 
-  document.addEventListener('click', (event) => {
-    const modal = getConversationModal();
-    if (modal && event.target === modal) {
-      closeConversationActions();
-    }
+  document.addEventListener(
+    'click',
+    (event) => {
+      const modal = getConversationModal();
+      if (modal && event.target === modal) {
+        closeConversationActions();
+      }
 
-    const singleAction = event.target?.closest?.('[data-single-conversation-action]');
-    if (singleAction) {
-      setOnlyConversationSelected(singleAction.getAttribute('data-conversation-id'));
-    }
-  }, true);
+      const singleAction = event.target?.closest?.('[data-single-conversation-action]');
+      if (singleAction) {
+        setOnlyConversationSelected(singleAction.getAttribute('data-conversation-id'));
+      }
+    },
+    true
+  );
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeConversationActions();
@@ -159,18 +172,22 @@
     });
   });
 
-  form.addEventListener('submit', (event) => {
-    const submitter = event.submitter;
-    if (submitter?.matches?.('[data-single-conversation-action]')) {
-      setOnlyConversationSelected(submitter.getAttribute('data-conversation-id'));
-      const message = submitter.getAttribute('data-confirm-message');
-      if (message && !window.confirm(message)) {
-        event.preventDefault();
-        return;
+  form.addEventListener(
+    'submit',
+    (event) => {
+      const submitter = event.submitter;
+      if (submitter?.matches?.('[data-single-conversation-action]')) {
+        setOnlyConversationSelected(submitter.getAttribute('data-conversation-id'));
+        const message = submitter.getAttribute('data-confirm-message');
+        if (message && !window.confirm(message)) {
+          event.preventDefault();
+          return;
+        }
+        window.setTimeout(closeConversationActions, 80);
       }
-      window.setTimeout(closeConversationActions, 80);
-    }
-  }, true);
+    },
+    true
+  );
 
   syncState();
-}());
+})();

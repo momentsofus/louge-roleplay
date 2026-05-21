@@ -30,12 +30,16 @@ function registerAuthSiteMessageRoutes(app, ctx) {
     try {
       const [siteMessages, supportTickets] = await Promise.all([
         getSiteMessageRealtimeSnapshot(req.session.user.id),
-        getSupportTicketRealtimeSnapshot ? getSupportTicketRealtimeSnapshot(req.session.user.id) : Promise.resolve({ unreadCount: 0, latest: [] }),
+        getSupportTicketRealtimeSnapshot
+          ? getSupportTicketRealtimeSnapshot(req.session.user.id)
+          : Promise.resolve({ unreadCount: 0, latest: [] }),
       ]);
-      res.json(apiOk({
-        ...siteMessages,
-        supportTickets,
-      }));
+      res.json(
+        apiOk({
+          ...siteMessages,
+          supportTickets,
+        })
+      );
     } catch (error) {
       next(error);
     }

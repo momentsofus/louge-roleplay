@@ -6,7 +6,9 @@ const { URL, URLSearchParams } = require('node:url');
 const TRUTHY_VALUES = new Set(['1', 'true', 'on', 'yes', 'y']);
 
 function normalizeString(value, maxLength = 255) {
-  return String(value || '').trim().slice(0, maxLength);
+  return String(value || '')
+    .trim()
+    .slice(0, maxLength);
 }
 
 function normalizeNullableString(value, maxLength = 255) {
@@ -17,7 +19,13 @@ function normalizeNullableString(value, maxLength = 255) {
 function normalizeBoolean(value) {
   if (typeof value === 'boolean') return value ? 1 : 0;
   if (typeof value === 'number') return value ? 1 : 0;
-  return TRUTHY_VALUES.has(String(value || '').trim().toLowerCase()) ? 1 : 0;
+  return TRUTHY_VALUES.has(
+    String(value || '')
+      .trim()
+      .toLowerCase()
+  )
+    ? 1
+    : 0;
 }
 
 function normalizeChoice(value, allowed, fallback) {
@@ -49,7 +57,11 @@ function buildTicketCode() {
 }
 
 function normalizeBugId(value = '') {
-  const normalized = String(value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 48);
+  const normalized = String(value || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 48);
   return normalized || null;
 }
 
@@ -77,7 +89,9 @@ function buildBugLogUrl(ticket = {}) {
   if (!bugId) return '';
   const dateSource = ticket.bug_occurred_at || ticket.created_at || new Date();
   const date = new Date(String(dateSource).replace(' ', 'T'));
-  const dateKey = Number.isNaN(date.getTime()) ? new Date().toISOString().slice(0, 10) : date.toISOString().slice(0, 10);
+  const dateKey = Number.isNaN(date.getTime())
+    ? new Date().toISOString().slice(0, 10)
+    : date.toISOString().slice(0, 10);
   const params = new URLSearchParams({ date: dateKey, q: bugId, pageSize: '100' });
   return `/admin/logs?${params.toString()}`;
 }

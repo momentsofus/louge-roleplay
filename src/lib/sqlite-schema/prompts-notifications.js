@@ -13,7 +13,7 @@ function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
 }
 
 function ensureSqlitePromptNotificationSchema(db) {
-// ─── 系统提示词片段表 ─────────────────────────────────────────────────────────
+  // ─── 系统提示词片段表 ─────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS system_prompt_blocks (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,9 +25,9 @@ function ensureSqlitePromptNotificationSchema(db) {
       updated_at  TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_prompt_blocks_sort ON system_prompt_blocks (sort_order, id)');
-
-
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_prompt_blocks_sort ON system_prompt_blocks (sort_order, id)'
+  );
 
   // ─── 站内通知与客服入口表 ─────────────────────────────────────────────────────
   db.exec(`
@@ -54,12 +54,27 @@ function ensureSqlitePromptNotificationSchema(db) {
       updated_at TEXT NOT NULL
     )
   `);
-  ensureSqliteColumn(db, 'notifications', 'display_scopes', "display_scopes TEXT NOT NULL DEFAULT 'global'");
-  db.exec("UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''");
-  db.exec('CREATE INDEX IF NOT EXISTS idx_notifications_active_window ON notifications (is_active, starts_at, ends_at)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_notifications_audience ON notifications (audience, notification_type)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_notifications_display_scopes ON notifications (display_scopes)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)');
+  ensureSqliteColumn(
+    db,
+    'notifications',
+    'display_scopes',
+    "display_scopes TEXT NOT NULL DEFAULT 'global'"
+  );
+  db.exec(
+    "UPDATE notifications SET display_scopes = 'global' WHERE display_scopes IS NULL OR display_scopes = ''"
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_active_window ON notifications (is_active, starts_at, ends_at)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_audience ON notifications (audience, notification_type)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_display_scopes ON notifications (display_scopes)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_notifications_scope_window ON notifications (is_active, notification_type, audience, starts_at, ends_at, priority, id)'
+  );
 }
 
 module.exports = { ensureSqlitePromptNotificationSchema };

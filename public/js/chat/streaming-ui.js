@@ -21,7 +21,7 @@
     }
 
     function maybeFollowStreamingBubble(streamBubble, behavior) {
-      if (!autoFollowStreaming || !streamBubble || !streamBubble.article) {
+      if (!autoFollowStreaming || !streamBubble?.article) {
         return;
       }
       streamBubble.article.scrollIntoView({ block: 'end', behavior: behavior || 'smooth' });
@@ -60,7 +60,8 @@
         }
         maybeFollowStreamingBubble(streamBubble, 'auto');
         const note = streamBubble.article.querySelector('.bubble-live-note');
-        if (note) note.textContent = String(fullText || '').trim() ? t('AI 正在输出…') : t('AI 正在思考…');
+        if (note)
+          note.textContent = String(fullText || '').trim() ? t('AI 正在输出…') : t('AI 正在思考…');
       });
     }
 
@@ -83,7 +84,10 @@
         streamingRenderFrame = null;
       }
       submissionState.streamingRenderScheduled = false;
-      const state = Object.assign({ mode: 'message', messageId: '', kindText: '', error: false, plainText: false }, options || {});
+      const state = Object.assign(
+        { mode: 'message', messageId: '', kindText: '', error: false, plainText: false },
+        options || {}
+      );
       streamBubble.article.dataset.streaming = 'false';
       streamBubble.article.classList.remove('bubble-pending');
       if (state.error) {
@@ -101,7 +105,11 @@
         renderStreamingPlainText(streamBubble.rich, fullText);
         return;
       }
-      window.renderRichContent(streamBubble.rich, fullText, { streaming: false, finalPass: true, lineMode: false });
+      window.renderRichContent(streamBubble.rich, fullText, {
+        streaming: false,
+        finalPass: true,
+        lineMode: false,
+      });
     }
 
     return {

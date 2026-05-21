@@ -1,6 +1,8 @@
 /* Home page polish — minimal additions */
 
-.home-shell { gap: 24px; }
+.home-shell {
+  gap: 24px;
+}
 
 .home-shell .hero-card {
   align-items: center;
@@ -11,18 +13,26 @@
   text-wrap: balance;
 }
 
-.home-shell .hero-card p { max-width: 540px; }
+.home-shell .hero-card p {
+  max-width: 540px;
+}
 
-.section-head { padding: 0; }
+.section-head {
+  padding: 0;
+}
 
-.character-grid { align-items: stretch; }
+.character-grid {
+  align-items: stretch;
+}
 
 .character-card {
   display: flex;
   flex-direction: column;
 }
 
-.character-card p { flex: 1; }
+.character-card p {
+  flex: 1;
+}
 
 .character-card .meta {
   margin-top: auto;
@@ -30,5 +40,9 @@
   border-top: 1px solid var(--border);
 }
 
-.character-start-form { margin-top: 12px; }
-.character-start-form .btn-brand { width: 100%; }
+.character-start-form {
+  margin-top: 12px;
+}
+.character-start-form .btn-brand {
+  width: 100%;
+}

@@ -25,7 +25,9 @@
 'use strict';
 
 const { query } = require('../lib/db');
-const { updateUserChatFontPreference: updateUserChatFontPreferenceInFontService } = require('./font-service');
+const {
+  updateUserChatFontPreference: updateUserChatFontPreferenceInFontService,
+} = require('./font-service');
 
 const {
   ensureUserPreferenceColumns,
@@ -38,12 +40,13 @@ const {
 const { createUserFactory } = require('./users/create-user');
 
 async function findUserByPublicId(publicId) {
-  const rows = await query('SELECT * FROM users WHERE public_id = ? LIMIT 1', [String(publicId || '').trim()]);
+  const rows = await query('SELECT * FROM users WHERE public_id = ? LIMIT 1', [
+    String(publicId || '').trim(),
+  ]);
   return rows[0] || null;
 }
 
 const createUser = createUserFactory({ findUserByPublicId });
-
 
 /**
  * 按用户名精确查询用户（包含全部字段，用于登录密码验证）。
@@ -89,7 +92,7 @@ async function findUserByLogin(login) {
   const loginLower = String(login || '').toLowerCase();
   const rows = await query(
     'SELECT * FROM users WHERE username = ? OR email = ? OR phone = ? LIMIT 1',
-    [login, loginLower, login],
+    [login, loginLower, login]
   );
   return rows[0] || null;
 }
@@ -109,7 +112,7 @@ async function findUserById(id) {
      FROM users
      WHERE id = ?
      LIMIT 1`,
-    [id],
+    [id]
   );
   return rows[0] || null;
 }
@@ -128,7 +131,7 @@ async function findUserAuthById(id) {
      FROM users
      WHERE id = ?
      LIMIT 1`,
-    [id],
+    [id]
   );
   return rows[0] || null;
 }
@@ -152,39 +155,59 @@ async function updateUsername(userId, username) {
  * @returns {Promise<void>}
  */
 async function updatePasswordHash(userId, passwordHash) {
-  await query('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?', [passwordHash, userId]);
+  await query('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?', [
+    passwordHash,
+    userId,
+  ]);
 }
 
 async function updateUserEmail(userId, email, verified = 1) {
-  await query('UPDATE users SET email = ?, email_verified = ?, updated_at = NOW() WHERE id = ?', [email, verified ? 1 : 0, userId]);
+  await query('UPDATE users SET email = ?, email_verified = ?, updated_at = NOW() WHERE id = ?', [
+    email,
+    verified ? 1 : 0,
+    userId,
+  ]);
 }
 
 async function unbindUserEmail(userId) {
-  await query('UPDATE users SET email = NULL, email_verified = 0, updated_at = NOW() WHERE id = ?', [userId]);
+  await query(
+    'UPDATE users SET email = NULL, email_verified = 0, updated_at = NOW() WHERE id = ?',
+    [userId]
+  );
 }
 
 async function updateUserPhone(userId, phone, verified = 1) {
-  await query('UPDATE users SET phone = ?, phone_verified = ?, updated_at = NOW() WHERE id = ?', [phone, verified ? 1 : 0, userId]);
+  await query('UPDATE users SET phone = ?, phone_verified = ?, updated_at = NOW() WHERE id = ?', [
+    phone,
+    verified ? 1 : 0,
+    userId,
+  ]);
 }
 
 async function updateUserNsfwPreference(userId, showNsfw = false) {
-  await query('UPDATE users SET show_nsfw = ?, updated_at = NOW() WHERE id = ?', [showNsfw ? 1 : 0, userId]);
+  await query('UPDATE users SET show_nsfw = ?, updated_at = NOW() WHERE id = ?', [
+    showNsfw ? 1 : 0,
+    userId,
+  ]);
 }
 
 async function updateUserReplyLengthPreference(userId, preference = 'medium') {
   await ensureUserPreferenceColumns();
-  await query(
-    'UPDATE users SET reply_length_preference = ?, updated_at = NOW() WHERE id = ?',
-    [normalizeReplyLengthPreference(preference), userId],
-  );
+  await query('UPDATE users SET reply_length_preference = ?, updated_at = NOW() WHERE id = ?', [
+    normalizeReplyLengthPreference(preference),
+    userId,
+  ]);
 }
 
-async function updateUserChatVisibleMessageCount(userId, count = DEFAULT_CHAT_VISIBLE_MESSAGE_COUNT) {
+async function updateUserChatVisibleMessageCount(
+  userId,
+  count = DEFAULT_CHAT_VISIBLE_MESSAGE_COUNT
+) {
   await ensureUserPreferenceColumns();
-  await query(
-    'UPDATE users SET chat_visible_message_count = ?, updated_at = NOW() WHERE id = ?',
-    [normalizeChatVisibleMessageCount(count), userId],
-  );
+  await query('UPDATE users SET chat_visible_message_count = ?, updated_at = NOW() WHERE id = ?', [
+    normalizeChatVisibleMessageCount(count),
+    userId,
+  ]);
 }
 
 async function updateUserChatFontPreference(userId, fontId) {
@@ -192,7 +215,10 @@ async function updateUserChatFontPreference(userId, fontId) {
 }
 
 async function unbindUserPhone(userId) {
-  await query('UPDATE users SET phone = NULL, phone_verified = 0, updated_at = NOW() WHERE id = ?', [userId]);
+  await query(
+    'UPDATE users SET phone = NULL, phone_verified = 0, updated_at = NOW() WHERE id = ?',
+    [userId]
+  );
 }
 
 /**
@@ -211,7 +237,10 @@ async function updateUserStatus(userId, status) {
   if (!['active', 'blocked'].includes(normalizedStatus)) {
     throw new Error('User status is not supported');
   }
-  await query('UPDATE users SET status = ?, updated_at = NOW() WHERE id = ?', [normalizedStatus, userId]);
+  await query('UPDATE users SET status = ?, updated_at = NOW() WHERE id = ?', [
+    normalizedStatus,
+    userId,
+  ]);
 }
 
 module.exports = {

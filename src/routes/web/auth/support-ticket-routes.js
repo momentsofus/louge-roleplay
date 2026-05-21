@@ -19,14 +19,20 @@ function registerAuthSupportTicketRoutes(app, ctx) {
   app.get('/support', requireAuth, async (req, res, next) => {
     try {
       const tickets = await listSupportTicketsForUser(req.session.user.id, { limit: 120 });
-      const bugId = String(req.query.bugId || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 48);
-      const prefill = bugId ? {
-        bugId,
-        requestId: String(req.query.requestId || bugId).slice(0, 120),
-        errorCode: String(req.query.errorCode || '').slice(0, 120),
-        relatedUrl: String(req.query.from || req.query.relatedUrl || '').slice(0, 600),
-        occurredAt: String(req.query.occurredAt || new Date().toISOString()).slice(0, 40),
-      } : null;
+      const bugId = String(req.query.bugId || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, '')
+        .slice(0, 48);
+      const prefill = bugId
+        ? {
+            bugId,
+            requestId: String(req.query.requestId || bugId).slice(0, 120),
+            errorCode: String(req.query.errorCode || '').slice(0, 120),
+            relatedUrl: String(req.query.from || req.query.relatedUrl || '').slice(0, 600),
+            occurredAt: String(req.query.occurredAt || new Date().toISOString()).slice(0, 40),
+          }
+        : null;
       if (prefill) {
         logger.error('Client bug report opened', {
           bugId: prefill.bugId,
@@ -44,10 +50,15 @@ function registerAuthSupportTicketRoutes(app, ctx) {
         tickets,
         prefill,
         formMessage: req.query.created
-          ? { type: 'success', text: `工单 ${String(req.query.created).slice(0, 40)} 已提交，我们会尽快回复。` }
-          : (req.query.closed
+          ? {
+              type: 'success',
+              text: `工单 ${String(req.query.created).slice(0, 40)} 已提交，我们会尽快回复。`,
+            }
+          : req.query.closed
             ? { type: 'success', text: '工单已关闭，感谢你的反馈。' }
-            : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null)),
+            : req.query.error
+              ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+              : null,
       });
     } catch (error) {
       next(error);
@@ -91,11 +102,13 @@ function registerAuthSupportTicketRoutes(app, ctx) {
         ...detail,
         formMessage: req.query.created
           ? { type: 'success', text: `工单 ${String(req.query.created).slice(0, 40)} 已提交。` }
-          : (req.query.replied
+          : req.query.replied
             ? { type: 'success', text: '补充内容已提交。' }
-            : (req.query.closed
+            : req.query.closed
               ? { type: 'success', text: '工单已关闭。' }
-              : (req.query.error ? { type: 'error', text: String(req.query.error).slice(0, 200) } : null))),
+              : req.query.error
+                ? { type: 'error', text: String(req.query.error).slice(0, 200) }
+                : null,
       });
     } catch (error) {
       next(error);
@@ -110,7 +123,9 @@ function registerAuthSupportTicketRoutes(app, ctx) {
       res.redirect(`/support/${ticketId}?replied=1`);
     } catch (error) {
       if (error?.statusCode === 400 || String(error?.code || '').startsWith('SUPPORT_')) {
-        res.redirect(`/support/${ticketId || ''}?error=${encodeURIComponent(error.message || '回复失败。')}`);
+        res.redirect(
+          `/support/${ticketId || ''}?error=${encodeURIComponent(error.message || '回复失败。')}`
+        );
         return;
       }
       next(error);
@@ -125,7 +140,9 @@ function registerAuthSupportTicketRoutes(app, ctx) {
       res.redirect('/support?closed=1');
     } catch (error) {
       if (error?.statusCode === 400 || String(error?.code || '').startsWith('SUPPORT_')) {
-        res.redirect(`/support/${ticketId || ''}?error=${encodeURIComponent(error.message || '关闭工单失败。')}`);
+        res.redirect(
+          `/support/${ticketId || ''}?error=${encodeURIComponent(error.message || '关闭工单失败。')}`
+        );
         return;
       }
       next(error);

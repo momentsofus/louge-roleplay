@@ -12,11 +12,25 @@
 
 :where(
   button,
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
-  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .danger-button,
+  .danger-btn,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button,
+  .order-button,
+  .nav-support-button,
+  .nav-link-button,
   .feedback-back-link
 ) {
   appearance: none;
@@ -54,20 +68,48 @@
 
 :where(
   button,
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
-  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .danger-button,
+  .danger-btn,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button,
+  .order-button,
+  .nav-support-button,
+  .nav-link-button,
   .feedback-back-link
 )::before,
 :where(
   button,
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
-  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .danger-button,
+  .danger-btn,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button,
+  .order-button,
+  .nav-support-button,
+  .nav-link-button,
   .feedback-back-link
 )::after {
   display: none;
@@ -75,11 +117,25 @@
 
 :where(
   button,
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
-  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .danger-button,
+  .danger-btn,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button,
+  .order-button,
+  .nav-support-button,
+  .nav-link-button,
   .feedback-back-link
 ):hover {
   border-color: var(--button-hover-border);
@@ -93,18 +149,52 @@
 
 :where(
   button,
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .danger-button, .danger-btn, .text-danger-btn, .btn-danger,
-  .admin-small-danger-button, .order-button, .nav-support-button, .nav-link-button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .danger-button,
+  .danger-btn,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button,
+  .order-button,
+  .nav-support-button,
+  .nav-link-button,
   .feedback-back-link
 ):active {
   transform: translateY(0);
 }
 
-:where(button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn, .quick-link, .secondary-button, .danger-button, .order-button):disabled,
-:where(button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn, .quick-link, .secondary-button, .danger-button, .order-button)[disabled],
+:where(
+  button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .secondary-button,
+  .danger-button,
+  .order-button
+):disabled,
+:where(
+  button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .secondary-button,
+  .danger-button,
+  .order-button
+)[disabled],
 .quick-link.is-disabled {
   opacity: 0.48;
   pointer-events: none;
@@ -113,10 +203,20 @@
 }
 
 :is(
-  .submit-btn, .btn-brand, .feedback-submit-btn,
-  .inline-btn, .quick-link, .ghost-btn, .ghost-button,
-  .btn-soft, .btn-ghost, .btn-secondary, .secondary-button,
-  .order-button, .nav-link-button, .feedback-back-link,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  .ghost-btn,
+  .ghost-button,
+  .btn-soft,
+  .btn-ghost,
+  .btn-secondary,
+  .secondary-button,
+  .order-button,
+  .nav-link-button,
+  .feedback-back-link,
   .site-notification-action
 ) {
   --button-bg: rgba(255, 255, 255, 0.035);
@@ -127,7 +227,6 @@
   --button-hover-color: var(--text);
 }
 
-
 .nav-support-button {
   --button-bg: rgba(255, 255, 255, 0.035);
   --button-border: var(--border-strong);
@@ -137,9 +236,18 @@
   --button-hover-color: var(--text);
 }
 
-:is(button.danger, .inline-btn.danger, .danger-btn, .inline-btn.is-danger, .danger-button, .text-danger-btn, .btn-danger, .admin-small-danger-button) {
+:is(
+  button.danger,
+  .inline-btn.danger,
+  .danger-btn,
+  .inline-btn.is-danger,
+  .danger-button,
+  .text-danger-btn,
+  .btn-danger,
+  .admin-small-danger-button
+) {
   --button-border: rgba(239, 96, 96, 0.24);
-  --button-bg: rgba(239, 96, 96, 0.10);
+  --button-bg: rgba(239, 96, 96, 0.1);
   --button-color: #fca5a5;
   --button-hover-border: rgba(239, 96, 96, 0.34);
   --button-hover-bg: rgba(239, 96, 96, 0.15);
@@ -152,9 +260,24 @@
   font-size: 12px;
 }
 
-:where(.toolbar-row, .dashboard-actions, .dashboard-actions-row, .admin-log-filter-actions, .conversation-bulk-actions) > :where(
-  button, .submit-btn, .btn-brand, .feedback-submit-btn, .inline-btn,
-  .quick-link, .secondary-button, .danger-button, .text-danger-btn, .order-button
-) {
+:where(
+    .toolbar-row,
+    .dashboard-actions,
+    .dashboard-actions-row,
+    .admin-log-filter-actions,
+    .conversation-bulk-actions
+  )
+  > :where(
+    button,
+    .submit-btn,
+    .btn-brand,
+    .feedback-submit-btn,
+    .inline-btn,
+    .quick-link,
+    .secondary-button,
+    .danger-button,
+    .text-danger-btn,
+    .order-button
+  ) {
   align-self: center;
 }

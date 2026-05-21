@@ -30,7 +30,12 @@
       if (actionForm.id === 'chat-compose-form' || actionForm.id === 'chat-optimize-form') {
         return;
       }
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
 
@@ -41,15 +46,16 @@
       const endpoint = String(actionForm.dataset.streamEndpoint || '').trim();
       const mode = String(actionForm.dataset.streamMode || '').trim();
       const roleLabel = String(actionForm.dataset.streamRoleLabel || 'AI').trim() || 'AI';
-      const kindLabel = String(actionForm.dataset.streamKindLabel || t('生成中…')).trim() || t('生成中…');
-      const senderClass = String(actionForm.dataset.streamSenderClass || 'character').trim() || 'character';
+      const kindLabel =
+        String(actionForm.dataset.streamKindLabel || t('生成中…')).trim() || t('生成中…');
+      const senderClass =
+        String(actionForm.dataset.streamSenderClass || 'character').trim() || 'character';
       const previewContent = String(actionForm.dataset.streamPreviewContent || '').trim();
       const payload = new FormData(actionForm);
-      const editUserContent = mode === 'edit-user'
-        ? String((payload.get('content') || '')).trim()
-        : '';
+      const editUserContent =
+        mode === 'edit-user' ? String(payload.get('content') || '').trim() : '';
       closeMessageMenus();
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
       let streamBubble = null;
       if (mode === 'replay' || mode === 'edit-user') {
@@ -63,12 +69,15 @@
         });
         streamBubble = pair ? pair.aiBubble : null;
       } else {
-        streamBubble = appendSingleStreamingBubble(roleLabel, kindLabel, senderClass, { noteText: t('等待模型返回…') });
+        streamBubble = appendSingleStreamingBubble(roleLabel, kindLabel, senderClass, {
+          noteText: t('等待模型返回…'),
+        });
       }
 
       if (submitButton) {
         submitButton.disabled = true;
-        submitButton.textContent = (mode === 'replay' || mode === 'edit-user') ? t('重写中…') : t('生成中…');
+        submitButton.textContent =
+          mode === 'replay' || mode === 'edit-user' ? t('重写中…') : t('生成中…');
       }
 
       try {
@@ -92,12 +101,18 @@
         }
       } catch (error) {
         console.error(error);
-        const fallbackMessage = error && error.message ? String(t(error.message)) : t('操作失败，请稍后重试。');
-        if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+        const fallbackMessage = error?.message
+          ? String(t(error.message))
+          : t('操作失败，请稍后重试。');
+        if (
+          window.LougeNotifications &&
+          typeof window.LougeNotifications.showSupport === 'function'
+        ) {
           window.LougeNotifications.showSupport({
             reason: 'chat-action-exception',
-            bugId: error && error.bugId ? error.bugId : '',
-            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            bugId: error?.bugId ? error.bugId : '',
+            requestId:
+              error && (error.requestId || error.bugId) ? error.requestId || error.bugId : '',
             endpoint: endpoint || '',
             error,
           });

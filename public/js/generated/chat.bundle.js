@@ -52,9 +52,11 @@
       .replace(/~~(.+?)~~/g, '<s>$1</s>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, '<img alt="$1" src="$2">')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      .replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
   }
-
 
   function splitTableRow(line) {
     let source = String(line || '').trim();
@@ -132,9 +134,11 @@
       if (!String(rowLine || '').trim()) break;
       const cells = splitTableRow(rowLine);
       if (cells.length < 2 || parseTableSeparator(rowLine)) break;
-      bodyRows.push(`<tr>${normalizeTableCells(cells, columnCount)
-        .map((cell, index) => renderTableCell('td', cell, alignments[index]))
-        .join('')}</tr>`);
+      bodyRows.push(
+        `<tr>${normalizeTableCells(cells, columnCount)
+          .map((cell, index) => renderTableCell('td', cell, alignments[index]))
+          .join('')}</tr>`
+      );
       endIndex += 1;
     }
 
@@ -157,7 +161,7 @@
     const normalized = normalizeMarkdownLines(text);
     const escaped = escapeHtml(normalized);
     const fenced = [];
-    let htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const htmlSeed = escaped.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
       const key = `__CODE_BLOCK_${fenced.length}__`;
       fenced.push(`<pre><code class="lang-${escapeHtml(lang || 'plain')}">${code}</code></pre>`);
       return key;
@@ -188,9 +192,20 @@
       const trimmed = String(line || '').trim();
 
       if (/^__FOLD_BLOCK_\d+__$/.test(trimmed)) continue;
-      if (isBlank(line)) { flushParagraph(); continue; }
-      if (isFencePlaceholder(trimmed)) { flushParagraph(); parts.push(trimmed); continue; }
-      if (isHr(line)) { flushParagraph(); parts.push('<hr>'); continue; }
+      if (isBlank(line)) {
+        flushParagraph();
+        continue;
+      }
+      if (isFencePlaceholder(trimmed)) {
+        flushParagraph();
+        parts.push(trimmed);
+        continue;
+      }
+      if (isHr(line)) {
+        flushParagraph();
+        parts.push('<hr>');
+        continue;
+      }
 
       const parsedTable = i + 1 < lines.length ? tryParseTable(lines, i) : null;
       if (parsedTable) {
@@ -213,7 +228,10 @@
         const quoteLines = [];
         if (isQuoteMarkerOnly(line)) {
           i += 1;
-          while (i < lines.length && !isBlank(lines[i])) { quoteLines.push(lines[i]); i += 1; }
+          while (i < lines.length && !isBlank(lines[i])) {
+            quoteLines.push(lines[i]);
+            i += 1;
+          }
           i -= 1;
         } else {
           while (i < lines.length && isQuoted(lines[i]) && !isQuoteMarkerOnly(lines[i])) {
@@ -222,7 +240,9 @@
           }
           i -= 1;
         }
-        parts.push(`<blockquote>${applyInlineMarkdown(quoteLines.join('<br>').trim())}</blockquote>`);
+        parts.push(
+          `<blockquote>${applyInlineMarkdown(quoteLines.join('<br>').trim())}</blockquote>`
+        );
         continue;
       }
 
@@ -230,11 +250,17 @@
         flushParagraph();
         const items = [];
         while (i < lines.length && isBullet(lines[i])) {
-          items.push(String(lines[i] || '').trim().replace(/^[-*]\s+/, ''));
+          items.push(
+            String(lines[i] || '')
+              .trim()
+              .replace(/^[-*]\s+/, '')
+          );
           i += 1;
         }
         i -= 1;
-        parts.push(`<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`);
+        parts.push(
+          `<ul>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ul>`
+        );
         continue;
       }
 
@@ -242,11 +268,17 @@
         flushParagraph();
         const items = [];
         while (i < lines.length && isOrdered(lines[i])) {
-          items.push(String(lines[i] || '').trim().replace(/^\d+\.\s+/, ''));
+          items.push(
+            String(lines[i] || '')
+              .trim()
+              .replace(/^\d+\.\s+/, '')
+          );
           i += 1;
         }
         i -= 1;
-        parts.push(`<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`);
+        parts.push(
+          `<ol>${items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('')}</ol>`
+        );
         continue;
       }
 
@@ -286,7 +318,7 @@
   ns.normalizeMarkdownLines = normalizeMarkdownLines;
   ns.markdownToHtml = markdownToHtml;
   ns.buildStreamingPreviewHtml = buildStreamingPreviewHtml;
-}());
+})();
 
 
 ;
@@ -312,7 +344,42 @@
     { value: '「', family: 'corner', role: 'open' },
     { value: '」', family: 'corner', role: 'close' },
   ];
-  const ALLOWED_TAGS = new Set(['p', 'br', 'pre', 'code', 'strong', 'em', 'b', 'i', 'u', 's', 'blockquote', 'ul', 'ol', 'li', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'details', 'summary', 'style', 'a', 'img']);
+  const ALLOWED_TAGS = new Set([
+    'p',
+    'br',
+    'pre',
+    'code',
+    'strong',
+    'em',
+    'b',
+    'i',
+    'u',
+    's',
+    'blockquote',
+    'ul',
+    'ol',
+    'li',
+    'hr',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+    'div',
+    'span',
+    'details',
+    'summary',
+    'style',
+    'a',
+    'img',
+  ]);
 
   /**
    * 净化模型输出中的 style 标签内容，并把普通选择器限定在当前消息 scope 内。
@@ -329,14 +396,19 @@
       .replace(/expression\s*\([^)]*\)/gi, '')
       .replace(/behavior\s*:[^;}]+[;}]?/gi, '')
       .replace(/-moz-binding\s*:[^;}]+[;}]?/gi, '')
-      .replace(/url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi, 'url(#)');
+      .replace(
+        /url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi,
+        'url(#)'
+      );
 
-    return cleaned.replace(/(^|})\s*([^@}{][^{]*){/g, (full, prefix, selectorGroup) => {
+    return cleaned.replace(/(^|})\s*([^@}{][^{]*){/g, (_full, prefix, selectorGroup) => {
       const scopedSelectors = selectorGroup
         .split(',')
         .map((selector) => selector.trim())
         .filter(Boolean)
-        .map((selector) => (/^(html|body|:root)$/i.test(selector) ? scopeSelector : `${scopeSelector} ${selector}`))
+        .map((selector) =>
+          /^(html|body|:root)$/i.test(selector) ? scopeSelector : `${scopeSelector} ${selector}`
+        )
         .join(', ');
       return `${prefix} ${scopedSelectors} {`;
     });
@@ -422,12 +494,20 @@
       TD: 'bubble-table-cell',
       HR: 'bubble-divider',
     };
-    root.querySelectorAll(Object.keys(classMap).map((tag) => tag.toLowerCase()).join(',')).forEach((node) => {
-      String(classMap[node.tagName] || '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .forEach((className) => node.classList.add(className));
-    });
+    root
+      .querySelectorAll(
+        Object.keys(classMap)
+          .map((tag) => tag.toLowerCase())
+          .join(',')
+      )
+      .forEach((node) => {
+        String(classMap[node.tagName] || '')
+          .split(/\s+/)
+          .filter(Boolean)
+          .forEach((className) => {
+            node.classList.add(className);
+          });
+      });
   }
 
   /**
@@ -442,20 +522,30 @@
       acceptNode(node) {
         const parent = node.parentElement;
         if (!parent || parent.closest('pre, code, style, a')) return NodeFilter.FILTER_REJECT;
-        return placeholderRe.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        return placeholderRe.test(node.nodeValue || '')
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT;
       },
     });
     const textNodes = [];
     while (walker.nextNode()) textNodes.push(walker.currentNode);
 
     textNodes.forEach((node) => {
-      const nextText = String(node.nodeValue || '').replace(placeholderRe, '').replace(/\n{3,}/g, '\n\n').trim();
+      const nextText = String(node.nodeValue || '')
+        .replace(placeholderRe, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
       if (nextText) {
         node.nodeValue = nextText;
       } else {
         const parent = node.parentElement;
         node.remove();
-        if (parent && parent.matches('p') && !parent.textContent.trim() && !parent.querySelector('img, br, code, a')) parent.remove();
+        if (
+          parent?.matches('p') &&
+          !parent.textContent.trim() &&
+          !parent.querySelector('img, br, code, a')
+        )
+          parent.remove();
       }
     });
   }
@@ -470,8 +560,11 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        if (!parent || parent.closest('pre, code, style, a, .bubble-quote')) return NodeFilter.FILTER_REJECT;
-        return collectQuoteMatches(node.nodeValue || '').length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        if (!parent || parent.closest('pre, code, style, a, .bubble-quote'))
+          return NodeFilter.FILTER_REJECT;
+        return collectQuoteMatches(node.nodeValue || '').length
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT;
       },
     });
     const textNodes = [];
@@ -485,14 +578,16 @@
       const fragment = document.createDocumentFragment();
       let lastIndex = 0;
       matches.forEach((match) => {
-        if (match.index > lastIndex) fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        if (match.index > lastIndex)
+          fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
         const span = document.createElement('span');
         span.className = 'bubble-quote';
         span.textContent = match.text;
         fragment.appendChild(span);
         lastIndex = match.end;
       });
-      if (lastIndex < text.length) fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+      if (lastIndex < text.length)
+        fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
       node.replaceWith(fragment);
     });
   }
@@ -525,7 +620,11 @@
       Array.from(node.attributes).forEach((attr) => {
         const name = attr.name.toLowerCase();
         const value = String(attr.value || '');
-        if (name.startsWith('on') || ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(value)) || name === 'style') {
+        if (
+          name.startsWith('on') ||
+          ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(value)) ||
+          name === 'style'
+        ) {
           node.removeAttribute(attr.name);
           return;
         }
@@ -558,7 +657,7 @@
   ns.applyChatRichSemanticClasses = applyChatRichSemanticClasses;
   ns.removeFoldPlaceholdersInNodeTree = removeFoldPlaceholdersInNodeTree;
   ns.highlightQuotesInNodeTree = highlightQuotesInNodeTree;
-}());
+})();
 
 
 ;
@@ -572,18 +671,57 @@
 (function () {
   window.ChatRichRenderer = window.ChatRichRenderer || {};
   const ns = window.ChatRichRenderer;
-  const t = window.AI_ROLEPLAY_I18N?.t || ((key, vars) => {
-    let text = String(key || '');
-    if (vars && typeof vars === 'object') {
-      Object.entries(vars).forEach(([name, value]) => {
-        text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), String(value));
-      });
-    }
-    return text;
-  });
+  const t =
+    window.AI_ROLEPLAY_I18N?.t ||
+    ((key, vars) => {
+      let text = String(key || '');
+      if (vars && typeof vars === 'object') {
+        Object.entries(vars).forEach(([name, value]) => {
+          text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), String(value));
+        });
+      }
+      return text;
+    });
   const THINK_BLOCK_RE = /<(think|thinking)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   const GENERIC_FOLD_TAG_RE = /<([a-z][\w:-]*)\b[^>]*>([\s\S]*?)<\/\1>/gi;
-  const RICH_TAGS = new Set(['p', 'br', 'pre', 'code', 'strong', 'em', 'b', 'i', 'u', 's', 'blockquote', 'ul', 'ol', 'li', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'details', 'summary', 'style', 'a', 'img', 'think', 'thinking']);
+  const RICH_TAGS = new Set([
+    'p',
+    'br',
+    'pre',
+    'code',
+    'strong',
+    'em',
+    'b',
+    'i',
+    'u',
+    's',
+    'blockquote',
+    'ul',
+    'ol',
+    'li',
+    'hr',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+    'div',
+    'span',
+    'details',
+    'summary',
+    'style',
+    'a',
+    'img',
+    'think',
+    'thinking',
+  ]);
 
   /**
    * 创建一个聊天气泡内的折叠详情块。
@@ -617,6 +755,12 @@
    * @param {{hideFolds?: boolean}=} options hideFolds 为 true 时移除折叠块内容，常用于 streaming preview。
    * @returns {{text:string,folds:Array<{key:string,title:string,body:string,open:boolean,kind:string}>}} 替换占位后的正文与折叠块列表。
    */
+  function stripFoldTagText(value) {
+    const template = document.createElement('template');
+    template.innerHTML = String(value || '');
+    return (template.content.textContent || '').trim();
+  }
+
   function collectFoldBlocks(raw, options) {
     const mode = Object.assign({ hideFolds: false }, options || {});
     const folds = [];
@@ -634,11 +778,17 @@
     text = text.replace(GENERIC_FOLD_TAG_RE, (full, tagName, inner) => {
       const normalizedTag = String(tagName || '').toLowerCase();
       if (RICH_TAGS.has(normalizedTag)) return full;
-      const plainInner = String(inner || '').replace(/<[^>]+>/g, '').trim();
+      const plainInner = stripFoldTagText(inner);
       if (!plainInner) return full;
       if (mode.hideFolds) return '';
       const key = `__FOLD_BLOCK_${foldIndex++}__`;
-      folds.push({ key, title: t('标签内容：<{tag}>', { tag: normalizedTag }), body: plainInner, open: false, kind: normalizedTag });
+      folds.push({
+        key,
+        title: t('标签内容：<{tag}>', { tag: normalizedTag }),
+        body: plainInner,
+        open: false,
+        kind: normalizedTag,
+      });
       return key;
     });
 
@@ -647,7 +797,7 @@
 
   ns.buildFold = buildFold;
   ns.collectFoldBlocks = collectFoldBlocks;
-}());
+})();
 
 
 ;
@@ -665,12 +815,24 @@
 
   function renderRichContent(container, input, options) {
     const textNode = container.querySelector('.bubble-text');
-    const raw = input !== undefined ? String(input || '') : String((textNode && textNode.textContent) || '');
-    const mode = Object.assign({ streaming: false, finalPass: true, lineMode: false, committed: '', tail: '', hideFolds: false }, options || {});
+    const raw = input !== undefined ? String(input || '') : String(textNode?.textContent || '');
+    const mode = Object.assign(
+      {
+        streaming: false,
+        finalPass: true,
+        lineMode: false,
+        committed: '',
+        tail: '',
+        hideFolds: false,
+      },
+      options || {}
+    );
     const sourceText = mode.lineMode
       ? `${String(mode.committed || '')}${mode.committed && mode.tail ? '\n' : ''}${String(mode.tail || '')}`
       : raw;
-    const { text, folds } = ns.collectFoldBlocks(sourceText, { hideFolds: mode.hideFolds || mode.streaming });
+    const { text, folds } = ns.collectFoldBlocks(sourceText, {
+      hideFolds: mode.hideFolds || mode.streaming,
+    });
     const safeHtmlSeed = text.replace(SCRIPTISH_TAG_RE, '');
     const scopeId = container.dataset.renderScope || `render-scope-${Date.now()}-${++scopeSeed}`;
     const scopeSelector = `[data-render-scope="${scopeId}"]`;
@@ -707,7 +869,9 @@
     if (folds.length) {
       const foldsWrap = document.createElement('div');
       foldsWrap.className = 'bubble-folds';
-      folds.forEach((fold) => foldsWrap.appendChild(ns.buildFold(fold.title, fold.body, fold.open)));
+      folds.forEach((fold) => {
+        foldsWrap.appendChild(ns.buildFold(fold.title, fold.body, fold.open));
+      });
       wrapper.appendChild(foldsWrap);
     }
 
@@ -718,8 +882,10 @@
   }
 
   window.renderRichContent = renderRichContent;
-  document.querySelectorAll('[data-message-content]').forEach((node) => renderRichContent(node));
-}());
+  document.querySelectorAll('[data-message-content]').forEach((node) => {
+    renderRichContent(node);
+  });
+})();
 
 
 ;
@@ -744,10 +910,18 @@
     root.querySelectorAll('.message-menu-details[open], .more-menu[open]').forEach((menu) => {
       menu.removeAttribute('open');
     });
-    if (!scope && window.LougeMessageMenus && typeof window.LougeMessageMenus.closeAll === 'function') {
+    if (
+      !scope &&
+      window.LougeMessageMenus &&
+      typeof window.LougeMessageMenus.closeAll === 'function'
+    ) {
       window.LougeMessageMenus.closeAll();
     }
-    if (!scope && window.LougeConversationMoreMenu && typeof window.LougeConversationMoreMenu.closeAll === 'function') {
+    if (
+      !scope &&
+      window.LougeConversationMoreMenu &&
+      typeof window.LougeConversationMoreMenu.closeAll === 'function'
+    ) {
       window.LougeConversationMoreMenu.closeAll();
     }
   }
@@ -761,7 +935,10 @@
     if (window.LougeMessageMenus && typeof window.LougeMessageMenus.closeAll === 'function') {
       window.LougeMessageMenus.closeAll();
     }
-    if (window.LougeConversationMoreMenu && typeof window.LougeConversationMoreMenu.closeAll === 'function') {
+    if (
+      window.LougeConversationMoreMenu &&
+      typeof window.LougeConversationMoreMenu.closeAll === 'function'
+    ) {
       window.LougeConversationMoreMenu.closeAll();
     }
   }
@@ -800,7 +977,9 @@
     if (typeof window.renderRichContent !== 'function') {
       return;
     }
-    (root || document).querySelectorAll('[data-message-content]').forEach((node) => window.renderRichContent(node));
+    (root || document).querySelectorAll('[data-message-content]').forEach((node) => {
+      window.renderRichContent(node);
+    });
   }
 
   window.LougeChatDomUtils = {
@@ -812,7 +991,7 @@
     createFragmentFromHtml,
     hydrateRichContent,
   };
-}());
+})();
 
 
 ;
@@ -824,22 +1003,25 @@
 
 (function () {
   function createChatBubbles(options) {
-    const settings = Object.assign({
-      t: (key) => key,
-      chatContainer: null,
-      beginStreamingAutoFollow: () => {},
-      maybeFollowStreamingBubble: () => {},
-      createFragmentFromHtml: null,
-      hydrateRichContent: () => {},
-    }, options || {});
+    const settings = Object.assign(
+      {
+        t: (key) => key,
+        chatContainer: null,
+        beginStreamingAutoFollow: () => {},
+        maybeFollowStreamingBubble: () => {},
+        createFragmentFromHtml: null,
+        hydrateRichContent: () => {},
+      },
+      options || {}
+    );
 
     function createBubble(roleLabel, kindLabel, senderClass, content, bubbleOptions) {
       const article = document.createElement('article');
       article.className = `bubble bubble-${senderClass}`;
-      if (bubbleOptions && bubbleOptions.isStreaming) {
+      if (bubbleOptions?.isStreaming) {
         article.dataset.streaming = 'true';
       }
-      if (bubbleOptions && bubbleOptions.isPending) {
+      if (bubbleOptions?.isPending) {
         article.classList.add('bubble-pending');
       }
 
@@ -875,18 +1057,27 @@
 
     function appendStreamingPair(userContent, pairOptions) {
       if (!settings.chatContainer) return null;
-      const mode = Object.assign({
-        userLabel: settings.t('你'),
-        userKind: '',
-        aiLabel: 'AI',
-        aiKind: settings.t('生成中…'),
-        userSenderClass: 'user',
-        aiSenderClass: 'character',
-      }, pairOptions || {});
-      const userBubble = createBubble(mode.userLabel, mode.userKind, mode.userSenderClass, userContent, {
-        isPending: true,
-        timeLabel: settings.t('刚刚'),
-      });
+      const mode = Object.assign(
+        {
+          userLabel: settings.t('你'),
+          userKind: '',
+          aiLabel: 'AI',
+          aiKind: settings.t('生成中…'),
+          userSenderClass: 'user',
+          aiSenderClass: 'character',
+        },
+        pairOptions || {}
+      );
+      const userBubble = createBubble(
+        mode.userLabel,
+        mode.userKind,
+        mode.userSenderClass,
+        userContent,
+        {
+          isPending: true,
+          timeLabel: settings.t('刚刚'),
+        }
+      );
       const aiBubble = createBubble(mode.aiLabel, mode.aiKind, mode.aiSenderClass, '', {
         isStreaming: true,
         isPending: true,
@@ -897,7 +1088,9 @@
       aiBubble.article.classList.add('bubble-live');
 
       settings.beginStreamingAutoFollow();
-      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+        node.remove();
+      });
       settings.chatContainer.appendChild(userBubble.article);
       settings.chatContainer.appendChild(aiBubble.article);
       settings.maybeFollowStreamingBubble(aiBubble, 'smooth');
@@ -912,32 +1105,34 @@
         timeLabel: settings.t('生成中…'),
       });
       bubble.article.classList.add('bubble-live');
-      if (bubbleOptions && bubbleOptions.noteText) {
+      if (bubbleOptions?.noteText) {
         const note = bubble.article.querySelector('.bubble-live-note');
         if (note) {
           note.textContent = bubbleOptions.noteText;
         }
       }
       settings.beginStreamingAutoFollow();
-      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+      settings.chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+        node.remove();
+      });
       settings.chatContainer.appendChild(bubble.article);
       settings.maybeFollowStreamingBubble(bubble, 'smooth');
       return bubble;
     }
 
     function removeLivePair(streamBubble) {
-      if (!streamBubble || !streamBubble.article || !streamBubble.article.parentNode) {
+      if (!streamBubble?.article?.parentNode) {
         return;
       }
       const previous = streamBubble.article.previousElementSibling;
-      if (previous && previous.classList && previous.classList.contains('bubble-live')) {
+      if (previous?.classList?.contains('bubble-live')) {
         previous.remove();
       }
       streamBubble.article.remove();
     }
 
     function replaceBubbleWithHtml(streamBubble, html) {
-      if (!streamBubble || !streamBubble.article || !streamBubble.article.parentNode || !html) {
+      if (!streamBubble?.article?.parentNode || !html) {
         return null;
       }
       const fragment = settings.createFragmentFromHtml(html);
@@ -951,11 +1146,11 @@
     }
 
     function replacePreviousLiveUserBubble(streamBubble, html) {
-      if (!streamBubble || !streamBubble.article || !html) {
+      if (!streamBubble?.article || !html) {
         return null;
       }
       const previous = streamBubble.article.previousElementSibling;
-      if (!previous || !previous.classList || !previous.classList.contains('bubble-live')) {
+      if (!previous?.classList?.contains('bubble-live')) {
         return null;
       }
       const fragment = settings.createFragmentFromHtml(html);
@@ -979,7 +1174,7 @@
   }
 
   window.LougeChatBubbles = { create: createChatBubbles };
-}());
+})();
 
 
 ;
@@ -991,33 +1186,39 @@
 
 (function () {
   function createStreamClient(options) {
-    const settings = Object.assign({
-      t: (key) => key,
-      splitStreamingSegments: null,
-      scheduleStreamingRender: null,
-      setBubbleFinalState: null,
-      replacePreviousLiveUserBubble: null,
-      replaceBubbleWithHtml: null,
-      removeStaleLinearTail: null,
-      createFragmentFromHtml: null,
-      hydrateRichContent: null,
-      chatContainer: null,
-    }, options || {});
+    const settings = Object.assign(
+      {
+        t: (key) => key,
+        splitStreamingSegments: null,
+        scheduleStreamingRender: null,
+        setBubbleFinalState: null,
+        replacePreviousLiveUserBubble: null,
+        replaceBubbleWithHtml: null,
+        removeStaleLinearTail: null,
+        createFragmentFromHtml: null,
+        hydrateRichContent: null,
+        chatContainer: null,
+      },
+      options || {}
+    );
 
     async function consumeNdjsonStream(streamOptions) {
-      const request = Object.assign({
-        endpoint: '',
-        payload: null,
-        streamBubble: null,
-        abortController: null,
-      }, streamOptions || {});
+      const request = Object.assign(
+        {
+          endpoint: '',
+          payload: null,
+          streamBubble: null,
+          abortController: null,
+        },
+        streamOptions || {}
+      );
 
       const response = await fetch(request.endpoint, {
         method: 'POST',
         body: new URLSearchParams(request.payload),
         signal: request.abortController ? request.abortController.signal : undefined,
         headers: {
-          'Accept': 'application/x-ndjson',
+          Accept: 'application/x-ndjson',
           'X-Requested-With': 'fetch',
         },
       });
@@ -1029,7 +1230,7 @@
           if (bodyText && /<html|<!doctype html/i.test(bodyText)) {
             return settings.t('服务端返回了 HTML 错误页，流式请求没有正常完成。');
           }
-          if (bodyText && bodyText.trim()) {
+          if (bodyText?.trim()) {
             return bodyText.trim().slice(0, 300);
           }
           if (!response.ok) {
@@ -1064,7 +1265,12 @@
           committedText = preview.committed;
           tailText = preview.tail;
           if (request.streamBubble) {
-            settings.scheduleStreamingRender(request.streamBubble, fullText, committedText, tailText);
+            settings.scheduleStreamingRender(
+              request.streamBubble,
+              fullText,
+              committedText,
+              tailText
+            );
           }
           return;
         }
@@ -1072,9 +1278,15 @@
           fullText = String(packet.full || fullText || '');
           committedText = String(packet.committed || '');
           tailText = String(packet.tail || '');
-          gotRenderableContent = gotRenderableContent || Boolean(fullText || committedText || tailText);
+          gotRenderableContent =
+            gotRenderableContent || Boolean(fullText || committedText || tailText);
           if (request.streamBubble) {
-            settings.scheduleStreamingRender(request.streamBubble, fullText, committedText, tailText);
+            settings.scheduleStreamingRender(
+              request.streamBubble,
+              fullText,
+              committedText,
+              tailText
+            );
           }
           return;
         }
@@ -1090,15 +1302,19 @@
           fullText = String(packet.full || fullText || '');
           finalMessageId = String(packet.messageId || packet.leafId || packet.replyMessageId || '');
           if (request.streamBubble) {
-            if (packet.parentMessageId && ['message', 'regenerate', 'replay', 'edit-user'].includes(String(packet.mode || ''))) {
+            if (
+              packet.parentMessageId &&
+              ['message', 'regenerate', 'replay', 'edit-user'].includes(String(packet.mode || ''))
+            ) {
               settings.removeStaleLinearTail(packet.parentMessageId);
             }
             if (packet.parentHtml) {
               settings.replacePreviousLiveUserBubble(request.streamBubble, packet.parentHtml);
               const parentId = String(packet.parentMessageId || '').trim();
               if (parentId && settings.chatContainer) {
-                const currentParent = Array.from(settings.chatContainer.querySelectorAll('article.bubble[data-message-id]'))
-                  .find((article) => String(article.dataset.messageId || '') === parentId);
+                const currentParent = Array.from(
+                  settings.chatContainer.querySelectorAll('article.bubble[data-message-id]')
+                ).find((article) => String(article.dataset.messageId || '') === parentId);
                 if (currentParent && !currentParent.classList.contains('bubble-live')) {
                   const fragment = settings.createFragmentFromHtml(packet.parentHtml);
                   const nextArticle = fragment.querySelector('article.bubble');
@@ -1110,7 +1326,10 @@
               }
             }
             if (packet.html) {
-              const renderedArticle = settings.replaceBubbleWithHtml(request.streamBubble, packet.html);
+              const renderedArticle = settings.replaceBubbleWithHtml(
+                request.streamBubble,
+                packet.html
+              );
               if (renderedArticle && finalMessageId) {
                 renderedArticle.dataset.messageId = finalMessageId;
               }
@@ -1134,7 +1353,10 @@
               error: true,
             });
           }
-          if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+          if (
+            window.LougeNotifications &&
+            typeof window.LougeNotifications.showSupport === 'function'
+          ) {
             window.LougeNotifications.showSupport({
               reason: 'chat-error',
               bugId: packet.bugId || '',
@@ -1163,7 +1385,8 @@
           try {
             handlePacket(JSON.parse(trimmed));
           } catch (error) {
-            packetError = error instanceof Error ? error : new Error(String(error || 'stream packet error'));
+            packetError =
+              error instanceof Error ? error : new Error(String(error || 'stream packet error'));
             break;
           }
         }
@@ -1203,7 +1426,7 @@
   }
 
   window.LougeChatStreamClient = { create: createStreamClient };
-}());
+})();
 
 
 ;
@@ -1252,7 +1475,7 @@
   }
 
   function renderActionsFor(article) {
-    const template = article && article.querySelector(':scope > template[data-message-actions-template]');
+    const template = article?.querySelector(':scope > template[data-message-actions-template]');
     if (!article || !template) return;
 
     const messageId = String(article.dataset.messageId || '').trim();
@@ -1279,7 +1502,10 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'message-actions-close';
-    closeButton.setAttribute('aria-label', (window.AI_ROLEPLAY_I18N && window.AI_ROLEPLAY_I18N.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'));
+    closeButton.setAttribute(
+      'aria-label',
+      window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'
+    );
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
     closeButton.appendChild(closeIcon);
@@ -1295,7 +1521,9 @@
   }
 
   document.addEventListener('click', (event) => {
-    const trigger = event.target && event.target.closest ? event.target.closest('[data-message-actions-trigger]') : null;
+    const trigger = event.target?.closest
+      ? event.target.closest('[data-message-actions-trigger]')
+      : null;
     if (trigger) {
       event.preventDefault();
       const article = trigger.closest('.bubble[data-message-id]');
@@ -1313,18 +1541,22 @@
     if (event.key === 'Escape') closeActions();
   });
 
-  document.addEventListener('submit', (event) => {
-    const dock = getExistingDock();
-    if (dock && event.target && dock.contains(event.target)) {
-      window.setTimeout(closeActions, 80);
-    }
-  }, true);
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const dock = getExistingDock();
+      if (dock && event.target && dock.contains(event.target)) {
+        window.setTimeout(closeActions, 80);
+      }
+    },
+    true
+  );
 
   window.LougeMessageMenus = {
     closeAll: closeActions,
     closeActions,
   };
-}());
+})();
 
 
 ;
@@ -1345,10 +1577,12 @@
     const modal = getModal();
     if (modal) modal.remove();
     document.body.classList.remove('has-conversation-actions-modal');
-    document.querySelectorAll('[data-conversation-more-trigger].is-actions-active').forEach((trigger) => {
-      trigger.classList.remove('is-actions-active');
-      trigger.setAttribute('aria-expanded', 'false');
-    });
+    document
+      .querySelectorAll('[data-conversation-more-trigger].is-actions-active')
+      .forEach((trigger) => {
+        trigger.classList.remove('is-actions-active');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
       previousActiveElement.focus({ preventScroll: true });
     }
@@ -1391,7 +1625,10 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'conversation-actions-close';
-    closeButton.setAttribute('aria-label', window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板');
+    closeButton.setAttribute(
+      'aria-label',
+      window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'
+    );
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
     closeButton.appendChild(closeIcon);
@@ -1424,17 +1661,21 @@
     if (event.key === 'Escape') closeAll();
   });
 
-  document.addEventListener('submit', (event) => {
-    const modal = getModal();
-    if (modal && event.target && modal.contains(event.target)) {
-      window.setTimeout(closeAll, 80);
-    }
-  }, true);
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const modal = getModal();
+      if (modal && event.target && modal.contains(event.target)) {
+        window.setTimeout(closeAll, 80);
+      }
+    },
+    true
+  );
 
   window.LougeConversationMoreMenu = {
     closeAll,
   };
-}());
+})();
 
 
 ;
@@ -1466,7 +1707,9 @@
       if (!chatContainer) return;
       const currentCount = chatContainer.querySelectorAll('article.bubble[data-message-id]').length;
       chatContainer.dataset.visibleCount = String(currentCount);
-      chatContainer.dataset.totalCount = String(Math.max(Number(chatContainer.dataset.totalCount || '0'), currentCount));
+      chatContainer.dataset.totalCount = String(
+        Math.max(Number(chatContainer.dataset.totalCount || '0'), currentCount)
+      );
     }
 
     function updateHiddenParentInputs(messageId) {
@@ -1479,9 +1722,14 @@
 
     function collapseOldRenderedMessages(options) {
       if (!chatContainer) return;
-      const settings = Object.assign({ keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 }, options || {});
+      const settings = Object.assign(
+        { keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 },
+        options || {}
+      );
       const keepLatest = Math.max(4, Math.min(80, Number(settings.keepLatest || 8) || 8));
-      const articles = Array.from(chatContainer.querySelectorAll('article.bubble[data-message-id]'));
+      const articles = Array.from(
+        chatContainer.querySelectorAll('article.bubble[data-message-id]')
+      );
       if (articles.length <= keepLatest) {
         updateChatCounts();
         return;
@@ -1496,7 +1744,9 @@
       const firstKept = articles[removable.length];
       const nextBeforeId = firstKept ? String(firstKept.dataset.messageId || '').trim() : '';
       const removedCount = removable.length;
-      removable.forEach((article) => article.remove());
+      removable.forEach((article) => {
+        article.remove();
+      });
       updateChatCounts();
       if (nextBeforeId) {
         chatContainer.dataset.oldestVisibleId = nextBeforeId;
@@ -1517,9 +1767,13 @@
       updateHiddenParentInputs(normalizedMessageId);
       form.dataset.messageCount = String(Math.max(Number(form.dataset.messageCount || '0'), 1));
       if (chatContainer) {
-        chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => node.remove());
+        chatContainer.querySelectorAll('.empty-chat-state').forEach((node) => {
+          node.remove();
+        });
         updateChatCounts();
-        collapseOldRenderedMessages({ keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8 });
+        collapseOldRenderedMessages({
+          keepLatest: Number(chatContainer.dataset.keepLatest || 8) || 8,
+        });
       }
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set('leaf', normalizedMessageId);
@@ -1536,10 +1790,16 @@
     function removeStaleLinearTail(messageId) {
       const normalizedMessageId = String(messageId || '').trim();
       if (!normalizedMessageId || !chatContainer) return;
-      const articles = Array.from(chatContainer.querySelectorAll('article.bubble[data-message-id]'));
-      const index = articles.findIndex((article) => String(article.dataset.messageId || '') === normalizedMessageId);
+      const articles = Array.from(
+        chatContainer.querySelectorAll('article.bubble[data-message-id]')
+      );
+      const index = articles.findIndex(
+        (article) => String(article.dataset.messageId || '') === normalizedMessageId
+      );
       if (index < 0) return;
-      articles.slice(index + 1).forEach((article) => article.remove());
+      articles.slice(index + 1).forEach((article) => {
+        article.remove();
+      });
       updateChatCounts();
       updateHiddenParentInputs(normalizedMessageId);
     }
@@ -1601,7 +1861,7 @@
     }
 
     function maybeFollowStreamingBubble(streamBubble, behavior) {
-      if (!autoFollowStreaming || !streamBubble || !streamBubble.article) {
+      if (!autoFollowStreaming || !streamBubble?.article) {
         return;
       }
       streamBubble.article.scrollIntoView({ block: 'end', behavior: behavior || 'smooth' });
@@ -1640,7 +1900,8 @@
         }
         maybeFollowStreamingBubble(streamBubble, 'auto');
         const note = streamBubble.article.querySelector('.bubble-live-note');
-        if (note) note.textContent = String(fullText || '').trim() ? t('AI 正在输出…') : t('AI 正在思考…');
+        if (note)
+          note.textContent = String(fullText || '').trim() ? t('AI 正在输出…') : t('AI 正在思考…');
       });
     }
 
@@ -1663,7 +1924,10 @@
         streamingRenderFrame = null;
       }
       submissionState.streamingRenderScheduled = false;
-      const state = Object.assign({ mode: 'message', messageId: '', kindText: '', error: false, plainText: false }, options || {});
+      const state = Object.assign(
+        { mode: 'message', messageId: '', kindText: '', error: false, plainText: false },
+        options || {}
+      );
       streamBubble.article.dataset.streaming = 'false';
       streamBubble.article.classList.remove('bubble-pending');
       if (state.error) {
@@ -1681,7 +1945,11 @@
         renderStreamingPlainText(streamBubble.rich, fullText);
         return;
       }
-      window.renderRichContent(streamBubble.rich, fullText, { streaming: false, finalPass: true, lineMode: false });
+      window.renderRichContent(streamBubble.rich, fullText, {
+        streaming: false,
+        finalPass: true,
+        lineMode: false,
+      });
     }
 
     return {
@@ -1726,7 +1994,12 @@
 
     async function handleMainComposeSubmit(event) {
       ensureStartMessage();
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
 
@@ -1743,7 +2016,7 @@
         aiKind: t('生成中…'),
       });
       const streamBubble = streamPair ? streamPair.aiBubble : null;
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
       submissionState.activeAbortController = abortController;
       if (!draftContent) {
         submissionState.isSubmitting = false;
@@ -1791,20 +2064,28 @@
         textarea.value = '';
       } catch (error) {
         console.error(error);
-        const isAbortError = error && (error.name === 'AbortError' || /aborted/i.test(String(error.message || '')));
+        const isAbortError =
+          error && (error.name === 'AbortError' || /aborted/i.test(String(error.message || '')));
         const fallbackMessage = isAbortError
           ? t('生成中断，已保留这段回复。')
-          : (error && error.message ? String(t(error.message)) : t('AI 回复失败，请稍后重试。'));
-        if (!isAbortError && window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+          : error?.message
+            ? String(t(error.message))
+            : t('AI 回复失败，请稍后重试。');
+        if (
+          !isAbortError &&
+          window.LougeNotifications &&
+          typeof window.LougeNotifications.showSupport === 'function'
+        ) {
           window.LougeNotifications.showSupport({
             reason: 'chat-exception',
-            bugId: error && error.bugId ? error.bugId : '',
-            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            bugId: error?.bugId ? error.bugId : '',
+            requestId:
+              error && (error.requestId || error.bugId) ? error.requestId || error.bugId : '',
             endpoint: streamEndpoint || '',
             error,
           });
         }
-        if (streamBubble && streamBubble.rich) {
+        if (streamBubble?.rich) {
           setBubbleFinalState(streamBubble, fallbackMessage, {
             mode: 'error',
             kindText: t('执行失败'),
@@ -1831,7 +2112,8 @@
     function isMobileLikeInputDevice() {
       const ua = String(window.navigator?.userAgent || '');
       const hasTouch = Number(window.navigator?.maxTouchPoints || 0) > 0;
-      const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+      const coarsePointer =
+        typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
       const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua);
       return mobileUa || (hasTouch && coarsePointer);
     }
@@ -1839,7 +2121,12 @@
     form.addEventListener('submit', handleMainComposeSubmit);
 
     textarea.addEventListener('keydown', (event) => {
-      if (event.isComposing || event.key !== 'Enter' || event.shiftKey || isMobileLikeInputDevice()) {
+      if (
+        event.isComposing ||
+        event.key !== 'Enter' ||
+        event.shiftKey ||
+        isMobileLikeInputDevice()
+      ) {
         return;
       }
       event.preventDefault();
@@ -1881,7 +2168,12 @@
     }
 
     optimizeForm.addEventListener('submit', async (event) => {
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
       event.preventDefault();
@@ -1891,12 +2183,14 @@
       const previousButtonText = submitButton ? submitButton.textContent : '';
       const payload = new FormData(optimizeForm);
       const draftContent = String(payload.get('content') || '').trim();
-      const streamBubble = appendSingleStreamingBubble(t('系统'), t('优化输入中…'), 'system', { noteText: t('正在润色你的输入…') });
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const streamBubble = appendSingleStreamingBubble(t('系统'), t('优化输入中…'), 'system', {
+        noteText: t('正在润色你的输入…'),
+      });
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
       if (!draftContent) {
         submissionState.isSubmitting = false;
-        if (streamBubble && streamBubble.article) {
+        if (streamBubble?.article) {
           streamBubble.article.remove();
         }
         if (submitButton) {
@@ -1922,9 +2216,11 @@
           abortController,
         });
 
-        const optimizedContent = String(result.packet && result.packet.optimizedContent || result.fullText || '').trim();
+        const optimizedContent = String(
+          result.packet?.optimizedContent || result.fullText || ''
+        ).trim();
         if (optimizedContent) {
-          if (streamBubble && streamBubble.article) {
+          if (streamBubble?.article) {
             streamBubble.article.remove();
           }
           showToast(t('已润色并放回输入框。'));
@@ -1938,7 +2234,9 @@
         }
       } catch (error) {
         console.error(error);
-        const fallbackMessage = error && error.message ? String(t(error.message)) : t('输入优化失败，请稍后重试。');
+        const fallbackMessage = error?.message
+          ? String(t(error.message))
+          : t('输入优化失败，请稍后重试。');
         if (streamBubble) {
           setBubbleFinalState(streamBubble, fallbackMessage, {
             mode: 'error',
@@ -1996,7 +2294,12 @@
       if (actionForm.id === 'chat-compose-form' || actionForm.id === 'chat-optimize-form') {
         return;
       }
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
 
@@ -2007,15 +2310,16 @@
       const endpoint = String(actionForm.dataset.streamEndpoint || '').trim();
       const mode = String(actionForm.dataset.streamMode || '').trim();
       const roleLabel = String(actionForm.dataset.streamRoleLabel || 'AI').trim() || 'AI';
-      const kindLabel = String(actionForm.dataset.streamKindLabel || t('生成中…')).trim() || t('生成中…');
-      const senderClass = String(actionForm.dataset.streamSenderClass || 'character').trim() || 'character';
+      const kindLabel =
+        String(actionForm.dataset.streamKindLabel || t('生成中…')).trim() || t('生成中…');
+      const senderClass =
+        String(actionForm.dataset.streamSenderClass || 'character').trim() || 'character';
       const previewContent = String(actionForm.dataset.streamPreviewContent || '').trim();
       const payload = new FormData(actionForm);
-      const editUserContent = mode === 'edit-user'
-        ? String((payload.get('content') || '')).trim()
-        : '';
+      const editUserContent =
+        mode === 'edit-user' ? String(payload.get('content') || '').trim() : '';
       closeMessageMenus();
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
       let streamBubble = null;
       if (mode === 'replay' || mode === 'edit-user') {
@@ -2029,12 +2333,15 @@
         });
         streamBubble = pair ? pair.aiBubble : null;
       } else {
-        streamBubble = appendSingleStreamingBubble(roleLabel, kindLabel, senderClass, { noteText: t('等待模型返回…') });
+        streamBubble = appendSingleStreamingBubble(roleLabel, kindLabel, senderClass, {
+          noteText: t('等待模型返回…'),
+        });
       }
 
       if (submitButton) {
         submitButton.disabled = true;
-        submitButton.textContent = (mode === 'replay' || mode === 'edit-user') ? t('重写中…') : t('生成中…');
+        submitButton.textContent =
+          mode === 'replay' || mode === 'edit-user' ? t('重写中…') : t('生成中…');
       }
 
       try {
@@ -2058,12 +2365,18 @@
         }
       } catch (error) {
         console.error(error);
-        const fallbackMessage = error && error.message ? String(t(error.message)) : t('操作失败，请稍后重试。');
-        if (window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+        const fallbackMessage = error?.message
+          ? String(t(error.message))
+          : t('操作失败，请稍后重试。');
+        if (
+          window.LougeNotifications &&
+          typeof window.LougeNotifications.showSupport === 'function'
+        ) {
           window.LougeNotifications.showSupport({
             reason: 'chat-action-exception',
-            bugId: error && error.bugId ? error.bugId : '',
-            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            bugId: error?.bugId ? error.bugId : '',
+            requestId:
+              error && (error.requestId || error.bugId) ? error.requestId || error.bugId : '',
             endpoint: endpoint || '',
             error,
           });
@@ -2112,7 +2425,9 @@
 
     async function loadOlderMessages(button) {
       if (!button || button.disabled || !chatContainer) return;
-      const beforeId = String(button.dataset.beforeId || chatContainer.dataset.oldestVisibleId || '').trim();
+      const beforeId = String(
+        button.dataset.beforeId || chatContainer.dataset.oldestVisibleId || ''
+      ).trim();
       if (!beforeId) return;
       const previousText = button.textContent;
       const anchor = chatContainer.firstElementChild;
@@ -2120,7 +2435,10 @@
       button.disabled = true;
       button.textContent = t('加载中…');
       try {
-        const url = new URL(button.dataset.endpoint || `/chat/${conversationId}/messages/history`, window.location.origin);
+        const url = new URL(
+          button.dataset.endpoint || `/chat/${conversationId}/messages/history`,
+          window.location.origin
+        );
         url.searchParams.set('beforeId', beforeId);
         url.searchParams.set('limit', '10');
         const currentMessage = new URLSearchParams(window.location.search).get('leaf');
@@ -2129,7 +2447,7 @@
         }
         const response = await fetch(url.toString(), {
           headers: {
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'fetch',
           },
         });
@@ -2168,12 +2486,14 @@
         console.error(error);
         button.disabled = false;
         button.textContent = previousText || t('查看更早的消息');
-        alert(error && error.message ? error.message : t('历史消息加载失败。'));
+        alert(error?.message ? error.message : t('历史消息加载失败。'));
       }
     }
 
     document.addEventListener('click', (event) => {
-      const button = event.target && event.target.closest ? event.target.closest('[data-load-older-messages]') : null;
+      const button = event.target?.closest
+        ? event.target.closest('[data-load-older-messages]')
+        : null;
       if (!button) return;
       event.preventDefault();
       loadOlderMessages(button);
@@ -2205,152 +2525,152 @@
  */
 
 (function () {
-    const t = window.AI_ROLEPLAY_I18N?.t || ((key, vars) => key);
-    const form = document.getElementById('chat-compose-form');
-    const textarea = document.getElementById('content');
-    if (!form || !textarea) return;
+  const t = window.AI_ROLEPLAY_I18N?.t || ((key, _vars) => key);
+  const form = document.getElementById('chat-compose-form');
+  const textarea = document.getElementById('content');
+  if (!form || !textarea) return;
 
-    const domUtils = window.LougeChatDomUtils || {};
-    const {
-      isNearPageBottom,
-      closeMessageMenus,
-      showToast,
-      renderStreamingPlainText,
-      createFragmentFromHtml,
-      hydrateRichContent,
-    } = domUtils;
-    if (!window.LougeChatDomUtils) {
-      console.warn('[chat] LougeChatDomUtils missing; controller skipped.');
-      return;
-    }
+  const domUtils = window.LougeChatDomUtils || {};
+  const {
+    isNearPageBottom,
+    closeMessageMenus,
+    showToast,
+    renderStreamingPlainText,
+    createFragmentFromHtml,
+    hydrateRichContent,
+  } = domUtils;
+  if (!window.LougeChatDomUtils) {
+    console.warn('[chat] LougeChatDomUtils missing; controller skipped.');
+    return;
+  }
 
-    const requiredModules = [
-      'LougeChatBubbles',
-      'LougeChatStreamClient',
-      'LougeChatConversationState',
-      'LougeChatStreamingUi',
-      'LougeChatComposeSubmit',
-      'LougeChatOptimizeSubmit',
-      'LougeChatActionStreamSubmit',
-      'LougeChatHistoryLoader',
-    ];
-    const missingModule = requiredModules.find((name) => !window[name]);
-    if (missingModule) {
-      console.warn(`[chat] ${missingModule} missing; controller skipped.`);
-      return;
-    }
+  const requiredModules = [
+    'LougeChatBubbles',
+    'LougeChatStreamClient',
+    'LougeChatConversationState',
+    'LougeChatStreamingUi',
+    'LougeChatComposeSubmit',
+    'LougeChatOptimizeSubmit',
+    'LougeChatActionStreamSubmit',
+    'LougeChatHistoryLoader',
+  ];
+  const missingModule = requiredModules.find((name) => !window[name]);
+  if (missingModule) {
+    console.warn(`[chat] ${missingModule} missing; controller skipped.`);
+    return;
+  }
 
-    const streamEndpoint = form.dataset.streamEndpoint || form.action;
-    const optimizeStreamEndpoint = form.dataset.optimizeStreamEndpoint || '';
-    const conversationId = form.dataset.conversationId || '';
-    const chatContainer = document.querySelector('.chat-transcript');
-    const submissionState = {
-      isSubmitting: false,
-      streamingRenderScheduled: false,
-      activeAbortController: null,
-    };
+  const streamEndpoint = form.dataset.streamEndpoint || form.action;
+  const optimizeStreamEndpoint = form.dataset.optimizeStreamEndpoint || '';
+  const conversationId = form.dataset.conversationId || '';
+  const chatContainer = document.querySelector('.chat-transcript');
+  const submissionState = {
+    isSubmitting: false,
+    streamingRenderScheduled: false,
+    activeAbortController: null,
+  };
 
-    const streamingUi = window.LougeChatStreamingUi.create({
-      t,
-      isNearPageBottom,
-      renderStreamingPlainText,
-      submissionState,
-    });
-    streamingUi.bindAutoFollowRelease();
+  const streamingUi = window.LougeChatStreamingUi.create({
+    t,
+    isNearPageBottom,
+    renderStreamingPlainText,
+    submissionState,
+  });
+  streamingUi.bindAutoFollowRelease();
 
-    const bubbleToolkit = window.LougeChatBubbles.create({
-      t,
-      chatContainer,
-      beginStreamingAutoFollow: streamingUi.beginStreamingAutoFollow,
-      maybeFollowStreamingBubble: streamingUi.maybeFollowStreamingBubble,
-      createFragmentFromHtml,
-      hydrateRichContent,
-    });
-    if (!bubbleToolkit) {
-      console.warn('[chat] LougeChatBubbles missing; controller skipped.');
-      return;
-    }
-    const {
-      appendStreamingPair,
-      appendSingleStreamingBubble,
-      removeLivePair,
-      replaceBubbleWithHtml,
-      replacePreviousLiveUserBubble,
-    } = bubbleToolkit;
+  const bubbleToolkit = window.LougeChatBubbles.create({
+    t,
+    chatContainer,
+    beginStreamingAutoFollow: streamingUi.beginStreamingAutoFollow,
+    maybeFollowStreamingBubble: streamingUi.maybeFollowStreamingBubble,
+    createFragmentFromHtml,
+    hydrateRichContent,
+  });
+  if (!bubbleToolkit) {
+    console.warn('[chat] LougeChatBubbles missing; controller skipped.');
+    return;
+  }
+  const {
+    appendStreamingPair,
+    appendSingleStreamingBubble,
+    removeLivePair,
+    replaceBubbleWithHtml,
+    replacePreviousLiveUserBubble,
+  } = bubbleToolkit;
 
-    const conversationState = window.LougeChatConversationState.create({
-      t,
-      form,
-      textarea,
-      chatContainer,
-      showToast,
-    });
+  const conversationState = window.LougeChatConversationState.create({
+    t,
+    form,
+    textarea,
+    chatContainer,
+    showToast,
+  });
 
-    const streamClient = window.LougeChatStreamClient.create({
-      t,
-      splitStreamingSegments: streamingUi.splitStreamingSegments,
-      scheduleStreamingRender: streamingUi.scheduleStreamingRender,
-      setBubbleFinalState: streamingUi.setBubbleFinalState,
-      replacePreviousLiveUserBubble,
-      replaceBubbleWithHtml,
-      removeStaleLinearTail: conversationState.removeStaleLinearTail,
-      createFragmentFromHtml,
-      hydrateRichContent,
-      chatContainer,
-    });
-    if (!streamClient) {
-      console.warn('[chat] LougeChatStreamClient missing; controller skipped.');
-      return;
-    }
-    const { consumeNdjsonStream } = streamClient;
+  const streamClient = window.LougeChatStreamClient.create({
+    t,
+    splitStreamingSegments: streamingUi.splitStreamingSegments,
+    scheduleStreamingRender: streamingUi.scheduleStreamingRender,
+    setBubbleFinalState: streamingUi.setBubbleFinalState,
+    replacePreviousLiveUserBubble,
+    replaceBubbleWithHtml,
+    removeStaleLinearTail: conversationState.removeStaleLinearTail,
+    createFragmentFromHtml,
+    hydrateRichContent,
+    chatContainer,
+  });
+  if (!streamClient) {
+    console.warn('[chat] LougeChatStreamClient missing; controller skipped.');
+    return;
+  }
+  const { consumeNdjsonStream } = streamClient;
 
-    window.LougeChatComposeSubmit.bind({
-      t,
-      form,
-      textarea,
-      streamEndpoint,
-      submissionState,
-      appendStreamingPair,
-      removeLivePair,
-      consumeNdjsonStream,
-      setBubbleFinalState: streamingUi.setBubbleFinalState,
-      updateCurrentMessageState: conversationState.updateCurrentMessageState,
-      collapseOldRenderedMessages: conversationState.collapseOldRenderedMessages,
-      ensureStartMessage: conversationState.ensureStartMessage,
-    });
+  window.LougeChatComposeSubmit.bind({
+    t,
+    form,
+    textarea,
+    streamEndpoint,
+    submissionState,
+    appendStreamingPair,
+    removeLivePair,
+    consumeNdjsonStream,
+    setBubbleFinalState: streamingUi.setBubbleFinalState,
+    updateCurrentMessageState: conversationState.updateCurrentMessageState,
+    collapseOldRenderedMessages: conversationState.collapseOldRenderedMessages,
+    ensureStartMessage: conversationState.ensureStartMessage,
+  });
 
-    window.LougeChatOptimizeSubmit.bind({
-      t,
-      textarea,
-      optimizeStreamEndpoint,
-      submissionState,
-      appendSingleStreamingBubble,
-      consumeNdjsonStream,
-      setBubbleFinalState: streamingUi.setBubbleFinalState,
-      showToast,
-    });
+  window.LougeChatOptimizeSubmit.bind({
+    t,
+    textarea,
+    optimizeStreamEndpoint,
+    submissionState,
+    appendSingleStreamingBubble,
+    consumeNdjsonStream,
+    setBubbleFinalState: streamingUi.setBubbleFinalState,
+    showToast,
+  });
 
-    window.LougeChatActionStreamSubmit.bind({
-      t,
-      submissionState,
-      appendStreamingPair,
-      appendSingleStreamingBubble,
-      consumeNdjsonStream,
-      setBubbleFinalState: streamingUi.setBubbleFinalState,
-      updateCurrentMessageState: conversationState.updateCurrentMessageState,
-      reloadToMessage: conversationState.reloadToMessage,
-      closeMessageMenus,
-      showToast,
-    });
+  window.LougeChatActionStreamSubmit.bind({
+    t,
+    submissionState,
+    appendStreamingPair,
+    appendSingleStreamingBubble,
+    consumeNdjsonStream,
+    setBubbleFinalState: streamingUi.setBubbleFinalState,
+    updateCurrentMessageState: conversationState.updateCurrentMessageState,
+    reloadToMessage: conversationState.reloadToMessage,
+    closeMessageMenus,
+    showToast,
+  });
 
-    window.LougeChatHistoryLoader.bind({
-      t,
-      conversationId,
-      chatContainer,
-      createFragmentFromHtml,
-      hydrateRichContent,
-      closeMessageMenus,
-    });
+  window.LougeChatHistoryLoader.bind({
+    t,
+    conversationId,
+    chatContainer,
+    createFragmentFromHtml,
+    hydrateRichContent,
+    closeMessageMenus,
+  });
 
-    conversationState.applyInitialUrlState();
-  })();
+  conversationState.applyInitialUrlState();
+})();

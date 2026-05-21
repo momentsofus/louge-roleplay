@@ -4,7 +4,7 @@ const DEFAULT_FONT_PREVIEW = '楼阁里的一段对话，应该读起来安静�
 const DEFAULT_CHAT_FONT_ID = null;
 const FONT_STATUS_VALUES = new Set(['active', 'disabled']);
 
-let fontSchemaPromise = null;
+const _fontSchemaPromise = null;
 
 function normalizeSortOrder(value) {
   const parsed = Number.parseInt(String(value ?? '0'), 10);
@@ -29,13 +29,19 @@ function normalizeFontCode(value, fallback = '') {
 }
 
 function validateFontStack(value) {
-  const stack = String(value || '').trim().slice(0, 500);
+  const stack = String(value || '')
+    .trim()
+    .slice(0, 500);
   if (!stack) {
     const error = new Error('字体 CSS 栈不能为空。');
     error.statusCode = 400;
     throw error;
   }
-  if (/[;{}<>]/.test(stack) || /\b(?:url|expression|import)\s*\(/i.test(stack) || /@import/i.test(stack)) {
+  if (
+    /[;{}<>]/.test(stack) ||
+    /\b(?:url|expression|import)\s*\(/i.test(stack) ||
+    /@import/i.test(stack)
+  ) {
     const error = new Error('字体 CSS 栈包含不安全内容。');
     error.statusCode = 400;
     throw error;
@@ -73,25 +79,33 @@ function normalizeStylesheetUrl(value) {
 }
 
 function normalizeFontPayload(payload = {}) {
-  const name = String(payload.name || '').trim().slice(0, 80);
+  const name = String(payload.name || '')
+    .trim()
+    .slice(0, 80);
   if (!name) {
     const error = new Error('字体名称不能为空。');
     error.statusCode = 400;
     throw error;
   }
   const code = normalizeFontCode(payload.code, name);
-  const cssStack = validateFontStack(payload.cssStack || payload.css_stack || payload.fontStack || payload.font_stack);
+  const cssStack = validateFontStack(
+    payload.cssStack || payload.css_stack || payload.fontStack || payload.font_stack
+  );
   return {
     code,
     name,
     cssStack,
-    stylesheetUrl: normalizeStylesheetUrl(payload.stylesheetUrl || payload.stylesheet_url || payload.importUrl || payload.import_url),
-    previewText: String(payload.previewText || payload.preview_text || DEFAULT_FONT_PREVIEW).trim().slice(0, 200) || DEFAULT_FONT_PREVIEW,
+    stylesheetUrl: normalizeStylesheetUrl(
+      payload.stylesheetUrl || payload.stylesheet_url || payload.importUrl || payload.import_url
+    ),
+    previewText:
+      String(payload.previewText || payload.preview_text || DEFAULT_FONT_PREVIEW)
+        .trim()
+        .slice(0, 200) || DEFAULT_FONT_PREVIEW,
     status: normalizeFontStatus(payload.status),
     sortOrder: normalizeSortOrder(payload.sortOrder || payload.sort_order),
   };
 }
-
 
 module.exports = {
   DEFAULT_FONT_PREVIEW,

@@ -32,7 +32,9 @@ function hydrateTicket(row = {}) {
     ...row,
     id: toNumber(row.id),
     user_id: toNumber(row.user_id),
-    assigned_admin_user_id: row.assigned_admin_user_id ? toNumber(row.assigned_admin_user_id) : null,
+    assigned_admin_user_id: row.assigned_admin_user_id
+      ? toNumber(row.assigned_admin_user_id)
+      : null,
     unread_for_user: toNumber(row.unread_for_user),
     unread_for_admin: toNumber(row.unread_for_admin),
     reply_count: toNumber(row.reply_count),
@@ -58,13 +60,18 @@ function hydrateMessage(row = {}) {
   };
 }
 
-
 function buildCreatePayload(payload = {}, currentUrl = '') {
   const title = normalizeString(payload.title, 160);
   const body = normalizeString(payload.body, 8000);
   if (!title) throw new SupportTicketValidationError('请填写反馈标题。', 'SUPPORT_TITLE_REQUIRED');
-  if (!body) throw new SupportTicketValidationError('请描述你遇到的问题或想反馈的内容。', 'SUPPORT_BODY_REQUIRED');
-  const bugId = normalizeBugId(payload.bugId || payload.bug_id || payload.requestId || payload.request_id);
+  if (!body)
+    throw new SupportTicketValidationError(
+      '请描述你遇到的问题或想反馈的内容。',
+      'SUPPORT_BODY_REQUIRED'
+    );
+  const bugId = normalizeBugId(
+    payload.bugId || payload.bug_id || payload.requestId || payload.request_id
+  );
   return {
     title,
     body,

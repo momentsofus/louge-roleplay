@@ -6,12 +6,16 @@
 const { isEmail, isDomesticPhone } = require('./parsing');
 
 function getClientIp(req) {
-  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
+    .split(',')[0]
+    .trim();
 }
 
 function maskEmail(email = '') {
-  const raw = String(email || '').trim().toLowerCase();
-  if (!raw || !raw.includes('@')) {
+  const raw = String(email || '')
+    .trim()
+    .toLowerCase();
+  if (!raw?.includes('@')) {
     return '';
   }
   const [localPart, domain] = raw.split('@');
@@ -51,7 +55,11 @@ function buildLoginLogMeta(req, payload = {}) {
   return {
     requestId: req.requestId,
     ip: getClientIp(req),
-    login: isEmail(login) ? maskEmail(login) : (isDomesticPhone(login) ? maskPhone(login) : login.slice(0, 3) + (login.length > 3 ? '***' : '')),
+    login: isEmail(login)
+      ? maskEmail(login)
+      : isDomesticPhone(login)
+        ? maskPhone(login)
+        : login.slice(0, 3) + (login.length > 3 ? '***' : ''),
   };
 }
 

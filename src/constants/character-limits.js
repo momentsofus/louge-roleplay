@@ -8,7 +8,9 @@
 const MAX_CHARACTER_FIELD_LENGTH = 5000;
 
 function clampCharacterField(value, maxLength = MAX_CHARACTER_FIELD_LENGTH) {
-  const text = String(value ?? '').replace(/\u0000/g, '').trim();
+  const text = String(value ?? '')
+    .replace(/\u0000/g, '')
+    .trim();
   return text.length > maxLength ? text.slice(0, maxLength) : text;
 }
 

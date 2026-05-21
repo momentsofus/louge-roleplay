@@ -30,7 +30,7 @@ async function listUsersWithPlans() {
        ON us.user_id = u.id AND us.status = 'active'
      LEFT JOIN plans p
        ON p.id = us.plan_id
-     ORDER BY u.id ASC`,
+     ORDER BY u.id ASC`
   );
 
   const users = rows.map((row) => ({
@@ -49,19 +49,20 @@ async function listUsersWithPlans() {
 }
 
 async function getUserBusinessDataCounts(userId) {
-  const [characterRows, conversationRows, messageRows, subscriptionRows, usageRows] = await Promise.all([
-    query('SELECT COUNT(*) AS count FROM characters WHERE user_id = ?', [userId]),
-    query('SELECT COUNT(*) AS count FROM conversations WHERE user_id = ?', [userId]),
-    query(
-      `SELECT COUNT(*) AS count
+  const [characterRows, conversationRows, messageRows, subscriptionRows, usageRows] =
+    await Promise.all([
+      query('SELECT COUNT(*) AS count FROM characters WHERE user_id = ?', [userId]),
+      query('SELECT COUNT(*) AS count FROM conversations WHERE user_id = ?', [userId]),
+      query(
+        `SELECT COUNT(*) AS count
        FROM messages m
        JOIN conversations c ON c.id = m.conversation_id
        WHERE c.user_id = ?`,
-      [userId],
-    ),
-    query('SELECT COUNT(*) AS count FROM user_subscriptions WHERE user_id = ?', [userId]),
-    query('SELECT COUNT(*) AS count FROM llm_usage_logs WHERE user_id = ?', [userId]),
-  ]);
+        [userId]
+      ),
+      query('SELECT COUNT(*) AS count FROM user_subscriptions WHERE user_id = ?', [userId]),
+      query('SELECT COUNT(*) AS count FROM llm_usage_logs WHERE user_id = ?', [userId]),
+    ]);
 
   return {
     characters: Number(characterRows[0]?.count || 0),
@@ -78,17 +79,29 @@ function hasUserBusinessData(counts) {
 
 async function safelyDeleteUserById(userId) {
   return withTransaction(async (conn) => {
-    const [characterRows] = await conn.execute('SELECT COUNT(*) AS count FROM characters WHERE user_id = ?', [userId]);
-    const [conversationRows] = await conn.execute('SELECT COUNT(*) AS count FROM conversations WHERE user_id = ?', [userId]);
+    const [characterRows] = await conn.execute(
+      'SELECT COUNT(*) AS count FROM characters WHERE user_id = ?',
+      [userId]
+    );
+    const [conversationRows] = await conn.execute(
+      'SELECT COUNT(*) AS count FROM conversations WHERE user_id = ?',
+      [userId]
+    );
     const [messageRows] = await conn.execute(
       `SELECT COUNT(*) AS count
        FROM messages m
        JOIN conversations c ON c.id = m.conversation_id
        WHERE c.user_id = ?`,
-      [userId],
+      [userId]
     );
-    const [subscriptionRows] = await conn.execute('SELECT COUNT(*) AS count FROM user_subscriptions WHERE user_id = ?', [userId]);
-    const [usageRows] = await conn.execute('SELECT COUNT(*) AS count FROM llm_usage_logs WHERE user_id = ?', [userId]);
+    const [subscriptionRows] = await conn.execute(
+      'SELECT COUNT(*) AS count FROM user_subscriptions WHERE user_id = ?',
+      [userId]
+    );
+    const [usageRows] = await conn.execute(
+      'SELECT COUNT(*) AS count FROM llm_usage_logs WHERE user_id = ?',
+      [userId]
+    );
     const counts = {
       characters: Number(characterRows[0]?.count || 0),
       conversations: Number(conversationRows[0]?.count || 0),
@@ -98,7 +111,10 @@ async function safelyDeleteUserById(userId) {
     };
 
     if (hasUserBusinessData(counts)) {
-      await conn.execute('UPDATE users SET status = ?, updated_at = NOW() WHERE id = ?', ['blocked', userId]);
+      await conn.execute('UPDATE users SET status = ?, updated_at = NOW() WHERE id = ?', [
+        'blocked',
+        userId,
+      ]);
       return { deleted: false, blocked: true, counts };
     }
 
@@ -112,13 +128,25 @@ async function listProviders() {
     `SELECT id, name, provider_type, base_url, api_key_masked, model, is_active, status,
             max_concurrency, timeout_ms, created_at, updated_at
      FROM llm_providers
-     ORDER BY is_active DESC, id ASC`,
+     ORDER BY is_active DESC, id ASC`
   );
 }
 
 async function getAdminOverview({ runtimeQueueState = null } = {}) {
   const staleJobCutoff = buildStaleJobCutoff(10);
-  const [userRows, planBoundRows, providerRows, planRows, presetModelRows, promptBlockRows, activePlanRows, totalInstancesRows, stackedUsersRows, staleQueueRows, usageRows] = await Promise.all([
+  const [
+    userRows,
+    planBoundRows,
+    providerRows,
+    planRows,
+    presetModelRows,
+    promptBlockRows,
+    activePlanRows,
+    totalInstancesRows,
+    stackedUsersRows,
+    staleQueueRows,
+    usageRows,
+  ] = await Promise.all([
     query(`SELECT
              COUNT(*) AS total_users,
              SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_users,
@@ -145,14 +173,25 @@ async function getAdminOverview({ runtimeQueueState = null } = {}) {
              COUNT(*) AS total_prompt_blocks,
              SUM(CASE WHEN is_enabled = 1 THEN 1 ELSE 0 END) AS enabled_prompt_blocks
            FROM system_prompt_blocks`),
-    query("SELECT COUNT(*) AS active_subscriptions FROM user_subscriptions WHERE status = 'active'"),
+    query(
+      "SELECT COUNT(*) AS active_subscriptions FROM user_subscriptions WHERE status = 'active'"
+    ),
     query("SELECT COUNT(*) AS total_instances FROM user_plan_instances WHERE status = 'active'"),
-    query("SELECT COUNT(DISTINCT user_id) AS stacked_users FROM user_plan_instances WHERE status = 'active' GROUP BY user_id HAVING COUNT(*) > 1"),
-    query("SELECT COUNT(*) AS stale_running_jobs FROM llm_jobs WHERE status = 'running' AND updated_at < ?", [staleJobCutoff]),
-    query("SELECT COUNT(*) AS total_requests, COALESCE(SUM(total_cost), 0) AS total_cost FROM llm_usage_logs"),
+    query(
+      "SELECT COUNT(DISTINCT user_id) AS stacked_users FROM user_plan_instances WHERE status = 'active' GROUP BY user_id HAVING COUNT(*) > 1"
+    ),
+    query(
+      "SELECT COUNT(*) AS stale_running_jobs FROM llm_jobs WHERE status = 'running' AND updated_at < ?",
+      [staleJobCutoff]
+    ),
+    query(
+      'SELECT COUNT(*) AS total_requests, COALESCE(SUM(total_cost), 0) AS total_cost FROM llm_usage_logs'
+    ),
   ]);
 
-  const liveRuntimeJobs = Number(runtimeQueueState?.activeCount || 0) + Number(runtimeQueueState?.pendingQueueLength || 0);
+  const liveRuntimeJobs =
+    Number(runtimeQueueState?.activeCount || 0) +
+    Number(runtimeQueueState?.pendingQueueLength || 0);
 
   return {
     totalUsers: Number(userRows[0]?.total_users || 0),

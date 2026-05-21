@@ -6,7 +6,11 @@
 const logger = require('../lib/logger');
 const config = require('../config');
 const { translate } = require('../i18n');
-const { findUserById, normalizeReplyLengthPreference, normalizeChatVisibleMessageCount } = require('../services/user-service');
+const {
+  findUserById,
+  normalizeReplyLengthPreference,
+  normalizeChatVisibleMessageCount,
+} = require('../services/user-service');
 const { getActiveFontById } = require('../services/font-service');
 const { getClientNotificationBootstrap } = require('../services/notification-service');
 const { assetUrl, assetVersion } = require('../server-helpers/assets');
@@ -29,7 +33,7 @@ async function hydrateSessionUser(sessionUser, user) {
 }
 
 async function requireAuth(req, res, next) {
-  if (!req.session || !req.session.user) {
+  if (!req.session?.user) {
     return res.redirect('/login');
   }
   const user = await findUserById(req.session.user.id);
@@ -43,7 +47,7 @@ async function requireAuth(req, res, next) {
 }
 
 async function requireAdmin(req, res, next) {
-  if (!req.session || !req.session.user) {
+  if (!req.session?.user) {
     return res.redirect('/login');
   }
   const user = await findUserById(req.session.user.id);
@@ -68,7 +72,10 @@ async function requireAdmin(req, res, next) {
       requestId: req.requestId,
       t,
     };
-    const supportNotifications = await getClientNotificationBootstrap(res.locals.currentUser || null, { supportOnly: true });
+    const supportNotifications = await getClientNotificationBootstrap(
+      res.locals.currentUser || null,
+      { supportOnly: true }
+    );
     errorParams.supportNotification = supportNotifications[0] || null;
     return res.render('error', errorParams, (viewErr, html) => {
       if (viewErr) {
@@ -91,13 +98,18 @@ async function requireAdmin(req, res, next) {
         assetUrl,
         assetVersion,
         meta: {},
-        escapeHtml: (value) => String(value ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;'),
-        localeSwitchLinks: res.locals.localeSwitchLinks || { 'zh-TW': '?lang=zh-TW', 'zh-CN': '?lang=zh-CN', en: '?lang=en' },
+        escapeHtml: (value) =>
+          String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;'),
+        localeSwitchLinks: res.locals.localeSwitchLinks || {
+          'zh-TW': '?lang=zh-TW',
+          'zh-CN': '?lang=zh-CN',
+          en: '?lang=en',
+        },
       });
     });
   }
@@ -108,4 +120,3 @@ module.exports = {
   requireAuth,
   requireAdmin,
 };
-

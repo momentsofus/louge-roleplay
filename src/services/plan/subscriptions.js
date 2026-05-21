@@ -19,7 +19,7 @@ async function assignDefaultPlanToUser(conn, userId) {
      WHERE is_default = 1 AND status = ?
      ORDER BY sort_order ASC, id ASC
      LIMIT 1`,
-    ['active'],
+    ['active']
   );
 
   const defaultPlan = plans[0];
@@ -31,7 +31,7 @@ async function assignDefaultPlanToUser(conn, userId) {
     `INSERT INTO user_subscriptions (
        user_id, plan_id, status, started_at, created_at, updated_at
      ) VALUES (?, ?, 'active', NOW(), NOW(), NOW())`,
-    [userId, defaultPlan.id],
+    [userId, defaultPlan.id]
   );
 }
 
@@ -58,13 +58,13 @@ async function getActiveSubscriptionForUser(userId) {
        AND (us.ended_at IS NULL OR us.ended_at > NOW())
      ORDER BY us.id DESC
      LIMIT 1`,
-    [userId],
+    [userId]
   );
   return hydratePlanModelsForPlan(rows[0] || null);
 }
 
 async function getCurrentUsageForUser(userId, subscription = null) {
-  const activeSubscription = subscription || await getActiveSubscriptionForUser(userId);
+  const activeSubscription = subscription || (await getActiveSubscriptionForUser(userId));
   if (!activeSubscription) {
     return { usedRequests: 0, usedTokens: 0 };
   }
@@ -79,7 +79,7 @@ async function getCurrentUsageForUser(userId, subscription = null) {
      WHERE user_id = ?
        AND plan_id = ?
        ${sinceClause}`,
-    [userId, activeSubscription.plan_id],
+    [userId, activeSubscription.plan_id]
   );
 
   return {
@@ -114,7 +114,11 @@ async function assertUserQuotaAvailable(userId, estimatedTokens = 0, modelConfig
     const { assertEntitlementQuotaAvailable } = require('../entitlement-ledger-service');
     return await assertEntitlementQuotaAvailable(userId, estimatedTokens, modelConfig);
   } catch (error) {
-    if (!['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) => String(error.code || error.message || '').includes(code))) {
+    if (
+      !['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) =>
+        String(error.code || error.message || '').includes(code)
+      )
+    ) {
       throw error;
     }
   }
@@ -128,11 +132,17 @@ async function assertUserQuotaAvailable(userId, estimatedTokens = 0, modelConfig
   const billableRequestUnits = getBillableRequestUnits(modelConfig);
   const billableEstimatedTokens = getBillableTokenUnits(estimatedTokens, modelConfig);
 
-  if ((billingMode === 'per_request' || billingMode === 'hybrid') && remainingRequests < billableRequestUnits) {
+  if (
+    (billingMode === 'per_request' || billingMode === 'hybrid') &&
+    remainingRequests < billableRequestUnits
+  ) {
     throw new Error('REQUEST_QUOTA_EXCEEDED');
   }
 
-  if ((billingMode === 'per_token' || billingMode === 'hybrid') && billableEstimatedTokens > remainingTokens) {
+  if (
+    (billingMode === 'per_token' || billingMode === 'hybrid') &&
+    billableEstimatedTokens > remainingTokens
+  ) {
     throw new Error('TOKEN_QUOTA_EXCEEDED');
   }
 
@@ -145,7 +155,10 @@ async function assertUserQuotaAvailable(userId, estimatedTokens = 0, modelConfig
 }
 
 function getSubscriptionModelConfig(subscription, selectedModelKey = '') {
-  const modelConfig = findPlanModel(subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]'), selectedModelKey);
+  const modelConfig = findPlanModel(
+    subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]'),
+    selectedModelKey
+  );
   if (!modelConfig) {
     throw new Error('MODEL_NOT_AVAILABLE_FOR_PLAN');
   }
@@ -153,7 +166,9 @@ function getSubscriptionModelConfig(subscription, selectedModelKey = '') {
 }
 
 function buildPlanModelOptions(subscription) {
-  return (subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]')).map((item) => ({
+  return (
+    subscription?.planModels || parsePlanModelsJson(subscription?.plan_models_json || '[]')
+  ).map((item) => ({
     mode: item.modelKey,
     label: item.label,
     description: item.description || '',
@@ -181,7 +196,11 @@ async function updateUserPlan(userId, planId, options = {}) {
       note: options.note || null,
     });
   } catch (error) {
-    if (!['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) => String(error.code || error.message || '').includes(code))) {
+    if (
+      !['ER_NO_SUCH_TABLE', 'SQLITE_ERROR', 'no such table'].some((code) =>
+        String(error.code || error.message || '').includes(code)
+      )
+    ) {
       throw error;
     }
   }
@@ -190,14 +209,14 @@ async function updateUserPlan(userId, planId, options = {}) {
       `UPDATE user_subscriptions
        SET status = 'expired', ended_at = NOW(), updated_at = NOW()
        WHERE user_id = ? AND status = 'active'`,
-      [userId],
+      [userId]
     );
 
     await conn.execute(
       `INSERT INTO user_subscriptions (
          user_id, plan_id, status, started_at, created_at, updated_at
        ) VALUES (?, ?, 'active', NOW(), NOW(), NOW())`,
-      [userId, planId],
+      [userId, planId]
     );
   });
 }

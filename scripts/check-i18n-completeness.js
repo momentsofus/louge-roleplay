@@ -86,7 +86,9 @@ function collectTKeys() {
     const relative = path.relative(ROOT, file);
     const content = fs.readFileSync(file, 'utf8');
     let match;
-    while ((match = callRe.exec(content))) {
+    while (true) {
+      match = callRe.exec(content);
+      if (!match) break;
       const key = match[2];
       if (/[${]/.test(key)) continue;
       keys.add(key);
@@ -115,7 +117,7 @@ function collectChineseLiterals() {
     let inHtmlComment = false;
     lines.forEach((rawLine, index) => {
       const lineNo = index + 1;
-      let line = rawLine;
+      const line = rawLine;
       if (line.includes('<!--')) inHtmlComment = true;
       if (inHtmlComment) {
         if (line.includes('-->')) inHtmlComment = false;
@@ -125,13 +127,23 @@ function collectChineseLiterals() {
       const noEjs = line.replace(/<%[\s\S]*?%>/g, '');
       let match;
       const textRe = />\s*([^<>]*?[\u4e00-\u9fff][^<>]*?)\s*</g;
-      while ((match = textRe.exec(noEjs))) add(match[1], file, lineNo, 'text');
+      while (true) {
+        match = textRe.exec(noEjs);
+        if (!match) break;
+        add(match[1], file, lineNo, 'text');
+      }
 
       const attrRe = /\b(?:placeholder|title|alt|aria-label|value)=(['"])(.*?)\1/g;
-      while ((match = attrRe.exec(line))) add(match[2], file, lineNo, 'attr');
+      while (true) {
+        match = attrRe.exec(line);
+        if (!match) break;
+        add(match[2], file, lineNo, 'attr');
+      }
 
       const strRe = /(?:^|[^\\])(['"`])((?:\\.|(?!\1).)*?[\u4e00-\u9fff](?:\\.|(?!\1).)*?)\1/g;
-      while ((match = strRe.exec(line))) {
+      while (true) {
+        match = strRe.exec(line);
+        if (!match) break;
         const quoteIndex = match.index + match[0].lastIndexOf(match[1]);
         if (isInsideTCall(line, quoteIndex)) continue;
         add(match[2], file, lineNo, 'str');
@@ -148,7 +160,9 @@ function printList(title, items, details) {
   for (const item of items) {
     console.error(`- ${item}`);
     const itemDetails = details?.get?.(item) || [];
-    itemDetails.slice(0, 3).forEach((line) => console.error(`  ${line}`));
+    itemDetails.slice(0, 3).forEach((line) => {
+      console.error(`  ${line}`);
+    });
   }
 }
 
@@ -166,9 +180,13 @@ function main() {
   const missingUsedEn = [...usedKeys].filter((key) => !enKeys.has(key)).sort();
   const missingUsedZh = [...usedKeys].filter((key) => !zhKeys.has(key)).sort();
   const missingUsedZhTw = [...usedKeys].filter((key) => !zhTwKeys.has(key)).sort();
-  const untranslatedLiterals = [...literals.keys()].filter((text) => !enKeys.has(text)).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const untranslatedLiterals = [...literals.keys()]
+    .filter((text) => !enKeys.has(text))
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
 
-  console.log(`i18n summary: zh=${zhKeys.size}, zh-TW=${zhTwKeys.size}, en=${enKeys.size}, usedTKeys=${usedKeys.size}, chineseLiterals=${literals.size}`);
+  console.log(
+    `i18n summary: zh=${zhKeys.size}, zh-TW=${zhTwKeys.size}, en=${enKeys.size}, usedTKeys=${usedKeys.size}, chineseLiterals=${literals.size}`
+  );
   printList('Missing English entries for zh-CN dictionary keys', missingEnForZh);
   printList('Missing zh-CN entries for English dictionary keys', missingZhForEn);
   printList('Missing zh-TW entries for zh-CN dictionary keys', missingZhTwForZh);
@@ -176,9 +194,19 @@ function main() {
   printList('Used t(...) keys missing English entries', missingUsedEn, locations);
   printList('Used t(...) keys missing zh-CN entries', missingUsedZh, locations);
   printList('Used t(...) keys missing zh-TW entries', missingUsedZhTw, locations);
-  printList('Chinese literals/text not covered by English dictionary', untranslatedLiterals, literals);
+  printList(
+    'Chinese literals/text not covered by English dictionary',
+    untranslatedLiterals,
+    literals
+  );
 
-  const failed = missingEnForZh.length || missingZhTwForZh.length || extraZhTwKeys.length || missingUsedEn.length || missingUsedZhTw.length || untranslatedLiterals.length;
+  const failed =
+    missingEnForZh.length ||
+    missingZhTwForZh.length ||
+    extraZhTwKeys.length ||
+    missingUsedEn.length ||
+    missingUsedZhTw.length ||
+    untranslatedLiterals.length;
   if (failed) {
     process.exitCode = 1;
     return;

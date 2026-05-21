@@ -27,7 +27,9 @@ function ensureSqliteEntitlementSchema(db) {
       updated_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_user_plan_instances_user_status ON user_plan_instances (user_id, status, starts_at, ends_at)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_user_plan_instances_user_status ON user_plan_instances (user_id, status, starts_at, ends_at)'
+  );
   db.exec(`
     CREATE TABLE IF NOT EXISTS entitlement_accounts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,7 +51,9 @@ function ensureSqliteEntitlementSchema(db) {
       updated_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_entitlement_accounts_user_type ON entitlement_accounts (user_id, account_type, status, starts_at, ends_at)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_entitlement_accounts_user_type ON entitlement_accounts (user_id, account_type, status, starts_at, ends_at)'
+  );
   db.exec(`
     CREATE TABLE IF NOT EXISTS entitlement_ledger (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,8 +74,12 @@ function ensureSqliteEntitlementSchema(db) {
       created_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_entitlement_ledger_user_created ON entitlement_ledger (user_id, created_at)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_entitlement_ledger_request ON entitlement_ledger (request_id)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_entitlement_ledger_user_created ON entitlement_ledger (user_id, created_at)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_entitlement_ledger_request ON entitlement_ledger (request_id)'
+  );
   db.exec(`
     CREATE TABLE IF NOT EXISTS llm_usage_entitlement_consumptions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,8 +91,12 @@ function ensureSqliteEntitlementSchema(db) {
       created_at TEXT NOT NULL
     )
   `);
-  db.exec('CREATE INDEX IF NOT EXISTS idx_usage_entitlement_usage ON llm_usage_entitlement_consumptions (usage_log_id)');
-  db.exec('CREATE INDEX IF NOT EXISTS idx_usage_entitlement_account ON llm_usage_entitlement_consumptions (account_id)');
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_usage_entitlement_usage ON llm_usage_entitlement_consumptions (usage_log_id)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_usage_entitlement_account ON llm_usage_entitlement_consumptions (account_id)'
+  );
 }
 
 module.exports = { ensureSqliteEntitlementSchema };

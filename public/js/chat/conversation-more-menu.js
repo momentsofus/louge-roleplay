@@ -14,10 +14,12 @@
     const modal = getModal();
     if (modal) modal.remove();
     document.body.classList.remove('has-conversation-actions-modal');
-    document.querySelectorAll('[data-conversation-more-trigger].is-actions-active').forEach((trigger) => {
-      trigger.classList.remove('is-actions-active');
-      trigger.setAttribute('aria-expanded', 'false');
-    });
+    document
+      .querySelectorAll('[data-conversation-more-trigger].is-actions-active')
+      .forEach((trigger) => {
+        trigger.classList.remove('is-actions-active');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
       previousActiveElement.focus({ preventScroll: true });
     }
@@ -60,7 +62,10 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'conversation-actions-close';
-    closeButton.setAttribute('aria-label', window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板');
+    closeButton.setAttribute(
+      'aria-label',
+      window.AI_ROLEPLAY_I18N?.t ? window.AI_ROLEPLAY_I18N.t('关闭操作面板') : '关闭操作面板'
+    );
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
     closeButton.appendChild(closeIcon);
@@ -93,14 +98,18 @@
     if (event.key === 'Escape') closeAll();
   });
 
-  document.addEventListener('submit', (event) => {
-    const modal = getModal();
-    if (modal && event.target && modal.contains(event.target)) {
-      window.setTimeout(closeAll, 80);
-    }
-  }, true);
+  document.addEventListener(
+    'submit',
+    (event) => {
+      const modal = getModal();
+      if (modal && event.target && modal.contains(event.target)) {
+        window.setTimeout(closeAll, 80);
+      }
+    },
+    true
+  );
 
   window.LougeConversationMoreMenu = {
     closeAll,
   };
-}());
+})();

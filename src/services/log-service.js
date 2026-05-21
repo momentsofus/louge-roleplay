@@ -42,7 +42,7 @@ function appendDailyLog(kind, line) {
     ensureLogDir();
     const filePath = getDailyLogPath(kind);
     fs.appendFileSync(filePath, `${String(line || '').replace(/\n+$/u, '')}\n`, 'utf8');
-  } catch (error) {
+  } catch (_error) {
     // 日志写入不能反过来拖垮业务；这里故意吞掉文件错误，systemd/journal 仍会接住 console 输出。
   }
 }
@@ -119,12 +119,14 @@ function parseLogFile(file) {
   return entries;
 }
 
-
-
 function matchesText(value, filter) {
-  const needle = String(filter || '').trim().toLowerCase();
+  const needle = String(filter || '')
+    .trim()
+    .toLowerCase();
   if (!needle) return true;
-  return String(value || '').toLowerCase().includes(needle);
+  return String(value || '')
+    .toLowerCase()
+    .includes(needle);
 }
 
 function toDisplayTime(timestamp) {
@@ -136,7 +138,9 @@ function toDisplayTime(timestamp) {
 }
 
 function collectFacet(entries, fieldName) {
-  return Array.from(new Set(entries.map((entry) => String(entry[fieldName] || '').trim()).filter(Boolean)))
+  return Array.from(
+    new Set(entries.map((entry) => String(entry[fieldName] || '').trim()).filter(Boolean))
+  )
     .sort((a, b) => a.localeCompare(b, 'zh-CN'))
     .slice(0, 200);
 }
@@ -144,18 +148,18 @@ function collectFacet(entries, fieldName) {
 function listAvailableDates() {
   try {
     ensureLogDir();
-    return Array.from(new Set(fs.readdirSync(LOG_DIR)
-      .map(parseDateFromFileName)
-      .filter(Boolean)))
+    return Array.from(new Set(fs.readdirSync(LOG_DIR).map(parseDateFromFileName).filter(Boolean)))
       .sort()
       .reverse();
-  } catch (error) {
+  } catch (_error) {
     return [];
   }
 }
 
 function normalizeLevel(value) {
-  const level = String(value || '').trim().toLowerCase();
+  const level = String(value || '')
+    .trim()
+    .toLowerCase();
   return LEVELS.includes(level) ? level : '';
 }
 
@@ -166,7 +170,10 @@ function listLogEntries(options = {}) {
   const errorTypeFilter = String(options.errorType || '').trim();
   const functionFilter = String(options.functionName || '').trim();
   const queryFilter = String(options.q || options.query || '').trim();
-  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE)));
+  const pageSize = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Number(options.pageSize || DEFAULT_PAGE_SIZE))
+  );
   const page = Math.max(1, Number(options.page || 1));
 
   const scannedFiles = listReadableLogFiles(dateKey);
@@ -179,7 +186,14 @@ function listLogEntries(options = {}) {
     if (!matchesText(entry.sourceFile || entry.logFile, fileFilter)) return false;
     if (!matchesText(entry.errorType, errorTypeFilter)) return false;
     if (!matchesText(entry.functionName, functionFilter)) return false;
-    if (queryFilter && !matchesText(`${entry.message} ${entry.raw} ${entry.meta ? JSON.stringify(entry.meta) : ''}`, queryFilter)) return false;
+    if (
+      queryFilter &&
+      !matchesText(
+        `${entry.message} ${entry.raw} ${entry.meta ? JSON.stringify(entry.meta) : ''}`,
+        queryFilter
+      )
+    )
+      return false;
     return true;
   });
   const bugContext = buildBugContextEntries(allEntries, parsedEntries, queryFilter);

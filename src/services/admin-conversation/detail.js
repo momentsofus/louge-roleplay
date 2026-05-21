@@ -21,7 +21,7 @@ async function getAdminConversationDetail(conversationId) {
      JOIN characters ch ON ch.id = c.character_id
      WHERE c.id = ?
      LIMIT 1`,
-    [id],
+    [id]
   );
   const conversation = rows[0] || null;
   if (!conversation) return null;
@@ -43,7 +43,7 @@ async function getAdminConversationDetail(conversationId) {
      FROM messages
      WHERE conversation_id = ?
      ORDER BY sequence_no ASC, id ASC`,
-    [id],
+    [id]
   );
 
   return {
@@ -62,6 +62,5 @@ async function getAdminConversationDetail(conversationId) {
     })),
   };
 }
-
 
 module.exports = { getAdminConversationDetail };

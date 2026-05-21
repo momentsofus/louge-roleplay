@@ -4,7 +4,9 @@
  */
 
 const { apiOk } = require('../../../server-helpers/view-models');
-const { getNotificationPageScopeOptions } = require('../../../server-helpers/notification-page-scopes');
+const {
+  getNotificationPageScopeOptions,
+} = require('../../../server-helpers/notification-page-scopes');
 
 function registerAdminNotificationRoutes(app, ctx) {
   const {
@@ -22,7 +24,8 @@ function registerAdminNotificationRoutes(app, ctx) {
   app.get('/admin/notifications', requireAdmin, async (req, res, next) => {
     try {
       const allNotifications = await listNotificationsForAdmin();
-      const supportNotification = allNotifications.find((item) => item.notification_type === 'support') || null;
+      const supportNotification =
+        allNotifications.find((item) => item.notification_type === 'support') || null;
       const notifications = allNotifications.filter((item) => item.notification_type !== 'support');
       renderPage(res, 'admin-notifications', {
         title: '通知中心',
@@ -66,9 +69,11 @@ function registerAdminNotificationRoutes(app, ctx) {
     }
   });
 
-  app.get('/api/support-notification', async (req, res, next) => {
+  app.get('/api/support-notification', async (_req, res, next) => {
     try {
-      const notifications = await listActiveNotificationsForUser(res.locals.currentUser || null, { supportOnly: true });
+      const notifications = await listActiveNotificationsForUser(res.locals.currentUser || null, {
+        supportOnly: true,
+      });
       res.json(apiOk({ notification: notifications[0] || null }));
     } catch (error) {
       next(error);

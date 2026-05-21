@@ -11,12 +11,24 @@
 
   function renderRichContent(container, input, options) {
     const textNode = container.querySelector('.bubble-text');
-    const raw = input !== undefined ? String(input || '') : String((textNode && textNode.textContent) || '');
-    const mode = Object.assign({ streaming: false, finalPass: true, lineMode: false, committed: '', tail: '', hideFolds: false }, options || {});
+    const raw = input !== undefined ? String(input || '') : String(textNode?.textContent || '');
+    const mode = Object.assign(
+      {
+        streaming: false,
+        finalPass: true,
+        lineMode: false,
+        committed: '',
+        tail: '',
+        hideFolds: false,
+      },
+      options || {}
+    );
     const sourceText = mode.lineMode
       ? `${String(mode.committed || '')}${mode.committed && mode.tail ? '\n' : ''}${String(mode.tail || '')}`
       : raw;
-    const { text, folds } = ns.collectFoldBlocks(sourceText, { hideFolds: mode.hideFolds || mode.streaming });
+    const { text, folds } = ns.collectFoldBlocks(sourceText, {
+      hideFolds: mode.hideFolds || mode.streaming,
+    });
     const safeHtmlSeed = text.replace(SCRIPTISH_TAG_RE, '');
     const scopeId = container.dataset.renderScope || `render-scope-${Date.now()}-${++scopeSeed}`;
     const scopeSelector = `[data-render-scope="${scopeId}"]`;
@@ -53,7 +65,9 @@
     if (folds.length) {
       const foldsWrap = document.createElement('div');
       foldsWrap.className = 'bubble-folds';
-      folds.forEach((fold) => foldsWrap.appendChild(ns.buildFold(fold.title, fold.body, fold.open)));
+      folds.forEach((fold) => {
+        foldsWrap.appendChild(ns.buildFold(fold.title, fold.body, fold.open));
+      });
       wrapper.appendChild(foldsWrap);
     }
 
@@ -64,5 +78,7 @@
   }
 
   window.renderRichContent = renderRichContent;
-  document.querySelectorAll('[data-message-content]').forEach((node) => renderRichContent(node));
-}());
+  document.querySelectorAll('[data-message-content]').forEach((node) => {
+    renderRichContent(node);
+  });
+})();

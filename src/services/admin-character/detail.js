@@ -19,7 +19,10 @@ function parsePromptProfileItems(value) {
     .map((item, index) => ({
       key: String(item?.key || '').trim(),
       value: String(item?.value || '').trim(),
-      isEnabled: item?.isEnabled === undefined ? Boolean(Number(item?.is_enabled ?? 1)) : Boolean(item.isEnabled),
+      isEnabled:
+        item?.isEnabled === undefined
+          ? Boolean(Number(item?.is_enabled ?? 1))
+          : Boolean(item.isEnabled),
       sortOrder: Number(item?.sortOrder ?? item?.sort_order ?? index),
     }))
     .filter((item) => item.key || item.value)
@@ -47,7 +50,7 @@ async function getAdminCharacterDetail(characterId) {
      JOIN users u ON u.id = c.user_id
      WHERE c.id = ?
      LIMIT 1`,
-    [id],
+    [id]
   );
   const row = rows[0];
   if (!row) return null;
@@ -60,7 +63,7 @@ async function getAdminCharacterDetail(characterId) {
      WHERE conv.character_id = ?
      ORDER BY conv.updated_at DESC, conv.id DESC
      LIMIT 12`,
-    [id],
+    [id]
   );
 
   const recentComments = await query(
@@ -70,7 +73,7 @@ async function getAdminCharacterDetail(characterId) {
      WHERE cc.character_id = ?
      ORDER BY cc.created_at DESC, cc.id DESC
      LIMIT 12`,
-    [id],
+    [id]
   );
 
   const character = {
@@ -109,6 +112,5 @@ async function getAdminCharacterDetail(characterId) {
     })),
   };
 }
-
 
 module.exports = { getAdminCharacterDetail };

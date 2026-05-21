@@ -44,7 +44,7 @@ async function markExpiredAccounts() {
 async function resetPeriodicAccounts() {
   // Reset daily accounts: reset when last reset + 1 day < now
   // For simplicity, reset all daily accounts that have remaining < total (they've been used)
-  const sqlite = getDbType() === 'sqlite';
+  const _sqlite = getDbType() === 'sqlite';
   const dailyAccounts = await query(
     `SELECT id, user_id, plan_instance_id, total_amount, used_amount FROM entitlement_accounts
      WHERE account_type IN ('request', 'token')
@@ -57,12 +57,16 @@ async function resetPeriodicAccounts() {
     const remaining = Number(acc.total_amount || 0);
     await withTransaction(async (conn) => {
       // Log the reset
-      await conn.query(`INSERT INTO entitlement_ledger (user_id, account_id, plan_instance_id, event_type, delta_amount, balance_after, source_type, note, created_at)
+      await conn.query(
+        `INSERT INTO entitlement_ledger (user_id, account_id, plan_instance_id, event_type, delta_amount, balance_after, source_type, note, created_at)
         VALUES (?, ?, ?, 'reset', ?, ?, 'system', '每日自动重置', ${nowSql()})`,
-        [acc.user_id, acc.id, acc.plan_instance_id, remaining, remaining]);
+        [acc.user_id, acc.id, acc.plan_instance_id, remaining, remaining]
+      );
       // Reset the account
-      await conn.query(`UPDATE entitlement_accounts SET used_amount = 0, remaining_amount = ?, updated_at = ${nowSql()} WHERE id = ?`,
-        [remaining, acc.id]);
+      await conn.query(
+        `UPDATE entitlement_accounts SET used_amount = 0, remaining_amount = ?, updated_at = ${nowSql()} WHERE id = ?`,
+        [remaining, acc.id]
+      );
     });
     count++;
   }
@@ -80,11 +84,15 @@ async function resetPeriodicAccounts() {
     if (Number(acc.used_amount || 0) <= 0) continue;
     const remaining = Number(acc.total_amount || 0);
     await withTransaction(async (conn) => {
-      await conn.query(`INSERT INTO entitlement_ledger (user_id, account_id, plan_instance_id, event_type, delta_amount, balance_after, source_type, note, created_at)
+      await conn.query(
+        `INSERT INTO entitlement_ledger (user_id, account_id, plan_instance_id, event_type, delta_amount, balance_after, source_type, note, created_at)
         VALUES (?, ?, ?, 'reset', ?, ?, 'system', '每月自动重置', ${nowSql()})`,
-        [acc.user_id, acc.id, acc.plan_instance_id, remaining, remaining]);
-      await conn.query(`UPDATE entitlement_accounts SET used_amount = 0, remaining_amount = ?, updated_at = ${nowSql()} WHERE id = ?`,
-        [remaining, acc.id]);
+        [acc.user_id, acc.id, acc.plan_instance_id, remaining, remaining]
+      );
+      await conn.query(
+        `UPDATE entitlement_accounts SET used_amount = 0, remaining_amount = ?, updated_at = ${nowSql()} WHERE id = ?`,
+        [remaining, acc.id]
+      );
     });
     monthlyCount++;
   }
@@ -109,9 +117,18 @@ async function autoRenewInstances() {
       const [result] = await conn.execute(
         `INSERT INTO user_plan_instances (user_id, plan_id, instance_type, status, starts_at, ends_at, auto_renew, source_type, source_id, title, note, metadata_json, created_at, updated_at)
          VALUES (?, ?, ?, 'active', ?, ?, ?, 'renewal', ?, ?, ?, ?, ${nowSql()}, ${nowSql()})`,
-        [old.user_id, old.plan_id, old.instance_type, formatDate(now), endsAt ? formatDate(endsAt) : null,
-         old.auto_renew, String(old.id), old.title || old.plan_name, old.note,
-         JSON.stringify({ renewedFrom: old.id })]
+        [
+          old.user_id,
+          old.plan_id,
+          old.instance_type,
+          formatDate(now),
+          endsAt ? formatDate(endsAt) : null,
+          old.auto_renew,
+          String(old.id),
+          old.title || old.plan_name,
+          old.note,
+          JSON.stringify({ renewedFrom: old.id }),
+        ]
       );
       const newInstanceId = result.insertId;
       // Create renewed accounts
@@ -120,8 +137,17 @@ async function autoRenewInstances() {
         await conn.execute(
           `INSERT INTO entitlement_accounts (user_id, plan_instance_id, account_type, scope_key, quota_period, total_amount, used_amount, remaining_amount, reset_policy, starts_at, ends_at, status, priority, created_at, updated_at)
            VALUES (?, ?, ?, 'global', ?, ?, 0, ?, ?, ?, ?, 'active', 0, ${nowSql()}, ${nowSql()})`,
-          [old.user_id, newInstanceId, type, period, quota, quota,
-           period === 'lifetime' ? 'none' : period, formatDate(now), endsAt ? formatDate(endsAt) : null]
+          [
+            old.user_id,
+            newInstanceId,
+            type,
+            period,
+            quota,
+            quota,
+            period === 'lifetime' ? 'none' : period,
+            formatDate(now),
+            endsAt ? formatDate(endsAt) : null,
+          ]
         );
       };
       await createAccount('request', old.request_quota, old.quota_period || 'monthly');
@@ -162,14 +188,26 @@ async function assignDefaultPlanToExpiredUsers() {
       await conn.execute(
         `INSERT INTO entitlement_accounts (user_id, plan_instance_id, account_type, scope_key, quota_period, total_amount, used_amount, remaining_amount, reset_policy, status, priority, created_at, updated_at)
          VALUES (?, ?, 'request', 'global', ?, ?, 0, ?, ?, 'active', 0, ${nowSql()}, ${nowSql()})`,
-        [user.id, instanceId, plan.quota_period || 'monthly', plan.request_quota || 0, plan.request_quota || 0,
-         plan.quota_period === 'lifetime' ? 'none' : plan.quota_period || 'monthly']
+        [
+          user.id,
+          instanceId,
+          plan.quota_period || 'monthly',
+          plan.request_quota || 0,
+          plan.request_quota || 0,
+          plan.quota_period === 'lifetime' ? 'none' : plan.quota_period || 'monthly',
+        ]
       );
       await conn.execute(
         `INSERT INTO entitlement_accounts (user_id, plan_instance_id, account_type, scope_key, quota_period, total_amount, used_amount, remaining_amount, reset_policy, status, priority, created_at, updated_at)
          VALUES (?, ?, 'token', 'global', ?, ?, 0, ?, ?, 'active', 0, ${nowSql()}, ${nowSql()})`,
-        [user.id, instanceId, plan.quota_period || 'monthly', plan.token_quota || 0, plan.token_quota || 0,
-         plan.quota_period === 'lifetime' ? 'none' : plan.quota_period || 'monthly']
+        [
+          user.id,
+          instanceId,
+          plan.quota_period || 'monthly',
+          plan.token_quota || 0,
+          plan.token_quota || 0,
+          plan.quota_period === 'lifetime' ? 'none' : plan.quota_period || 'monthly',
+        ]
       );
     });
     count++;
@@ -220,7 +258,9 @@ async function main() {
   const fallbacks = await assignDefaultPlanToExpiredUsers();
 
   const elapsed = Date.now() - start;
-  console.log(`[cron-entitlements] 维护完成 (${elapsed}ms): 到期实例${expiredInstances} 到期账户${expiredAccounts} 重置${resetCount} 续期${renewed} 回落${fallbacks}`);
+  console.log(
+    `[cron-entitlements] 维护完成 (${elapsed}ms): 到期实例${expiredInstances} 到期账户${expiredAccounts} 重置${resetCount} 续期${renewed} 回落${fallbacks}`
+  );
 }
 
 main().catch((err) => {

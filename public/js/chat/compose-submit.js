@@ -23,7 +23,12 @@
 
     async function handleMainComposeSubmit(event) {
       ensureStartMessage();
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
 
@@ -40,7 +45,7 @@
         aiKind: t('生成中…'),
       });
       const streamBubble = streamPair ? streamPair.aiBubble : null;
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
       submissionState.activeAbortController = abortController;
       if (!draftContent) {
         submissionState.isSubmitting = false;
@@ -88,20 +93,28 @@
         textarea.value = '';
       } catch (error) {
         console.error(error);
-        const isAbortError = error && (error.name === 'AbortError' || /aborted/i.test(String(error.message || '')));
+        const isAbortError =
+          error && (error.name === 'AbortError' || /aborted/i.test(String(error.message || '')));
         const fallbackMessage = isAbortError
           ? t('生成中断，已保留这段回复。')
-          : (error && error.message ? String(t(error.message)) : t('AI 回复失败，请稍后重试。'));
-        if (!isAbortError && window.LougeNotifications && typeof window.LougeNotifications.showSupport === 'function') {
+          : error?.message
+            ? String(t(error.message))
+            : t('AI 回复失败，请稍后重试。');
+        if (
+          !isAbortError &&
+          window.LougeNotifications &&
+          typeof window.LougeNotifications.showSupport === 'function'
+        ) {
           window.LougeNotifications.showSupport({
             reason: 'chat-exception',
-            bugId: error && error.bugId ? error.bugId : '',
-            requestId: error && (error.requestId || error.bugId) ? (error.requestId || error.bugId) : '',
+            bugId: error?.bugId ? error.bugId : '',
+            requestId:
+              error && (error.requestId || error.bugId) ? error.requestId || error.bugId : '',
             endpoint: streamEndpoint || '',
             error,
           });
         }
-        if (streamBubble && streamBubble.rich) {
+        if (streamBubble?.rich) {
           setBubbleFinalState(streamBubble, fallbackMessage, {
             mode: 'error',
             kindText: t('执行失败'),
@@ -128,7 +141,8 @@
     function isMobileLikeInputDevice() {
       const ua = String(window.navigator?.userAgent || '');
       const hasTouch = Number(window.navigator?.maxTouchPoints || 0) > 0;
-      const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+      const coarsePointer =
+        typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
       const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua);
       return mobileUa || (hasTouch && coarsePointer);
     }
@@ -136,7 +150,12 @@
     form.addEventListener('submit', handleMainComposeSubmit);
 
     textarea.addEventListener('keydown', (event) => {
-      if (event.isComposing || event.key !== 'Enter' || event.shiftKey || isMobileLikeInputDevice()) {
+      if (
+        event.isComposing ||
+        event.key !== 'Enter' ||
+        event.shiftKey ||
+        isMobileLikeInputDevice()
+      ) {
         return;
       }
       event.preventDefault();

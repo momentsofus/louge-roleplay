@@ -70,7 +70,7 @@ async function getActiveProvider() {
      FROM llm_providers
      WHERE is_active = 1 AND status = 'active'
      ORDER BY id ASC
-     LIMIT 1`,
+     LIMIT 1`
   );
   return rows[0] || null;
 }
@@ -85,7 +85,7 @@ async function getProviderById(providerId, { activeOnly = true } = {}) {
      FROM llm_providers
      WHERE id = ?${activeOnly ? " AND status = 'active'" : ''}
      LIMIT 1`,
-    [providerId],
+    [providerId]
   );
   return rows[0] || null;
 }
@@ -97,7 +97,7 @@ async function listProviders() {
             available_models_json, max_context_tokens, trim_context_tokens,
             is_active, status, max_concurrency, timeout_ms, input_token_price, output_token_price, created_at, updated_at
      FROM llm_providers
-     ORDER BY is_active DESC, id ASC`,
+     ORDER BY is_active DESC, id ASC`
   );
 
   return rows.map((provider) => ({
@@ -146,12 +146,16 @@ async function createProvider(payload) {
       timeoutMs,
       inputTokenPrice,
       outputTokenPrice,
-    ],
+    ]
   );
 
   if (payload.isActive) {
-    await query('UPDATE llm_providers SET is_active = 0, updated_at = NOW() WHERE id <> ?', [result.insertId]);
-    await query('UPDATE llm_providers SET is_active = 1, updated_at = NOW() WHERE id = ?', [result.insertId]);
+    await query('UPDATE llm_providers SET is_active = 0, updated_at = NOW() WHERE id <> ?', [
+      result.insertId,
+    ]);
+    await query('UPDATE llm_providers SET is_active = 1, updated_at = NOW() WHERE id = ?', [
+      result.insertId,
+    ]);
   }
 
   return result.insertId;
@@ -167,19 +171,40 @@ async function updateProvider(providerId, payload) {
   const apiKey = String(payload.apiKey || '').trim() || current.api_key;
   const baseUrl = normalizeBaseUrl(payload.baseUrl || current.base_url);
   await assertSafeExternalHttpUrl(baseUrl, { label: 'Provider Base URL' });
-  const shouldRefreshModels = baseUrl !== current.base_url || apiKey !== current.api_key || String(payload.refreshModels || '') === '1';
+  const shouldRefreshModels =
+    baseUrl !== current.base_url ||
+    apiKey !== current.api_key ||
+    String(payload.refreshModels || '') === '1';
   const discovered = shouldRefreshModels
     ? await fetchProviderModels(baseUrl, apiKey)
-    : { models: resolveProviderModels(current), defaultModel: current.model || current.standard_model || '' };
+    : {
+        models: resolveProviderModels(current),
+        defaultModel: current.model || current.standard_model || '',
+      };
 
   const fallbackModel = discovered.defaultModel || current.model || current.standard_model || '';
-  const maxContextTokens = ensurePositiveInteger(payload.maxContextTokens, current.max_context_tokens || 81920);
-  const trimContextTokens = ensurePositiveInteger(payload.trimContextTokens, current.trim_context_tokens || 61440);
+  const maxContextTokens = ensurePositiveInteger(
+    payload.maxContextTokens,
+    current.max_context_tokens || 81920
+  );
+  const trimContextTokens = ensurePositiveInteger(
+    payload.trimContextTokens,
+    current.trim_context_tokens || 61440
+  );
   validateContextWindow(maxContextTokens, trimContextTokens);
-  const maxConcurrency = ensurePositiveInteger(payload.maxConcurrency, current.max_concurrency || 5);
+  const maxConcurrency = ensurePositiveInteger(
+    payload.maxConcurrency,
+    current.max_concurrency || 5
+  );
   const timeoutMs = ensurePositiveInteger(payload.timeoutMs, current.timeout_ms || 60000);
-  const inputTokenPrice = ensureNonNegativeNumber(payload.inputTokenPrice, current.input_token_price || 0);
-  const outputTokenPrice = ensureNonNegativeNumber(payload.outputTokenPrice, current.output_token_price || 0);
+  const inputTokenPrice = ensureNonNegativeNumber(
+    payload.inputTokenPrice,
+    current.input_token_price || 0
+  );
+  const outputTokenPrice = ensureNonNegativeNumber(
+    payload.outputTokenPrice,
+    current.output_token_price || 0
+  );
 
   await query(
     `UPDATE llm_providers
@@ -223,12 +248,16 @@ async function updateProvider(providerId, payload) {
       inputTokenPrice,
       outputTokenPrice,
       providerId,
-    ],
+    ]
   );
 
   if (payload.isActive) {
-    await query('UPDATE llm_providers SET is_active = 0, updated_at = NOW() WHERE id <> ?', [providerId]);
-    await query('UPDATE llm_providers SET is_active = 1, updated_at = NOW() WHERE id = ?', [providerId]);
+    await query('UPDATE llm_providers SET is_active = 0, updated_at = NOW() WHERE id <> ?', [
+      providerId,
+    ]);
+    await query('UPDATE llm_providers SET is_active = 1, updated_at = NOW() WHERE id = ?', [
+      providerId,
+    ]);
   }
 }
 

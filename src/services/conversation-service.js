@@ -53,23 +53,23 @@ async function createConversation(userId, characterId, options = {}) {
       options.branchedFromMessageId || null,
       selectedModelMode,
       options.title || '新对话',
-    ],
+    ]
   );
   return result.insertId;
 }
 
 async function updateConversationTitle(conversationId, title) {
-  await query(
-    'UPDATE conversations SET title = ?, updated_at = NOW() WHERE id = ?',
-    [title, conversationId],
-  );
+  await query('UPDATE conversations SET title = ?, updated_at = NOW() WHERE id = ?', [
+    title,
+    conversationId,
+  ]);
 }
 
 async function updateConversationModelMode(conversationId, selectedModelMode) {
-  await query(
-    'UPDATE conversations SET selected_model_mode = ?, updated_at = NOW() WHERE id = ?',
-    [String(selectedModelMode || 'standard').trim(), conversationId],
-  );
+  await query('UPDATE conversations SET selected_model_mode = ?, updated_at = NOW() WHERE id = ?', [
+    String(selectedModelMode || 'standard').trim(),
+    conversationId,
+  ]);
 }
 
 async function getConversationById(id, userId) {
@@ -79,7 +79,7 @@ async function getConversationById(id, userId) {
      JOIN characters ch ON ch.id = c.character_id
      WHERE c.id = ? AND c.user_id = ? AND c.status <> 'deleted' AND ch.status <> 'blocked'
      LIMIT 1`,
-    [id, userId],
+    [id, userId]
   );
   return rows[0] || null;
 }
@@ -101,17 +101,15 @@ const {
   addMessagesAtomically,
   setConversationCurrentMessage,
 } = require('./conversation/message-repository');
-const { cloneConversationBranch } = createConversationCloneService({ getConversationById, createConversation });
-const { countChildConversations, deleteMessageSafely, deleteConversationSafely } = createConversationDeleteService({ getConversationById });
+const { cloneConversationBranch } = createConversationCloneService({
+  getConversationById,
+  createConversation,
+});
+const { countChildConversations, deleteMessageSafely, deleteConversationSafely } =
+  createConversationDeleteService({ getConversationById });
 
-const {
-  createEditedMessageVariant,
-  buildConversationPathView,
-  resolveConversationLeafId,
-} = createBranchService({ getMessageById, addMessage, getConversationMessageCount });
-
-
-
+const { createEditedMessageVariant, buildConversationPathView, resolveConversationLeafId } =
+  createBranchService({ getMessageById, addMessage, getConversationMessageCount });
 
 module.exports = {
   normalizeMessagePromptKind,

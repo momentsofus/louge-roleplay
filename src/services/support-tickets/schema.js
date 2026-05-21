@@ -55,11 +55,31 @@ async function ensureSupportTicketSchema() {
         CONSTRAINT fk_support_ticket_messages_ticket FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
-    await query('CREATE INDEX idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)').catch((error) => { if (!isDuplicateIndexError(error)) throw error; });
-    await query('CREATE INDEX idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)').catch((error) => { if (!isDuplicateIndexError(error)) throw error; });
-    await query('ALTER TABLE support_tickets ADD COLUMN bug_id VARCHAR(48) NULL AFTER request_id').catch((error) => { if (!isDuplicateColumnError(error)) throw error; });
-    await query('ALTER TABLE support_tickets ADD COLUMN bug_occurred_at DATETIME NULL AFTER bug_id').catch((error) => { if (!isDuplicateColumnError(error)) throw error; });
-    await query('CREATE INDEX idx_support_tickets_bug_id ON support_tickets (bug_id)').catch((error) => { if (!isDuplicateIndexError(error)) throw error; });
+    await query(
+      'CREATE INDEX idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)'
+    ).catch((error) => {
+      if (!isDuplicateIndexError(error)) throw error;
+    });
+    await query(
+      'CREATE INDEX idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)'
+    ).catch((error) => {
+      if (!isDuplicateIndexError(error)) throw error;
+    });
+    await query(
+      'ALTER TABLE support_tickets ADD COLUMN bug_id VARCHAR(48) NULL AFTER request_id'
+    ).catch((error) => {
+      if (!isDuplicateColumnError(error)) throw error;
+    });
+    await query(
+      'ALTER TABLE support_tickets ADD COLUMN bug_occurred_at DATETIME NULL AFTER bug_id'
+    ).catch((error) => {
+      if (!isDuplicateColumnError(error)) throw error;
+    });
+    await query('CREATE INDEX idx_support_tickets_bug_id ON support_tickets (bug_id)').catch(
+      (error) => {
+        if (!isDuplicateIndexError(error)) throw error;
+      }
+    );
     return;
   }
 
@@ -128,13 +148,22 @@ async function ensureSupportTicketSchema() {
       if (!isDuplicateColumnError(error)) throw error;
     });
   }
-  await query('CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_code ON support_tickets (ticket_code)');
-  await query('CREATE INDEX IF NOT EXISTS idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)');
-  await query('CREATE INDEX IF NOT EXISTS idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)');
-  await query('CREATE INDEX IF NOT EXISTS idx_support_tickets_assignee ON support_tickets (assigned_admin_user_id, status)');
+  await query(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_support_tickets_code ON support_tickets (ticket_code)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_user_status ON support_tickets (user_id, status, updated_at)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_admin_queue ON support_tickets (status, priority, last_message_at)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_support_tickets_assignee ON support_tickets (assigned_admin_user_id, status)'
+  );
   await query('CREATE INDEX IF NOT EXISTS idx_support_tickets_bug_id ON support_tickets (bug_id)');
-  await query('CREATE INDEX IF NOT EXISTS idx_support_ticket_messages_ticket ON support_ticket_messages (ticket_id, created_at)');
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_support_ticket_messages_ticket ON support_ticket_messages (ticket_id, created_at)'
+  );
 }
-
 
 module.exports = { ensureSupportTicketSchema };

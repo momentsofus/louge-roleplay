@@ -21,7 +21,7 @@ function safeParseJson(value, fallback = []) {
 
   try {
     return JSON.parse(value);
-  } catch (error) {
+  } catch (_error) {
     return fallback;
   }
 }
@@ -32,7 +32,10 @@ function normalizePromptItems(items = []) {
       key: String(item?.key || item?.label || '').trim(),
       value: String(item?.value || '').trim(),
       sortOrder: Number(item?.sortOrder ?? item?.sort_order ?? index),
-      isEnabled: item?.isEnabled === undefined ? true : Boolean(Number(item?.isEnabled ?? item?.is_enabled ?? 1)),
+      isEnabled:
+        item?.isEnabled === undefined
+          ? true
+          : Boolean(Number(item?.isEnabled ?? item?.is_enabled ?? 1)),
     }))
     .filter((item) => item.key || item.value)
     .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -78,7 +81,9 @@ function formatPromptSection(key, value) {
 }
 
 function buildCharacterPromptItems(character = {}) {
-  const dynamicItems = normalizePromptItems(safeParseJson(character.prompt_profile_json || character.promptProfileJson || '[]', []));
+  const dynamicItems = normalizePromptItems(
+    safeParseJson(character.prompt_profile_json || character.promptProfileJson || '[]', [])
+  );
   if (dynamicItems.length > 0) {
     return dynamicItems;
   }
@@ -87,7 +92,11 @@ function buildCharacterPromptItems(character = {}) {
     { key: '角色名', value: character.name || '', sortOrder: 0 },
     { key: '角色简介', value: character.summary || '', sortOrder: 1 },
     { key: '角色', value: character.role || '', sortOrder: 2 },
-    { key: '描述角色性格', value: character.personality || character.traitDescription || '', sortOrder: 3 },
+    {
+      key: '描述角色性格',
+      value: character.personality || character.traitDescription || '',
+      sortOrder: 3,
+    },
     { key: '当前场景', value: character.currentScene || '', sortOrder: 4 },
     { key: '当前背景', value: character.currentBackground || '', sortOrder: 5 },
   ]);
@@ -110,7 +119,7 @@ function formatRuntimeTime(date = new Date(), options = {}) {
     dateFormatter
       .formatToParts(date)
       .filter((part) => part.type !== 'literal')
-      .map((part) => [part.type, part.value]),
+      .map((part) => [part.type, part.value])
   );
 
   let timeZoneLabel = 'GMT+08:00';
@@ -119,7 +128,9 @@ function formatRuntimeTime(date = new Date(), options = {}) {
       timeZone,
       timeZoneName: 'longOffset',
     });
-    const timeZonePart = zoneFormatter.formatToParts(date).find((part) => part.type === 'timeZoneName');
+    const timeZonePart = zoneFormatter
+      .formatToParts(date)
+      .find((part) => part.type === 'timeZoneName');
     if (timeZonePart?.value) {
       timeZoneLabel = timeZonePart.value;
     }
@@ -136,13 +147,16 @@ function applyRuntimeTemplate(text, runtimeContext = {}) {
     return '';
   }
 
-  const username = String(runtimeContext.username || runtimeContext.user || '用户').trim() || '用户';
-  const characterName = String(runtimeContext.characterName || runtimeContext.char || runtimeContext.character || '').trim();
+  const username =
+    String(runtimeContext.username || runtimeContext.user || '用户').trim() || '用户';
+  const characterName = String(
+    runtimeContext.characterName || runtimeContext.char || runtimeContext.character || ''
+  ).trim();
   const timeValue = String(
-    runtimeContext.time
-      || formatRuntimeTime(runtimeContext.now instanceof Date ? runtimeContext.now : new Date(), {
+    runtimeContext.time ||
+      formatRuntimeTime(runtimeContext.now instanceof Date ? runtimeContext.now : new Date(), {
         timeZone: runtimeContext.timeZone,
-      }),
+      })
   ).trim();
 
   let rendered = rawText
@@ -167,8 +181,14 @@ function applyRuntimeTemplate(text, runtimeContext = {}) {
 
 function applyRuntimeTemplateToCharacter(character = {}, runtimeContext = {}) {
   const source = character && typeof character === 'object' ? character : {};
-  const resolvedCharacterName = String(source.name || runtimeContext.characterName || runtimeContext.char || '').trim();
-  const characterRuntimeContext = { ...runtimeContext, characterName: resolvedCharacterName, char: resolvedCharacterName };
+  const resolvedCharacterName = String(
+    source.name || runtimeContext.characterName || runtimeContext.char || ''
+  ).trim();
+  const characterRuntimeContext = {
+    ...runtimeContext,
+    characterName: resolvedCharacterName,
+    char: resolvedCharacterName,
+  };
   const nextCharacter = {
     ...source,
     name: applyRuntimeTemplate(source.name, characterRuntimeContext),
@@ -180,7 +200,8 @@ function applyRuntimeTemplateToCharacter(character = {}, runtimeContext = {}) {
     currentBackground: applyRuntimeTemplate(source.currentBackground, characterRuntimeContext),
   };
 
-  const firstMessageRaw = source.first_message === undefined ? source.firstMessage : source.first_message;
+  const firstMessageRaw =
+    source.first_message === undefined ? source.firstMessage : source.first_message;
   const nextFirstMessage = applyRuntimeTemplate(firstMessageRaw, characterRuntimeContext);
   if (source.first_message !== undefined) {
     nextCharacter.first_message = nextFirstMessage;
@@ -189,7 +210,10 @@ function applyRuntimeTemplateToCharacter(character = {}, runtimeContext = {}) {
     nextCharacter.firstMessage = nextFirstMessage;
   }
 
-  const promptProfileRaw = source.prompt_profile_json === undefined ? source.promptProfileJson : source.prompt_profile_json;
+  const promptProfileRaw =
+    source.prompt_profile_json === undefined
+      ? source.promptProfileJson
+      : source.prompt_profile_json;
   const parsedPromptProfile = safeParseJson(promptProfileRaw, null);
   if (Array.isArray(parsedPromptProfile)) {
     const normalizedPromptProfile = normalizePromptItems(parsedPromptProfile).map((item) => ({
@@ -220,29 +244,50 @@ function buildReplyLengthInstruction(preference) {
   return '';
 }
 
-function composeSystemPrompt({ promptBlocks = [], characterPromptItems = [], systemHint = '', runtimeContext = {} }) {
-  const replyLengthInstruction = buildReplyLengthInstruction(runtimeContext.replyLengthPreference || runtimeContext.reply_length_preference);
+function composeSystemPrompt({
+  promptBlocks = [],
+  characterPromptItems = [],
+  systemHint = '',
+  runtimeContext = {},
+}) {
+  const replyLengthInstruction = buildReplyLengthInstruction(
+    runtimeContext.replyLengthPreference || runtimeContext.reply_length_preference
+  );
   const sections = [
     ...normalizePromptItems(promptBlocks)
       .filter((item) => item.isEnabled && String(item.value || '').trim())
-      .map((item) => formatPromptSection(
-        applyRuntimeTemplate(item.key, runtimeContext),
-        applyRuntimeTemplate(item.value, runtimeContext),
-      )),
+      .map((item) =>
+        formatPromptSection(
+          applyRuntimeTemplate(item.key, runtimeContext),
+          applyRuntimeTemplate(item.value, runtimeContext)
+        )
+      ),
     ...normalizePromptItems(characterPromptItems)
       .filter((item) => item.isEnabled && String(item.value || '').trim())
-      .map((item) => formatPromptSection(
-        applyRuntimeTemplate(item.key, runtimeContext),
-        applyRuntimeTemplate(item.value, runtimeContext),
-      )),
-    formatPromptSection('运行时要求', applyRuntimeTemplate([systemHint, replyLengthInstruction].filter(Boolean).join('\n'), runtimeContext)),
+      .map((item) =>
+        formatPromptSection(
+          applyRuntimeTemplate(item.key, runtimeContext),
+          applyRuntimeTemplate(item.value, runtimeContext)
+        )
+      ),
+    formatPromptSection(
+      '运行时要求',
+      applyRuntimeTemplate(
+        [systemHint, replyLengthInstruction].filter(Boolean).join('\n'),
+        runtimeContext
+      )
+    ),
   ].filter(Boolean);
 
   return sections.join('\n\n');
 }
 
-
-function buildPromptPreview({ promptBlocks = [], character = {}, systemHint = '', runtimeContext = {} }) {
+function buildPromptPreview({
+  promptBlocks = [],
+  character = {},
+  systemHint = '',
+  runtimeContext = {},
+}) {
   return composeSystemPrompt({
     promptBlocks,
     characterPromptItems: buildCharacterPromptItems(character),

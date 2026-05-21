@@ -15,10 +15,20 @@
   animation: scaleIn var(--duration-slow) var(--ease-out) both;
 }
 
-.auth-card h1 { font-size: 24px; margin-bottom: 6px; }
-.auth-card p { color: var(--text-secondary); margin-bottom: 20px; font-size: 14px; }
+.auth-card h1 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+.auth-card p {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  font-size: 14px;
+}
 
-.auth-form { display: grid; gap: 14px; }
+.auth-form {
+  display: grid;
+  gap: 14px;
+}
 
 .auth-switch {
   margin-top: 16px;
@@ -40,6 +50,10 @@
 }
 
 @media (max-width: 640px) {
-  .auth-card { padding: 22px; }
-  .auth-grid { grid-template-columns: 1fr; }
+  .auth-card {
+    padding: 22px;
+  }
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
 }

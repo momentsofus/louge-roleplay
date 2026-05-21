@@ -15,7 +15,6 @@ function ensureSqliteColumn(db, tableName, columnName, definitionSql) {
   }
 }
 
-
 function ensureSqliteUniqueIndex(db, indexName, tableName, columnName, whereSql = '') {
   const indexes = db.prepare(`PRAGMA index_list(${tableName})`).all();
   const hasIndex = indexes.some((index) => String(index.name || '').trim() === indexName);
@@ -23,7 +22,6 @@ function ensureSqliteUniqueIndex(db, indexName, tableName, columnName, whereSql 
     db.exec(`CREATE UNIQUE INDEX ${indexName} ON ${tableName} (${columnName}) ${whereSql}`.trim());
   }
 }
-
 
 function getRandomDigitsForSqliteBackfill(length) {
   let value = String(crypto.randomInt(1, 10));
@@ -33,9 +31,10 @@ function getRandomDigitsForSqliteBackfill(length) {
   return value;
 }
 
-
 function backfillSqliteUserPublicIds(db) {
-  const users = db.prepare('SELECT id FROM users WHERE public_id IS NULL OR public_id = ? ORDER BY id ASC').all('');
+  const users = db
+    .prepare('SELECT id FROM users WHERE public_id IS NULL OR public_id = ? ORDER BY id ASC')
+    .all('');
   if (!users.length) {
     return;
   }
@@ -44,7 +43,9 @@ function backfillSqliteUserPublicIds(db) {
     const row = db.prepare('SELECT id FROM users WHERE public_id = ? LIMIT 1').get(candidate);
     return Boolean(row);
   };
-  const update = db.prepare('UPDATE users SET public_id = ?, updated_at = COALESCE(updated_at, NOW()) WHERE id = ?');
+  const update = db.prepare(
+    'UPDATE users SET public_id = ?, updated_at = COALESCE(updated_at, NOW()) WHERE id = ?'
+  );
 
   const digits = 3;
   const maxRandomAttempts = 200;
@@ -65,7 +66,7 @@ function backfillSqliteUserPublicIds(db) {
 }
 
 function ensureSqliteUsersSchema(db) {
-// ─── 用户表 ──────────────────────────────────────────────────────────────────
+  // ─── 用户表 ──────────────────────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,15 +88,35 @@ function ensureSqliteUsersSchema(db) {
   `);
   ensureSqliteColumn(db, 'users', 'public_id', 'public_id TEXT NULL');
   ensureSqliteColumn(db, 'users', 'show_nsfw', 'show_nsfw INTEGER NOT NULL DEFAULT 0');
-  ensureSqliteColumn(db, 'users', 'reply_length_preference', "reply_length_preference TEXT NOT NULL DEFAULT 'medium'");
-  ensureSqliteColumn(db, 'users', 'chat_visible_message_count', 'chat_visible_message_count INTEGER NOT NULL DEFAULT 8');
+  ensureSqliteColumn(
+    db,
+    'users',
+    'reply_length_preference',
+    "reply_length_preference TEXT NOT NULL DEFAULT 'medium'"
+  );
+  ensureSqliteColumn(
+    db,
+    'users',
+    'chat_visible_message_count',
+    'chat_visible_message_count INTEGER NOT NULL DEFAULT 8'
+  );
   ensureSqliteColumn(db, 'users', 'chat_font_id', 'chat_font_id INTEGER NULL');
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_chat_font ON users (chat_font_id)');
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_users_username ON users (username)');
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_users_email ON users (email) WHERE email IS NOT NULL');
-  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS uniq_users_phone ON users (phone) WHERE phone IS NOT NULL');
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_users_email ON users (email) WHERE email IS NOT NULL'
+  );
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_users_phone ON users (phone) WHERE phone IS NOT NULL'
+  );
   backfillSqliteUserPublicIds(db);
-  ensureSqliteUniqueIndex(db, 'uniq_users_public_id', 'users', 'public_id', 'WHERE public_id IS NOT NULL');
+  ensureSqliteUniqueIndex(
+    db,
+    'uniq_users_public_id',
+    'users',
+    'public_id',
+    'WHERE public_id IS NOT NULL'
+  );
 }
 
 module.exports = { ensureSqliteUsersSchema };

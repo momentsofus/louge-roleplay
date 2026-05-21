@@ -24,7 +24,7 @@ function registerChatMessageRoutes(app, ctx) {
     buildConversationCharacterPayload,
     buildChatMessagePacket,
     createNdjsonResponder,
-    streamChatReplyToNdjson
+    streamChatReplyToNdjson,
   } = ctx;
 
   app.post('/chat/:conversationId/message', requireAuth, async (req, res, next) => {
@@ -32,18 +32,31 @@ function registerChatMessageRoutes(app, ctx) {
     try {
       conversationId = parseIdParam(req.params.conversationId, '会话 ID');
       const rawContent = String(req.body.content || '');
-      const limited = await hitLimit(`rate:chat-message:${req.session.user.id}:${getClientIp(req)}`, 60, 30);
+      const limited = await hitLimit(
+        `rate:chat-message:${req.session.user.id}:${getClientIp(req)}`,
+        60,
+        30
+      );
       if (limited) {
         return renderPage(res, 'message', { title: '提示', message: '发送太频繁，请稍后再试。' });
       }
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, { fieldLabel: '父消息 ID', min: 1, allowEmpty: true });
+      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+        fieldLabel: '父消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
 
       const conversation = await loadConversationForUserOrFail(req, res, conversationId);
       if (!conversation) {
         return;
       }
 
-      const chatRequest = await buildChatRequestContext(req, conversation, rawContent, parentMessageId);
+      const chatRequest = await buildChatRequestContext(
+        req,
+        conversation,
+        rawContent,
+        parentMessageId
+      );
       const { isFirstTurn, content, history, promptKind } = chatRequest;
 
       if (!content) {
@@ -94,10 +107,14 @@ function registerChatMessageRoutes(app, ctx) {
         }),
       });
 
-      await updateConversationTitle(conversationId, buildNextConversationTitle(conversation, content));
+      await updateConversationTitle(
+        conversationId,
+        buildNextConversationTitle(conversation, content)
+      );
       return res.redirect(`/chat/${conversationId}?leaf=${replyMessageId}`);
     } catch (error) {
-      const isQuotaError = error.message === 'REQUEST_QUOTA_EXCEEDED' || error.message === 'TOKEN_QUOTA_EXCEEDED';
+      const isQuotaError =
+        error.message === 'REQUEST_QUOTA_EXCEEDED' || error.message === 'TOKEN_QUOTA_EXCEEDED';
       if (!isQuotaError && conversationId) {
         try {
           const conv = await getConversationById(conversationId, req.session.user.id);
@@ -106,7 +123,9 @@ function registerChatMessageRoutes(app, ctx) {
               errorMessage: 'AI 回复失败，请稍后重试。如持续出现，请联系管理员。',
             });
           }
-        } catch (_) { /* 渲染失败时降级到全局错误处理 */ }
+        } catch (_) {
+          /* 渲染失败时降级到全局错误处理 */
+        }
       }
       return next(error);
     }
@@ -118,13 +137,21 @@ function registerChatMessageRoutes(app, ctx) {
     try {
       conversationId = parseIdParam(req.params.conversationId, '会话 ID');
       const rawContent = String(req.body.content || '');
-      const limited = await hitLimit(`rate:chat-stream:${req.session.user.id}:${getClientIp(req)}`, 60, 30);
+      const limited = await hitLimit(
+        `rate:chat-stream:${req.session.user.id}:${getClientIp(req)}`,
+        60,
+        30
+      );
       if (limited) {
         ndjson.safeWrite({ type: 'error', message: '发送太频繁，请稍后再试。' });
         ndjson.end();
         return;
       }
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, { fieldLabel: '父消息 ID', min: 1, allowEmpty: true });
+      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+        fieldLabel: '父消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
 
       const conversation = await loadConversationForUserOrFail(req, res, conversationId);
       if (!conversation) {
@@ -132,7 +159,12 @@ function registerChatMessageRoutes(app, ctx) {
         return;
       }
 
-      const chatRequest = await buildChatRequestContext(req, conversation, rawContent, parentMessageId);
+      const chatRequest = await buildChatRequestContext(
+        req,
+        conversation,
+        rawContent,
+        parentMessageId
+      );
       const { isFirstTurn, content, history, promptKind } = chatRequest;
 
       if (!content) {
@@ -156,7 +188,12 @@ function registerChatMessageRoutes(app, ctx) {
         }),
       });
 
-      const userPacket = await buildChatMessagePacket(req, conversation, userMessageId, userMessageId);
+      const userPacket = await buildChatMessagePacket(
+        req,
+        conversation,
+        userMessageId,
+        userMessageId
+      );
       ndjson.safeWrite({
         type: 'user-message',
         conversationId,
@@ -166,7 +203,12 @@ function registerChatMessageRoutes(app, ctx) {
         leafId: userMessageId,
         html: userPacket ? userPacket.html : '',
       });
-      ndjson.safeWrite({ type: 'assistant-start', conversationId, parentMessageId: userMessageId, mode: 'message' });
+      ndjson.safeWrite({
+        type: 'assistant-start',
+        conversationId,
+        parentMessageId: userMessageId,
+        mode: 'message',
+      });
 
       const replyContent = await streamChatReplyToNdjson({
         requestId: req.requestId,
@@ -199,7 +241,10 @@ function registerChatMessageRoutes(app, ctx) {
               interrupted: true,
             }),
           });
-          await updateConversationTitle(conversationId, buildNextConversationTitle(conversation, content));
+          await updateConversationTitle(
+            conversationId,
+            buildNextConversationTitle(conversation, content)
+          );
           logger.warn('Persisted interrupted assistant stream as partial message', {
             requestId: req.requestId,
             conversationId,
@@ -229,10 +274,23 @@ function registerChatMessageRoutes(app, ctx) {
         }),
       });
 
-      await updateConversationTitle(conversationId, buildNextConversationTitle(conversation, content));
+      await updateConversationTitle(
+        conversationId,
+        buildNextConversationTitle(conversation, content)
+      );
       await invalidateConversationCache(conversationId);
-      const replyPacket = await buildChatMessagePacket(req, conversation, replyMessageId, replyMessageId);
-      const parentPacket = await buildChatMessagePacket(req, conversation, replyMessageId, userMessageId);
+      const replyPacket = await buildChatMessagePacket(
+        req,
+        conversation,
+        replyMessageId,
+        replyMessageId
+      );
+      const parentPacket = await buildChatMessagePacket(
+        req,
+        conversation,
+        replyMessageId,
+        userMessageId
+      );
       ndjson.safeWrite({
         type: 'done',
         conversationId,

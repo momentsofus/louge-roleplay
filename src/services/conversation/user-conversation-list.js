@@ -14,7 +14,9 @@ function normalizePositiveInteger(value, fallback = 0) {
 }
 
 function normalizeConversationSearch(value) {
-  return String(value || '').trim().slice(0, 80);
+  return String(value || '')
+    .trim()
+    .slice(0, 80);
 }
 
 function normalizeConversationStatus(value) {
@@ -24,14 +26,19 @@ function normalizeConversationStatus(value) {
 
 function normalizeConversationSort(value) {
   const raw = String(value || 'updated_desc').trim();
-  return ['updated_desc', 'created_desc', 'message_desc', 'title_asc'].includes(raw) ? raw : 'updated_desc';
+  return ['updated_desc', 'created_desc', 'message_desc', 'title_asc'].includes(raw)
+    ? raw
+    : 'updated_desc';
 }
 
 function normalizeConversationIds(conversationIds = []) {
-  return [...new Set((Array.isArray(conversationIds) ? conversationIds : [])
-    .map((id) => normalizePositiveInteger(id))
-    .filter(Boolean))]
-    .slice(0, 100);
+  return [
+    ...new Set(
+      (Array.isArray(conversationIds) ? conversationIds : [])
+        .map((id) => normalizePositiveInteger(id))
+        .filter(Boolean)
+    ),
+  ].slice(0, 100);
 }
 
 function buildUserConversationFilters(userId, filters = {}) {
@@ -72,7 +79,6 @@ function getConversationOrderSql(sort) {
       return 'message_count DESC, c.updated_at DESC, c.id DESC';
     case 'title_asc':
       return 'c.title ASC, c.updated_at DESC, c.id DESC';
-    case 'updated_desc':
     default:
       return 'c.updated_at DESC, c.id DESC';
   }
@@ -86,7 +92,9 @@ function formatDateTime(value) {
 }
 
 function trimPreview(value = '', maxLength = 140) {
-  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  const text = String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
@@ -138,7 +146,7 @@ async function listUserConversations(userId, options = {}) {
     `${userConversationSelectSql()}
      ${whereSql}
      ORDER BY ${orderSql}${limitSql}`,
-    params,
+    params
   );
   return rows.map(decorateUserConversation);
 }
@@ -152,7 +160,7 @@ async function listUserConversationFilterOptions(userId) {
      GROUP BY ch.id, ch.name
      ORDER BY MAX(c.updated_at) DESC, ch.id DESC
      LIMIT 200`,
-    [userId],
+    [userId]
   );
 
   return {
@@ -174,7 +182,7 @@ async function listUserConversationStats(userId) {
      FROM conversations c
      JOIN characters ch ON ch.id = c.character_id
      WHERE c.user_id = ? AND ch.status <> 'blocked'`,
-    [userId],
+    [userId]
   );
   const stats = rows[0] || {};
   return {
@@ -195,7 +203,7 @@ async function listUserConversationsForManagement(userId, options = {}) {
      FROM conversations c
      JOIN characters ch ON ch.id = c.character_id
      ${whereSql}`,
-    params,
+    params
   );
   const total = Number(countRows[0]?.total || 0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -208,7 +216,7 @@ async function listUserConversationsForManagement(userId, options = {}) {
      ${whereSql}
      ORDER BY ${orderSql}
      LIMIT ${Number(pageSize)} OFFSET ${Number(offset)}`,
-    params,
+    params
   );
 
   const [filterOptions, stats] = await Promise.all([
@@ -239,7 +247,7 @@ async function bulkUpdateUserConversationStatus(userId, conversationIds = [], co
     `UPDATE conversations
      SET ${config.setSql}
      WHERE user_id = ? AND id IN (${placeholders}) AND ${config.whereSql}`,
-    [userId, ...ids],
+    [userId, ...ids]
   );
 
   await Promise.all(ids.map((id) => invalidateConversationCache(id).catch(() => {})));

@@ -3,10 +3,7 @@
  * @description 站点路由注册：公开页、认证、角色、线性聊天、重写与编辑。
  */
 
-const {
-  requireAuth,
-  requireAdmin,
-} = require('../middleware/auth');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 const {
   createCaptcha,
@@ -14,22 +11,143 @@ const {
   getCaptchaImage,
   verifyCaptcha,
 } = require('../services/captcha-service');
-const { createUser, findUserByUsername, findUserByEmail, findUserByPhone, findUserByLogin, findUserById, findUserAuthById, updateUserRole, updateUserStatus, updateUsername, updatePasswordHash, updateUserEmail, unbindUserEmail, updateUserPhone, unbindUserPhone, updateUserNsfwPreference, updateUserReplyLengthPreference, updateUserChatVisibleMessageCount, updateUserChatFontPreference } = require('../services/user-service');
-const { listFontsForAdmin, listActiveFonts, createFont, updateFont, deleteFont } = require('../services/font-service');
-const { createCharacter, updateCharacter, listPublicCharacters, listFeaturedPublicCharacters, getPublicCharacterDetail, listUserCharacters, getCharacterById, deleteCharacterSafely, ensureCharacterImageColumns } = require('../services/character-service');
-const { toggleCharacterLike, addCharacterComment, listCharacterComments, markCharacterUsed } = require('../services/character-social-service');
-const { listPlans, findPlanById, createPlan, updatePlan, deletePlan, getActiveSubscriptionForUser, getUserQuotaSnapshot, updateUserPlan, grantPlanToUser, grantCustomEntitlementToUser, listUserEntitlementDetails, cancelPlanInstance } = require('../services/plan-service');
-const { listUsersWithPlans, getAdminOverview, safelyDeleteUserById } = require('../services/admin-service');
+const {
+  createUser,
+  findUserByUsername,
+  findUserByEmail,
+  findUserByPhone,
+  findUserByLogin,
+  findUserById,
+  findUserAuthById,
+  updateUserRole,
+  updateUserStatus,
+  updateUsername,
+  updatePasswordHash,
+  updateUserEmail,
+  unbindUserEmail,
+  updateUserPhone,
+  unbindUserPhone,
+  updateUserNsfwPreference,
+  updateUserReplyLengthPreference,
+  updateUserChatVisibleMessageCount,
+  updateUserChatFontPreference,
+} = require('../services/user-service');
+const {
+  listFontsForAdmin,
+  listActiveFonts,
+  createFont,
+  updateFont,
+  deleteFont,
+} = require('../services/font-service');
+const {
+  createCharacter,
+  updateCharacter,
+  listPublicCharacters,
+  listFeaturedPublicCharacters,
+  getPublicCharacterDetail,
+  listUserCharacters,
+  getCharacterById,
+  deleteCharacterSafely,
+  ensureCharacterImageColumns,
+} = require('../services/character-service');
+const {
+  toggleCharacterLike,
+  addCharacterComment,
+  listCharacterComments,
+  markCharacterUsed,
+} = require('../services/character-social-service');
+const {
+  listPlans,
+  findPlanById,
+  createPlan,
+  updatePlan,
+  deletePlan,
+  getActiveSubscriptionForUser,
+  getUserQuotaSnapshot,
+  updateUserPlan,
+  grantPlanToUser,
+  grantCustomEntitlementToUser,
+  listUserEntitlementDetails,
+  cancelPlanInstance,
+} = require('../services/plan-service');
+const {
+  listUsersWithPlans,
+  getAdminOverview,
+  safelyDeleteUserById,
+} = require('../services/admin-service');
 const { listLogEntries } = require('../services/log-service');
-const { DEFAULT_SUPPORT_QR_URL, listNotificationsForAdmin, listActiveNotificationsForUser, createNotification, updateNotification, deleteNotification } = require('../services/notification-service');
-const { createSiteMessage, listSiteMessagesForAdmin, listInboxMessagesForUser, getUnreadSiteMessageCount, revokeSiteMessage, markSiteMessageRead, markAllSiteMessagesRead, getSiteMessageRealtimeSnapshot } = require('../services/site-message-service');
-const { createSupportTicket, listSupportTicketsForUser, getSupportTicketDetailForUser, addUserSupportTicketMessage, closeSupportTicketByUser, listSupportTicketsForAdmin, getSupportTicketStats, getUnreadSupportTicketCountForUser, getSupportTicketRealtimeSnapshot, getOpenSupportTicketCountForUser, getSupportTicketDetailForAdmin, adminUpdateSupportTicket, addAdminSupportTicketMessage } = require('../services/support-ticket-service');
-const { deleteAdminCharacter, ensureCharactersStatusEnumSupportsBlocked, getAdminCharacterDetail, getAdminCharacterById, listAdminCharacters, updateAdminCharacterStatus } = require('../services/admin-character-service');
+const {
+  DEFAULT_SUPPORT_QR_URL,
+  listNotificationsForAdmin,
+  listActiveNotificationsForUser,
+  createNotification,
+  updateNotification,
+  deleteNotification,
+} = require('../services/notification-service');
+const {
+  createSiteMessage,
+  listSiteMessagesForAdmin,
+  listInboxMessagesForUser,
+  getUnreadSiteMessageCount,
+  revokeSiteMessage,
+  markSiteMessageRead,
+  markAllSiteMessagesRead,
+  getSiteMessageRealtimeSnapshot,
+} = require('../services/site-message-service');
+const {
+  createSupportTicket,
+  listSupportTicketsForUser,
+  getSupportTicketDetailForUser,
+  addUserSupportTicketMessage,
+  closeSupportTicketByUser,
+  listSupportTicketsForAdmin,
+  getSupportTicketStats,
+  getUnreadSupportTicketCountForUser,
+  getSupportTicketRealtimeSnapshot,
+  getOpenSupportTicketCountForUser,
+  getSupportTicketDetailForAdmin,
+  adminUpdateSupportTicket,
+  addAdminSupportTicketMessage,
+} = require('../services/support-ticket-service');
+const {
+  deleteAdminCharacter,
+  ensureCharactersStatusEnumSupportsBlocked,
+  getAdminCharacterDetail,
+  getAdminCharacterById,
+  listAdminCharacters,
+  updateAdminCharacterStatus,
+} = require('../services/admin-character-service');
 const { listPublicTags, listAllTags } = require('../services/character-tag-service');
-const { uploadTavernCards, previewTavernImport, saveImportPreview, loadImportPreview, deleteImportPreview, importPreviewExists, buildConfirmItemsFromPreview, confirmTavernImport, listImportBatches } = require('../services/tavern-card-import-service');
-const { getAdminConversationDetail, listAdminConversations, permanentlyDeleteConversation, permanentlyDeleteMessage, restoreConversation, restoreMessage } = require('../services/admin-conversation-service');
-const { listProviders, createProvider, updateProvider } = require('../services/llm-provider-service');
-const { listPresetModels, createPresetModel, updatePresetModel, deletePresetModel } = require('../services/preset-model-service');
+const {
+  uploadTavernCards,
+  previewTavernImport,
+  saveImportPreview,
+  loadImportPreview,
+  deleteImportPreview,
+  importPreviewExists,
+  buildConfirmItemsFromPreview,
+  confirmTavernImport,
+  listImportBatches,
+} = require('../services/tavern-card-import-service');
+const {
+  getAdminConversationDetail,
+  listAdminConversations,
+  permanentlyDeleteConversation,
+  permanentlyDeleteMessage,
+  restoreConversation,
+  restoreMessage,
+} = require('../services/admin-conversation-service');
+const {
+  listProviders,
+  createProvider,
+  updateProvider,
+} = require('../services/llm-provider-service');
+const {
+  listPresetModels,
+  createPresetModel,
+  updatePresetModel,
+  deletePresetModel,
+} = require('../services/preset-model-service');
 const { parsePlanModelsFromBody } = require('../services/model-form-service');
 const { validatePlanModelsAgainstProviders } = require('../services/plan-model-validation-service');
 const {
@@ -68,13 +186,32 @@ const {
   invalidateConversationCache,
 } = require('../services/conversation-service');
 const { translate } = require('../i18n');
-const { DEFAULT_MODEL_KEY, normalizeModelKey, findPlanModel } = require('../services/model-entitlement-service');
-const { generateReplyViaGateway, optimizeUserInputViaGateway, getChatModelSelector, getLlmRuntimeQueueState } = require('../services/llm-gateway-service');
-const { issueEmailCode, issuePhoneCode, verifyEmailCode, verifyPhoneCode } = require('../services/verification-service');
+const {
+  DEFAULT_MODEL_KEY,
+  normalizeModelKey,
+  findPlanModel,
+} = require('../services/model-entitlement-service');
+const {
+  generateReplyViaGateway,
+  optimizeUserInputViaGateway,
+  getChatModelSelector,
+  getLlmRuntimeQueueState,
+} = require('../services/llm-gateway-service');
+const {
+  issueEmailCode,
+  issuePhoneCode,
+  verifyEmailCode,
+  verifyPhoneCode,
+} = require('../services/verification-service');
 const { hashPassword, verifyPassword } = require('../services/password-service');
 const { verifyDomesticPhoneIdentity } = require('../services/phone-auth-service');
 const { hitLimit } = require('../services/rate-limit-service');
-const { uploadCharacterImages, getUploadedCharacterImagePaths, cleanupUploadedCharacterFiles, deleteStoredImageIfOwned } = require('../services/upload-service');
+const {
+  uploadCharacterImages,
+  getUploadedCharacterImagePaths,
+  cleanupUploadedCharacterFiles,
+  deleteStoredImageIfOwned,
+} = require('../services/upload-service');
 const logger = require('../lib/logger');
 const config = require('../config');
 const { query, getDbType } = require('../lib/db');
@@ -126,17 +263,25 @@ async function resolveAllowedInitialModelMode(userId, requestedModelMode = '') {
     if (matched) {
       return matched.mode;
     }
-    const fallbackModel = findPlanModel(options.map((option) => ({
-      modelKey: option.mode,
-      label: option.label,
-      description: option.description,
-      providerId: option.providerId,
-      modelId: option.hiddenModelId,
-      requestMultiplier: option.requestMultiplier,
-      tokenMultiplier: option.tokenMultiplier,
-      isDefault: option.isDefault,
-    })), requested || DEFAULT_MODEL_KEY);
-    return fallbackModel?.modelKey || options.find((option) => option.isDefault)?.mode || options[0].mode || DEFAULT_MODEL_KEY;
+    const fallbackModel = findPlanModel(
+      options.map((option) => ({
+        modelKey: option.mode,
+        label: option.label,
+        description: option.description,
+        providerId: option.providerId,
+        modelId: option.hiddenModelId,
+        requestMultiplier: option.requestMultiplier,
+        tokenMultiplier: option.tokenMultiplier,
+        isDefault: option.isDefault,
+      })),
+      requested || DEFAULT_MODEL_KEY
+    );
+    return (
+      fallbackModel?.modelKey ||
+      options.find((option) => option.isDefault)?.mode ||
+      options[0].mode ||
+      DEFAULT_MODEL_KEY
+    );
   } catch (_) {
     return DEFAULT_MODEL_KEY;
   }
@@ -357,7 +502,7 @@ function registerWebRoutes(app) {
     buildChatMessagePacket,
     createNdjsonResponder,
     streamChatReplyToNdjson,
-    streamOptimizedInputToNdjson
+    streamOptimizedInputToNdjson,
   };
 
   registerPublicRoutes(app, routeContext);

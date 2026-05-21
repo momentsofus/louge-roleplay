@@ -17,7 +17,8 @@
     const domesticCard = document.getElementById('domesticCard');
     const internationalCard = document.getElementById('internationalCard');
     if (domesticCard) domesticCard.classList.toggle('active', countryType === 'domestic');
-    if (internationalCard) internationalCard.classList.toggle('active', countryType === 'international');
+    if (internationalCard)
+      internationalCard.classList.toggle('active', countryType === 'international');
   }
 
   function handleCountryChange() {
@@ -33,7 +34,8 @@
     if (countryType === 'domestic') {
       if (phoneBlock) phoneBlock.style.display = 'block';
       if (emailToggleWrap) emailToggleWrap.style.display = 'block';
-      if (emailBlock && emailToggle) emailBlock.style.display = emailToggle.checked ? 'block' : 'none';
+      if (emailBlock && emailToggle)
+        emailBlock.style.display = emailToggle.checked ? 'block' : 'none';
       if (numberAuthHint) numberAuthHint.style.display = 'block';
     } else {
       if (phoneBlock) phoneBlock.style.display = 'none';
@@ -54,7 +56,7 @@
   }
 
   function unwrapApiPayload(payload) {
-    if (payload && payload.ok && payload.data) return payload.data;
+    if (payload?.ok && payload.data) return payload.data;
     if (payload && payload.ok === false && payload.error) return payload.error;
     return payload;
   }
@@ -71,7 +73,9 @@
     const captchaTextInput = document.getElementById('captchaText');
     if (!captchaIdInput) return;
     const previousCaptchaId = captchaIdInput.value;
-    const res = await fetch('/api/captcha?previousCaptchaId=' + encodeURIComponent(previousCaptchaId));
+    const res = await fetch(
+      '/api/captcha?previousCaptchaId=' + encodeURIComponent(previousCaptchaId)
+    );
     const data = await res.json();
     captchaIdInput.value = data.captchaId;
     document.getElementById('captchaImage').src = data.imageUrl + '?t=' + Date.now();
@@ -83,14 +87,20 @@
   }
 
   function applyCaptchaRefreshFromResponse(data, fallbackMessage) {
-    if (!data || !data.nextCaptchaId || !data.nextCaptchaImageUrl) {
+    if (!data?.nextCaptchaId || !data.nextCaptchaImageUrl) {
       return;
     }
     document.querySelector('input[name="captchaId"]').value = data.nextCaptchaId;
     document.getElementById('captchaImage').src = data.nextCaptchaImageUrl + '?t=' + Date.now();
     const captchaTextInput = document.getElementById('captchaText');
     captchaTextInput.value = '';
-    showCaptchaHint(t(data.message || fallbackMessage || '图形验证码已刷新；只有再次发送短信/邮箱验证码时才需要填写新的图形验证码。'));
+    showCaptchaHint(
+      t(
+        data.message ||
+          fallbackMessage ||
+          '图形验证码已刷新；只有再次发送短信/邮箱验证码时才需要填写新的图形验证码。'
+      )
+    );
     captchaTextInput.focus();
   }
 
@@ -110,11 +120,14 @@
     const res = await fetch('/api/send-email-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, countryType: getCountryType(), captchaId, captchaText })
+      body: JSON.stringify({ email, countryType: getCountryType(), captchaId, captchaText }),
     });
     const payload = await res.json();
     const data = unwrapApiPayload(payload);
-    applyCaptchaRefreshFromResponse(data, t('邮箱验证码处理完成；只有再次发送验证码时才需要填写新的图形验证码。'));
+    applyCaptchaRefreshFromResponse(
+      data,
+      t('邮箱验证码处理完成；只有再次发送验证码时才需要填写新的图形验证码。')
+    );
     alert(t(data.message || '已发送'));
   }
 
@@ -130,17 +143,20 @@
     const res = await fetch('/api/send-phone-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, captchaId, captchaText })
+      body: JSON.stringify({ phone, captchaId, captchaText }),
     });
     const payload = await res.json();
     const data = unwrapApiPayload(payload);
-    applyCaptchaRefreshFromResponse(data, t('短信验证码处理完成；只有再次发送验证码时才需要填写新的图形验证码。'));
+    applyCaptchaRefreshFromResponse(
+      data,
+      t('短信验证码处理完成；只有再次发送验证码时才需要填写新的图形验证码。')
+    );
     alert(t(data.message || '已发送'));
   }
 
   function init() {
     const emailBlock = document.getElementById('emailBlock');
-    if (emailBlock && emailBlock.dataset.initialDisplay) {
+    if (emailBlock?.dataset.initialDisplay) {
       emailBlock.style.display = emailBlock.dataset.initialDisplay;
     }
 
@@ -149,7 +165,9 @@
     });
     document.getElementById('showEmailToggle')?.addEventListener('change', toggleEmailBlock);
     document.querySelector('[data-refresh-captcha]')?.addEventListener('click', () => {
-      refreshCaptcha(t('已刷新图形验证码，请输入新的验证码。')).catch((error) => alert(error.message || t('刷新失败')));
+      refreshCaptcha(t('已刷新图形验证码，请输入新的验证码。')).catch((error) =>
+        alert(error.message || t('刷新失败'))
+      );
     });
     document.querySelector('[data-send-email-code]')?.addEventListener('click', () => {
       sendEmailCode().catch((error) => alert(error.message || t('发送失败')));
@@ -166,4 +184,4 @@
   } else {
     init();
   }
-}());
+})();

@@ -35,14 +35,20 @@ async function ensureUserPreferenceColumns() {
          FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE()
            AND TABLE_NAME = 'users'
-           AND COLUMN_NAME IN ('reply_length_preference', 'chat_visible_message_count', 'chat_font_id')`,
+           AND COLUMN_NAME IN ('reply_length_preference', 'chat_visible_message_count', 'chat_font_id')`
       );
-      const existingColumns = new Set(rows.map((row) => String(row.columnName || row.COLUMN_NAME || '')));
+      const existingColumns = new Set(
+        rows.map((row) => String(row.columnName || row.COLUMN_NAME || ''))
+      );
       if (!existingColumns.has('reply_length_preference')) {
-        await query("ALTER TABLE `users` ADD COLUMN `reply_length_preference` ENUM('low','medium','high') NOT NULL DEFAULT 'medium'");
+        await query(
+          "ALTER TABLE `users` ADD COLUMN `reply_length_preference` ENUM('low','medium','high') NOT NULL DEFAULT 'medium'"
+        );
       }
       if (!existingColumns.has('chat_visible_message_count')) {
-        await query('ALTER TABLE `users` ADD COLUMN `chat_visible_message_count` INT NOT NULL DEFAULT 8');
+        await query(
+          'ALTER TABLE `users` ADD COLUMN `chat_visible_message_count` INT NOT NULL DEFAULT 8'
+        );
       }
       if (!existingColumns.has('chat_font_id')) {
         await query('ALTER TABLE `users` ADD COLUMN `chat_font_id` BIGINT NULL');
@@ -50,10 +56,14 @@ async function ensureUserPreferenceColumns() {
       return;
     }
 
-    await query("ALTER TABLE users ADD COLUMN reply_length_preference TEXT NOT NULL DEFAULT 'medium'").catch((error) => {
+    await query(
+      "ALTER TABLE users ADD COLUMN reply_length_preference TEXT NOT NULL DEFAULT 'medium'"
+    ).catch((error) => {
       if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
     });
-    await query('ALTER TABLE users ADD COLUMN chat_visible_message_count INTEGER NOT NULL DEFAULT 8').catch((error) => {
+    await query(
+      'ALTER TABLE users ADD COLUMN chat_visible_message_count INTEGER NOT NULL DEFAULT 8'
+    ).catch((error) => {
       if (!/duplicate column|already exists/i.test(String(error?.message || ''))) throw error;
     });
     await query('ALTER TABLE users ADD COLUMN chat_font_id INTEGER NULL').catch((error) => {

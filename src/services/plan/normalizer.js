@@ -33,14 +33,27 @@ function normalizePlanPayload(payload = {}, current = null) {
     billingMode,
     quotaPeriod,
     status,
-    requestQuota: billingMode === 'per_token' ? 0 : ensureNonNegativeInteger(requestQuotaInput, 'requestQuota'),
-    tokenQuota: billingMode === 'per_request' ? 0 : ensureNonNegativeInteger(tokenQuotaInput, 'tokenQuota'),
-    priorityWeight: ensureNonNegativeInteger(payload.priorityWeight ?? current?.priority_weight ?? 0, 'priorityWeight'),
-    concurrencyLimit: ensurePositiveInteger(payload.concurrencyLimit ?? current?.concurrency_limit ?? 1, 'concurrencyLimit'),
-    maxOutputTokens: ensurePositiveInteger(payload.maxOutputTokens ?? current?.max_output_tokens ?? 1024, 'maxOutputTokens'),
+    requestQuota:
+      billingMode === 'per_token' ? 0 : ensureNonNegativeInteger(requestQuotaInput, 'requestQuota'),
+    tokenQuota:
+      billingMode === 'per_request' ? 0 : ensureNonNegativeInteger(tokenQuotaInput, 'tokenQuota'),
+    priorityWeight: ensureNonNegativeInteger(
+      payload.priorityWeight ?? current?.priority_weight ?? 0,
+      'priorityWeight'
+    ),
+    concurrencyLimit: ensurePositiveInteger(
+      payload.concurrencyLimit ?? current?.concurrency_limit ?? 1,
+      'concurrencyLimit'
+    ),
+    maxOutputTokens: ensurePositiveInteger(
+      payload.maxOutputTokens ?? current?.max_output_tokens ?? 1024,
+      'maxOutputTokens'
+    ),
     sortOrder: ensureNonNegativeInteger(payload.sortOrder ?? current?.sort_order ?? 0, 'sortOrder'),
     isDefault: Boolean(payload.isDefault),
-    planModels: Array.isArray(payload.planModels) ? payload.planModels : parsePlanModelsJson(current?.plan_models_json || '[]'),
+    planModels: Array.isArray(payload.planModels)
+      ? payload.planModels
+      : parsePlanModelsJson(current?.plan_models_json || '[]'),
   };
 }
 

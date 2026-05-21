@@ -22,7 +22,13 @@ const { initRedis } = require('../src/lib/redis');
 const { hashPassword, verifyPassword } = require('../src/services/password-service');
 const { createUser, findUserByUsername, findUserByLogin } = require('../src/services/user-service');
 const { getUserQuotaSnapshot } = require('../src/services/plan-service');
-const { createCharacter, updateCharacter, getCharacterById, listUserCharacters, deleteCharacterSafely } = require('../src/services/character-service');
+const {
+  createCharacter,
+  updateCharacter,
+  getCharacterById,
+  listUserCharacters,
+  deleteCharacterSafely,
+} = require('../src/services/character-service');
 const { buildCharacterPromptProfileFromForm, renderChatPage } = require('../src/server-helpers');
 const {
   createConversation,
@@ -37,10 +43,17 @@ const {
   deleteMessageSafely,
   deleteConversationSafely,
 } = require('../src/services/conversation-service');
-const { streamReplyViaGateway, streamOptimizeUserInputViaGateway, getChatModelSelector } = require('../src/services/llm-gateway-service');
+const {
+  streamReplyViaGateway,
+  streamOptimizeUserInputViaGateway,
+  getChatModelSelector,
+} = require('../src/services/llm-gateway-service');
 const { listLogEntries, appendDailyLog } = require('../src/services/log-service');
 const { getAdminOverview, listUsersWithPlans } = require('../src/services/admin-service');
-const { listAdminConversations, getAdminConversationDetail } = require('../src/services/admin-conversation-service');
+const {
+  listAdminConversations,
+  getAdminConversationDetail,
+} = require('../src/services/admin-conversation-service');
 
 const suffix = `${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
 const username = `e2e_${suffix}`;
@@ -76,8 +89,12 @@ function makeMockResponse() {
       if (typeof callback === 'function') callback(null, '<html>ok</html>');
       return this;
     },
-    type() { return this; },
-    send() { return this; },
+    type() {
+      return this;
+    },
+    send() {
+      return this;
+    },
   };
   return res;
 }
@@ -95,10 +112,18 @@ async function cleanupCreatedData() {
     } catch (_) {}
   }
   if (cleanup.userId) {
-    try { await query('DELETE FROM llm_usage_logs WHERE user_id = ?', [cleanup.userId]); } catch (_) {}
-    try { await query('DELETE FROM llm_jobs WHERE user_id = ?', [cleanup.userId]); } catch (_) {}
-    try { await query('DELETE FROM user_subscriptions WHERE user_id = ?', [cleanup.userId]); } catch (_) {}
-    try { await query('DELETE FROM users WHERE id = ?', [cleanup.userId]); } catch (_) {}
+    try {
+      await query('DELETE FROM llm_usage_logs WHERE user_id = ?', [cleanup.userId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM llm_jobs WHERE user_id = ?', [cleanup.userId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM user_subscriptions WHERE user_id = ?', [cleanup.userId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM users WHERE id = ?', [cleanup.userId]);
+    } catch (_) {}
   }
 }
 
@@ -107,7 +132,11 @@ async function main() {
   await initRedis();
 
   const passwordHash = await hashPassword(password);
-  assert.equal(await verifyPassword(password, passwordHash), true, 'password hash/verify should work');
+  assert.equal(
+    await verifyPassword(password, passwordHash),
+    true,
+    'password hash/verify should work'
+  );
 
   const userId = await createUser({
     username,
@@ -136,7 +165,10 @@ async function main() {
     extraPromptItemValue: ['输出不要太长'],
     extraPromptItemEnabled: ['1'],
   });
-  assert.ok(promptItems.some((item) => item.key === '角色'), 'prompt profile should include structured role');
+  assert.ok(
+    promptItems.some((item) => item.key === '角色'),
+    'prompt profile should include structured role'
+  );
 
   const characterId = await createCharacter(userId, {
     name: `E2E角色-${suffix}`,
@@ -161,22 +193,46 @@ async function main() {
   const editedCharacter = await getCharacterById(characterId, userId);
   assert.equal(editedCharacter.visibility, 'public', 'character edit should update visibility');
   const ownedCharacters = await listUserCharacters(userId);
-  assert.ok(ownedCharacters.some((item) => Number(item.id) === Number(characterId)), 'dashboard character list should include test character');
+  assert.ok(
+    ownedCharacters.some((item) => Number(item.id) === Number(characterId)),
+    'dashboard character list should include test character'
+  );
 
   const conversationId = await createConversation(userId, characterId, {
     title: 'E2E 测试会话',
     selectedModelMode: 'standard',
   });
   cleanup.conversationIds.push(conversationId);
-  const seedUserId = await addMessage({ conversationId, senderType: 'user', content: '[开始一次新的对话]', promptKind: 'conversation-start' });
-  const seedCharacterId = await addMessage({ conversationId, senderType: 'character', content: '编辑后的开场白，测试用户。', parentMessageId: seedUserId, branchFromMessageId: seedUserId, promptKind: 'conversation-start' });
+  const seedUserId = await addMessage({
+    conversationId,
+    senderType: 'user',
+    content: '[开始一次新的对话]',
+    promptKind: 'conversation-start',
+  });
+  const seedCharacterId = await addMessage({
+    conversationId,
+    senderType: 'character',
+    content: '编辑后的开场白，测试用户。',
+    parentMessageId: seedUserId,
+    branchFromMessageId: seedUserId,
+    promptKind: 'conversation-start',
+  });
   await setConversationCurrentMessage(conversationId, seedCharacterId);
 
-  const userMessageId = await addMessage({ conversationId, senderType: 'user', content: '请简单回复一次全流程测试。', parentMessageId: seedCharacterId, promptKind: 'chat' });
+  const userMessageId = await addMessage({
+    conversationId,
+    senderType: 'user',
+    content: '请简单回复一次全流程测试。',
+    parentMessageId: seedCharacterId,
+    promptKind: 'chat',
+  });
   const messagesBeforeReply = await fetchPathMessages(conversationId, userMessageId);
-  assert.ok(messagesBeforeReply.length >= 3, 'conversation path should have seed and user messages');
+  assert.ok(
+    messagesBeforeReply.length >= 3,
+    'conversation path should have seed and user messages'
+  );
 
-  let replyDelta = '';
+  let _replyDelta = '';
   const replyResult = await streamReplyViaGateway({
     requestId: `e2e-${suffix}`,
     userId,
@@ -185,10 +241,19 @@ async function main() {
     messages: messagesBeforeReply,
     userMessage: '请简单回复一次全流程测试。',
     user,
-    onDelta(delta) { replyDelta += delta; },
+    onDelta(delta) {
+      _replyDelta += delta;
+    },
   });
   assert.ok(replyResult.content.length > 0, 'LLM stream should return content');
-  const replyMessageId = await addMessage({ conversationId, senderType: 'character', content: replyResult.content, parentMessageId: userMessageId, branchFromMessageId: userMessageId, promptKind: 'chat' });
+  const replyMessageId = await addMessage({
+    conversationId,
+    senderType: 'character',
+    content: replyResult.content,
+    parentMessageId: userMessageId,
+    branchFromMessageId: userMessageId,
+    promptKind: 'chat',
+  });
   await setConversationCurrentMessage(conversationId, replyMessageId);
 
   const optimized = await streamOptimizeUserInputViaGateway({
@@ -204,11 +269,19 @@ async function main() {
   const pathMessages = await fetchPathMessages(conversationId, replyMessageId);
   const view = await buildConversationPathView(conversationId, replyMessageId);
   assert.ok(pathMessages.length >= 4, 'path messages should include full chain');
-  assert.equal(Number(view.activeLeafId), Number(replyMessageId), 'conversation path view should mark active leaf');
+  assert.equal(
+    Number(view.activeLeafId),
+    Number(replyMessageId),
+    'conversation path view should mark active leaf'
+  );
   const loadedReply = await getMessageById(conversationId, replyMessageId);
   assert.equal(Number(loadedReply.id), Number(replyMessageId), 'message lookup should work');
 
-  const editedUserMessageId = await createEditedMessageVariant(conversationId, userMessageId, '这是编辑后的用户消息。');
+  const editedUserMessageId = await createEditedMessageVariant(
+    conversationId,
+    userMessageId,
+    '这是编辑后的用户消息。'
+  );
   assert.ok(editedUserMessageId, 'edited message variant should be created');
 
   const branchResult = await cloneConversationBranch({
@@ -222,7 +295,11 @@ async function main() {
   const branchConversationId = branchResult.conversationId;
   cleanup.conversationIds.push(branchConversationId);
   const branch = await getConversationById(branchConversationId, userId);
-  assert.equal(Number(branch.parent_conversation_id), Number(conversationId), 'branch conversation should point to parent');
+  assert.equal(
+    Number(branch.parent_conversation_id),
+    Number(conversationId),
+    'branch conversation should point to parent'
+  );
 
   const chatSelector = await getChatModelSelector(userId);
   assert.ok(Array.isArray(chatSelector.options), 'chat model selector should return options array');
@@ -242,13 +319,22 @@ async function main() {
   const overview = await getAdminOverview();
   assert.ok(Number.isFinite(overview.totalUsers), 'admin overview should load');
   const usersWithPlans = await listUsersWithPlans();
-  assert.ok(usersWithPlans.some((item) => Number(item.id) === Number(userId)), 'admin users list should include test user');
+  assert.ok(
+    usersWithPlans.some((item) => Number(item.id) === Number(userId)),
+    'admin users list should include test user'
+  );
   const adminConversations = await listAdminConversations({ userId, pageSize: 10 });
-  assert.ok(adminConversations.conversations.some((item) => Number(item.id) === Number(conversationId)), 'admin conversation list should include test conversation');
+  assert.ok(
+    adminConversations.conversations.some((item) => Number(item.id) === Number(conversationId)),
+    'admin conversation list should include test conversation'
+  );
   const adminDetail = await getAdminConversationDetail(conversationId);
   assert.ok(adminDetail.messages.length >= 4, 'admin conversation detail should include messages');
 
-  appendDailyLog('app', `[${new Date().toISOString()}] [INFO] E2E full flow marker {"requestId":"e2e-log-${suffix}"}`);
+  appendDailyLog(
+    'app',
+    `[${new Date().toISOString()}] [INFO] E2E full flow marker {"requestId":"e2e-log-${suffix}"}`
+  );
   const logs = listLogEntries({ query: `e2e-log-${suffix}`, pageSize: 5 });
   assert.ok(logs.entries.length >= 1, 'log query should find appended marker');
 
@@ -256,7 +342,9 @@ async function main() {
   await deleteConversationSafely(branchConversationId, userId);
   const deletedBranch = await getConversationById(branchConversationId, userId);
   assert.equal(deletedBranch, null, 'branch conversation should be deletable');
-  cleanup.conversationIds = cleanup.conversationIds.filter((id) => Number(id) !== Number(branchConversationId));
+  cleanup.conversationIds = cleanup.conversationIds.filter(
+    (id) => Number(id) !== Number(branchConversationId)
+  );
 
   let protectedDelete = false;
   try {
@@ -264,25 +352,35 @@ async function main() {
   } catch (error) {
     protectedDelete = error.code === 'CHARACTER_HAS_CONVERSATIONS';
   }
-  assert.equal(protectedDelete, true, 'character with conversations should be protected from deletion');
+  assert.equal(
+    protectedDelete,
+    true,
+    'character with conversations should be protected from deletion'
+  );
 
-  console.log(JSON.stringify({
-    status: 'passed',
-    userId,
-    characterId,
-    conversationId,
-    branchConversationId,
-    checks: [
-      'db/redis ready',
-      'password + user + default plan',
-      'character create/edit/list',
-      'conversation/message tree',
-      'LLM stream reply + optimize',
-      'chat page render',
-      'admin overview/conversations/logs',
-      'safe delete protections',
-    ],
-  }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        status: 'passed',
+        userId,
+        characterId,
+        conversationId,
+        branchConversationId,
+        checks: [
+          'db/redis ready',
+          'password + user + default plan',
+          'character create/edit/list',
+          'conversation/message tree',
+          'LLM stream reply + optimize',
+          'chat page render',
+          'admin overview/conversations/logs',
+          'safe delete protections',
+        ],
+      },
+      null,
+      2
+    )
+  );
 }
 
 main()

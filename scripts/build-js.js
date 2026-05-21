@@ -14,10 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const bundleDefinitions = [
   {
     output: 'public/js/generated/notification.bundle.js',
-    sources: [
-      'public/js/notification/markdown-renderer.js',
-      'public/js/notification-client.js',
-    ],
+    sources: ['public/js/notification/markdown-renderer.js', 'public/js/notification-client.js'],
   },
   {
     output: 'public/js/generated/admin.bundle.js',
@@ -59,10 +56,14 @@ function buildBundle(outputRelativePath, sourceFiles) {
   const outputPath = path.join(ROOT, outputRelativePath);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   const banner = `/**\n * @file ${outputRelativePath}\n * @description Generated bundle. Do not edit directly; source order is defined in scripts/build-js.js.\n */\n`;
-  const body = sourceFiles.map((sourceFile) => `\n;\n/* ${sourceFile} */\n${readWorkspaceFile(sourceFile)}\n`).join('\n');
+  const body = sourceFiles
+    .map((sourceFile) => `\n;\n/* ${sourceFile} */\n${readWorkspaceFile(sourceFile)}\n`)
+    .join('\n');
   const content = `${banner}${body}`;
   fs.writeFileSync(outputPath, content);
   console.log(`[build-js] wrote ${outputRelativePath} (${Buffer.byteLength(content)} bytes)`);
 }
 
-bundleDefinitions.forEach(({ output, sources }) => buildBundle(output, sources));
+bundleDefinitions.forEach(({ output, sources }) => {
+  buildBundle(output, sources);
+});

@@ -12,14 +12,19 @@ async function main() {
     throw new Error('Usage: node scripts/grant-admin.js <username>');
   }
 
-  const users = await query('SELECT id, username, role, status FROM users WHERE username = ? LIMIT 1', [username]);
+  const users = await query(
+    'SELECT id, username, role, status FROM users WHERE username = ? LIMIT 1',
+    [username]
+  );
   const user = users[0];
   if (!user) {
     throw new Error(`User not found: ${username}`);
   }
 
   await query('UPDATE users SET role = ?, updated_at = NOW() WHERE id = ?', ['admin', user.id]);
-  const updated = await query('SELECT id, username, role, status FROM users WHERE id = ? LIMIT 1', [user.id]);
+  const updated = await query('SELECT id, username, role, status FROM users WHERE id = ? LIMIT 1', [
+    user.id,
+  ]);
   console.log(JSON.stringify(updated[0], null, 2));
 }
 

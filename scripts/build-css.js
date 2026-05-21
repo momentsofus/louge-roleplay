@@ -18,7 +18,8 @@ function expandCss(filePath, seen = new Set()) {
   seen.add(absolutePath);
 
   const baseDir = path.dirname(absolutePath);
-  return fs.readFileSync(absolutePath, 'utf8')
+  return fs
+    .readFileSync(absolutePath, 'utf8')
     .split(/\r?\n/)
     .map((line) => {
       const match = line.trim().match(/^@import\s+url\(["'](.+?)["']\);?$/);
@@ -44,7 +45,13 @@ const output = [
   ' */',
   '',
   expandCss(sourceEntry),
-].join('\n').split('\n').map((line) => line.replace(/[ \t]+$/g, '')).join('\n');
+]
+  .join('\n')
+  .split('\n')
+  .map((line) => line.replace(/[ \t]+$/g, ''))
+  .join('\n');
 
 fs.writeFileSync(outputEntry, output);
-console.log(`[build-css] wrote ${path.relative(projectRoot, outputEntry)} (${output.length} bytes)`);
+console.log(
+  `[build-css] wrote ${path.relative(projectRoot, outputEntry)} (${output.length} bytes)`
+);

@@ -53,7 +53,10 @@
     "format": "biome format --write .",
     "lint": "biome lint .",
     "check": "biome lint .",
-    "format:check": "biome format ."
+    "format:check": "biome format .",
+    "review:check": "biome lint .",
+    "review:ci": "npm run review:check && npm run build && npm run i18n:check && npm run smoke:test",
+    "review:fix": "biome check --write ."
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",

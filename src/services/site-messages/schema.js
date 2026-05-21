@@ -42,21 +42,29 @@ async function ensureSiteMessageSchema() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
     // Historical self-healing for partially-created tables.
-    await query("ALTER TABLE site_messages ADD COLUMN is_important TINYINT(1) NOT NULL DEFAULT 0").catch((error) => {
+    await query(
+      'ALTER TABLE site_messages ADD COLUMN is_important TINYINT(1) NOT NULL DEFAULT 0'
+    ).catch((error) => {
       if (!isDuplicateColumnError(error)) throw error;
     });
-    await query("ALTER TABLE site_messages ADD COLUMN is_revoked TINYINT(1) NOT NULL DEFAULT 0").catch((error) => {
+    await query(
+      'ALTER TABLE site_messages ADD COLUMN is_revoked TINYINT(1) NOT NULL DEFAULT 0'
+    ).catch((error) => {
       if (!isDuplicateColumnError(error)) throw error;
     });
     await query('ALTER TABLE site_messages ADD COLUMN revoked_at DATETIME NULL').catch((error) => {
       if (!isDuplicateColumnError(error)) throw error;
     });
-    await query('ALTER TABLE site_messages ADD COLUMN revoked_by_admin_user_id BIGINT NULL').catch((error) => {
-      if (!isDuplicateColumnError(error)) throw error;
-    });
-    await query('CREATE INDEX idx_site_messages_created ON site_messages (created_at)').catch((error) => {
-      if (!isDuplicateIndexError(error)) throw error;
-    });
+    await query('ALTER TABLE site_messages ADD COLUMN revoked_by_admin_user_id BIGINT NULL').catch(
+      (error) => {
+        if (!isDuplicateColumnError(error)) throw error;
+      }
+    );
+    await query('CREATE INDEX idx_site_messages_created ON site_messages (created_at)').catch(
+      (error) => {
+        if (!isDuplicateIndexError(error)) throw error;
+      }
+    );
     return;
   }
 
@@ -89,22 +97,31 @@ async function ensureSiteMessageSchema() {
       created_at TEXT NOT NULL
     )
   `);
-  await query('CREATE UNIQUE INDEX IF NOT EXISTS uniq_site_message_recipient ON site_message_recipients (message_id, user_id)');
-  await query('CREATE INDEX IF NOT EXISTS idx_site_message_recipients_user_read ON site_message_recipients (user_id, is_read, created_at)');
+  await query(
+    'CREATE UNIQUE INDEX IF NOT EXISTS uniq_site_message_recipient ON site_message_recipients (message_id, user_id)'
+  );
+  await query(
+    'CREATE INDEX IF NOT EXISTS idx_site_message_recipients_user_read ON site_message_recipients (user_id, is_read, created_at)'
+  );
   await query('CREATE INDEX IF NOT EXISTS idx_site_messages_created ON site_messages (created_at)');
-  await query('ALTER TABLE site_messages ADD COLUMN is_important INTEGER NOT NULL DEFAULT 0').catch((error) => {
-    if (!isDuplicateColumnError(error)) throw error;
-  });
-  await query('ALTER TABLE site_messages ADD COLUMN is_revoked INTEGER NOT NULL DEFAULT 0').catch((error) => {
-    if (!isDuplicateColumnError(error)) throw error;
-  });
+  await query('ALTER TABLE site_messages ADD COLUMN is_important INTEGER NOT NULL DEFAULT 0').catch(
+    (error) => {
+      if (!isDuplicateColumnError(error)) throw error;
+    }
+  );
+  await query('ALTER TABLE site_messages ADD COLUMN is_revoked INTEGER NOT NULL DEFAULT 0').catch(
+    (error) => {
+      if (!isDuplicateColumnError(error)) throw error;
+    }
+  );
   await query('ALTER TABLE site_messages ADD COLUMN revoked_at TEXT NULL').catch((error) => {
     if (!isDuplicateColumnError(error)) throw error;
   });
-  await query('ALTER TABLE site_messages ADD COLUMN revoked_by_admin_user_id INTEGER NULL').catch((error) => {
-    if (!isDuplicateColumnError(error)) throw error;
-  });
+  await query('ALTER TABLE site_messages ADD COLUMN revoked_by_admin_user_id INTEGER NULL').catch(
+    (error) => {
+      if (!isDuplicateColumnError(error)) throw error;
+    }
+  );
 }
-
 
 module.exports = { ensureSiteMessageSchema };

@@ -5,12 +5,7 @@ const { normalizeTextContent } = require('./content-utils');
 function extractStreamDeltaParts(data) {
   const choice = data?.choices?.[0] || {};
   const delta = choice.delta || choice.message || {};
-  const contentCandidates = [
-    delta.content,
-    delta.text,
-    choice.text,
-    data?.text,
-  ];
+  const contentCandidates = [delta.content, delta.text, choice.text, data?.text];
   const reasoningCandidates = [
     delta.reasoning_content,
     delta.reasoning,
@@ -77,23 +72,39 @@ function getProviderModelId(provider, modelMode = 'standard') {
     return String(provider.selected_model_id || '').trim();
   }
   if (modelMode && typeof modelMode === 'object') {
-    const explicitModelId = String(modelMode.modelId || modelMode.model_id || modelMode.id || '').trim();
+    const explicitModelId = String(
+      modelMode.modelId || modelMode.model_id || modelMode.id || ''
+    ).trim();
     if (explicitModelId) {
       return explicitModelId;
     }
   }
   const normalizedMode = String(modelMode || 'standard').trim();
   if (normalizedMode === 'force_jailbreak') {
-    return String(provider.force_jailbreak_model || provider.jailbreak_model || provider.standard_model || provider.model || '').trim();
+    return String(
+      provider.force_jailbreak_model ||
+        provider.jailbreak_model ||
+        provider.standard_model ||
+        provider.model ||
+        ''
+    ).trim();
   }
   if (normalizedMode === 'jailbreak') {
-    return String(provider.jailbreak_model || provider.standard_model || provider.model || '').trim();
+    return String(
+      provider.jailbreak_model || provider.standard_model || provider.model || ''
+    ).trim();
   }
   if (normalizedMode === 'compression') {
-    return String(provider.compression_model || provider.standard_model || provider.model || '').trim();
+    return String(
+      provider.compression_model || provider.standard_model || provider.model || ''
+    ).trim();
   }
   return String(provider.standard_model || provider.model || '').trim();
 }
 
-
-module.exports = { extractStreamDeltaParts, normalizeProviderError, readProviderErrorBody, getProviderModelId };
+module.exports = {
+  extractStreamDeltaParts,
+  normalizeProviderError,
+  readProviderErrorBody,
+  getProviderModelId,
+};

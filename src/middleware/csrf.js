@@ -24,11 +24,11 @@ function safeCompare(a, b) {
 
 function getSubmittedToken(req) {
   return String(
-    req.headers['x-csrf-token']
-      || req.headers['csrf-token']
-      || req.body?._csrf
-      || req.query?._csrf
-      || '',
+    req.headers['x-csrf-token'] ||
+      req.headers['csrf-token'] ||
+      req.body?._csrf ||
+      req.query?._csrf ||
+      ''
   ).trim();
 }
 

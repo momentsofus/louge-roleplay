@@ -5,9 +5,17 @@ const {
   normalizeNotificationPageScope,
 } = require('../../server-helpers/notification-page-scopes');
 
-const DEFAULT_SUPPORT_QR_URL = 'https://work.weixin.qq.com/u/vc4a43a573988025fe?v=5.0.7.68221&bb=66637a4084';
+const DEFAULT_SUPPORT_QR_URL =
+  'https://work.weixin.qq.com/u/vc4a43a573988025fe?v=5.0.7.68221&bb=66637a4084';
 
-const VALID_NOTIFICATION_TYPES = new Set(['general', 'new_user', 'support', 'error', 'bug_support', 'maintenance']);
+const VALID_NOTIFICATION_TYPES = new Set([
+  'general',
+  'new_user',
+  'support',
+  'error',
+  'bug_support',
+  'maintenance',
+]);
 const VALID_DISPLAY_POSITIONS = new Set(['modal', 'toast', 'banner']);
 const VALID_AUDIENCES = new Set(['all', 'guest', 'user', 'admin']);
 const DEFAULT_DISPLAY_SCOPES = ['global'];
@@ -17,11 +25,19 @@ const TRUTHY_VALUES = new Set(['1', 'true', 'on', 'yes', 'y']);
 function normalizeBoolean(value) {
   if (typeof value === 'boolean') return value ? 1 : 0;
   if (typeof value === 'number') return value ? 1 : 0;
-  return TRUTHY_VALUES.has(String(value || '').trim().toLowerCase()) ? 1 : 0;
+  return TRUTHY_VALUES.has(
+    String(value || '')
+      .trim()
+      .toLowerCase()
+  )
+    ? 1
+    : 0;
 }
 
 function normalizeString(value, maxLength = 255) {
-  return String(value || '').trim().slice(0, maxLength);
+  return String(value || '')
+    .trim()
+    .slice(0, maxLength);
 }
 
 function normalizeChoice(value, allowedSet, fallback) {
@@ -30,12 +46,8 @@ function normalizeChoice(value, allowedSet, fallback) {
 }
 
 function normalizeDisplayScopes(value) {
-  const source = Array.isArray(value)
-    ? value
-    : String(value || '').split(',');
-  const scopes = source
-    .map((item) => normalizeString(item, 40))
-    .filter(isNotificationPageScope);
+  const source = Array.isArray(value) ? value : String(value || '').split(',');
+  const scopes = source.map((item) => normalizeString(item, 40)).filter(isNotificationPageScope);
   const uniqueScopes = Array.from(new Set(scopes));
   if (!uniqueScopes.length || uniqueScopes.includes('global')) {
     return [...DEFAULT_DISPLAY_SCOPES];
@@ -92,7 +104,6 @@ function formatDateForInput(value) {
   if (!raw) return '';
   return raw.replace(' ', 'T').slice(0, 16);
 }
-
 
 module.exports = {
   DEFAULT_SUPPORT_QR_URL,

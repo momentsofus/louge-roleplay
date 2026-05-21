@@ -7,7 +7,7 @@ function safeParseJson(value) {
   if (!value) return null;
   try {
     return JSON.parse(value);
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }
@@ -71,7 +71,8 @@ function decoratePathMessages(pathMessages, options = {}) {
       ...message,
       depth: index,
       visibleContent: stripThinkTags(message.content),
-      parentUserPreviewContent: parentMessage && parentMessage.sender_type === 'user' ? parentMessage.content : '',
+      parentUserPreviewContent:
+        parentMessage && parentMessage.sender_type === 'user' ? parentMessage.content : '',
       hasVisibleContinuation: Boolean(nextMessage),
       siblingVariants,
       nextChoices,

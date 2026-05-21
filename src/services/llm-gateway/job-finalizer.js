@@ -9,11 +9,24 @@ function createLlmJobFinalizers({
   getBillableTokenUnits,
   buildPlanModelOptions,
 }) {
-  async function finalizeLlmJobSuccess({ jobId, startedAt, provider, subscription, requestId, userId, conversationId, promptKind, result, modelMode, modelConfig, modelOptions, promptBuild }) {
-    const totalCost = (
-      (Number(result.inputTokens || 0) / 1000) * Number(provider.input_token_price || 0)
-      + (Number(result.outputTokens || 0) / 1000) * Number(provider.output_token_price || 0)
-    );
+  async function finalizeLlmJobSuccess({
+    jobId,
+    startedAt,
+    provider,
+    subscription,
+    requestId,
+    userId,
+    conversationId,
+    promptKind,
+    result,
+    modelMode,
+    modelConfig,
+    modelOptions,
+    promptBuild,
+  }) {
+    const totalCost =
+      (Number(result.inputTokens || 0) / 1000) * Number(provider.input_token_price || 0) +
+      (Number(result.outputTokens || 0) / 1000) * Number(provider.output_token_price || 0);
 
     await updateLlmJob(jobId, {
       providerId: provider.id,
@@ -77,7 +90,17 @@ function createLlmJobFinalizers({
     };
   }
 
-  async function finalizeLlmJobFailure({ jobId, startedAt, provider, subscription, requestId, userId, conversationId, promptKind, error }) {
+  async function finalizeLlmJobFailure({
+    jobId,
+    startedAt,
+    provider,
+    subscription,
+    requestId,
+    userId,
+    conversationId,
+    promptKind,
+    error,
+  }) {
     logger.error('LLM gateway request failed', {
       requestId,
       userId,

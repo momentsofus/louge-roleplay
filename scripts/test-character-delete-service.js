@@ -32,23 +32,45 @@ const cleanup = {
 
 async function cleanupCreatedData() {
   for (const conversationId of [...cleanup.conversationIds].reverse()) {
-    try { await query('DELETE FROM messages WHERE conversation_id = ?', [conversationId]); } catch (_) {}
-    try { await query('DELETE FROM llm_usage_logs WHERE conversation_id = ?', [conversationId]); } catch (_) {}
-    try { await query('DELETE FROM conversations WHERE id = ?', [conversationId]); } catch (_) {}
+    try {
+      await query('DELETE FROM messages WHERE conversation_id = ?', [conversationId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM llm_usage_logs WHERE conversation_id = ?', [conversationId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM conversations WHERE id = ?', [conversationId]);
+    } catch (_) {}
   }
   for (const characterId of [...cleanup.characterIds].reverse()) {
-    try { await query('DELETE FROM character_likes WHERE character_id = ?', [characterId]); } catch (_) {}
-    try { await query('DELETE FROM character_comments WHERE character_id = ?', [characterId]); } catch (_) {}
-    try { await query('DELETE FROM character_usage_events WHERE character_id = ?', [characterId]); } catch (_) {}
-    try { await query('DELETE FROM character_tags WHERE character_id = ?', [characterId]); } catch (_) {}
-    try { await query('DELETE FROM characters WHERE id = ?', [characterId]); } catch (_) {}
+    try {
+      await query('DELETE FROM character_likes WHERE character_id = ?', [characterId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM character_comments WHERE character_id = ?', [characterId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM character_usage_events WHERE character_id = ?', [characterId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM character_tags WHERE character_id = ?', [characterId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM characters WHERE id = ?', [characterId]);
+    } catch (_) {}
   }
   if (cleanup.userId) {
-    try { await query('DELETE FROM llm_usage_logs WHERE user_id = ?', [cleanup.userId]); } catch (_) {}
-    try { await query('DELETE FROM users WHERE id = ?', [cleanup.userId]); } catch (_) {}
+    try {
+      await query('DELETE FROM llm_usage_logs WHERE user_id = ?', [cleanup.userId]);
+    } catch (_) {}
+    try {
+      await query('DELETE FROM users WHERE id = ?', [cleanup.userId]);
+    } catch (_) {}
   }
   for (const filePath of cleanup.imagePaths) {
-    try { fs.unlinkSync(filePath); } catch (_) {}
+    try {
+      fs.unlinkSync(filePath);
+    } catch (_) {}
   }
 }
 
@@ -56,7 +78,7 @@ async function createTestUser() {
   const result = await query(
     `INSERT INTO users (username, password_hash, role, status, created_at, updated_at)
      VALUES (?, ?, 'user', 'active', NOW(), NOW())`,
-    [username, 'test-password-hash'],
+    [username, 'test-password-hash']
   );
   return Number(result.insertId);
 }
@@ -92,11 +114,21 @@ async function main() {
   cleanup.characterIds.push(deletableCharacterId);
 
   await deleteCharacterSafely(deletableCharacterId, userId);
-  cleanup.characterIds = cleanup.characterIds.filter((id) => Number(id) !== Number(deletableCharacterId));
+  cleanup.characterIds = cleanup.characterIds.filter(
+    (id) => Number(id) !== Number(deletableCharacterId)
+  );
 
   assert.equal(await getCharacterById(deletableCharacterId, userId), null, '无对话角色应可删除');
-  assert.equal(fs.existsSync(path.join(process.cwd(), avatarPath.replace(/^\/public\//, 'public/'))), false, '删除角色时应清理头像文件');
-  assert.equal(fs.existsSync(path.join(process.cwd(), backgroundPath.replace(/^\/public\//, 'public/'))), false, '删除角色时应清理背景文件');
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), avatarPath.replace(/^\/public\//, 'public/'))),
+    false,
+    '删除角色时应清理头像文件'
+  );
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), backgroundPath.replace(/^\/public\//, 'public/'))),
+    false,
+    '删除角色时应清理背景文件'
+  );
 
   const protectedCharacterId = await createCharacter(userId, {
     name: `Protected Delete Regression ${suffix}`,
@@ -107,7 +139,11 @@ async function main() {
     tags: '删除回归',
   });
   cleanup.characterIds.push(protectedCharacterId);
-  const conversationId = await createConversation(userId, protectedCharacterId, 'Delete Regression Conversation');
+  const conversationId = await createConversation(
+    userId,
+    protectedCharacterId,
+    'Delete Regression Conversation'
+  );
   cleanup.conversationIds.push(conversationId);
 
   let protectedDelete = false;

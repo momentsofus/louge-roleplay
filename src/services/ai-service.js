@@ -4,9 +4,8 @@
  */
 
 const config = require('../config');
-const { applyRuntimeTemplateToCharacter, formatRuntimeTime } = require('./prompt-engineering-service');
-
-const { stripThinkTags, shouldAppendUserMessage, callProvider } = require('./ai/provider-client');
+const { buildPromptMessages, buildRuntimeContext, callProvider } = require('./ai/provider-client');
+const { applyRuntimeTemplateToCharacter } = require('./prompt-engineering-service');
 
 async function generateReply({ character, messages, userMessage, systemHint = '', user = null }) {
   if (!config.openaiBaseUrl || !config.openaiApiKey || !config.openaiModel) {
@@ -15,7 +14,13 @@ async function generateReply({ character, messages, userMessage, systemHint = ''
     return `${runtimeCharacter.name} 看着你，轻声说：我听见你说“${String(userMessage || '').slice(0, 120)}”。现在还没接上正式 AI 接口，所以我先陪你把网站流程跑通。`;
   }
 
-  const promptMessages = buildPromptMessages({ character, messages, userMessage, systemHint, user });
+  const promptMessages = buildPromptMessages({
+    character,
+    messages,
+    userMessage,
+    systemHint,
+    user,
+  });
   return callProvider(promptMessages);
 }
 
@@ -39,7 +44,7 @@ function buildOptimizePromptMessages(userInput) {
   ];
 }
 
-async function optimizeUserInput({ character, messages, userInput, user = null }) {
+async function optimizeUserInput({ userInput }) {
   if (!config.openaiBaseUrl || !config.openaiApiKey || !config.openaiModel) {
     return String(userInput || '').trim();
   }

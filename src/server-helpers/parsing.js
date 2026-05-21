@@ -4,12 +4,7 @@
  */
 
 function parseIntegerField(value, options = {}) {
-  const {
-    fieldLabel = '数值字段',
-    defaultValue,
-    min,
-    allowEmpty = false,
-  } = options;
+  const { fieldLabel = '数值字段', defaultValue, min, allowEmpty = false } = options;
 
   const raw = String(value ?? '').trim();
   if (!raw) {
@@ -37,12 +32,7 @@ function parseIntegerField(value, options = {}) {
 }
 
 function parseNumberField(value, options = {}) {
-  const {
-    fieldLabel = '数值字段',
-    defaultValue,
-    min,
-    allowEmpty = false,
-  } = options;
+  const { fieldLabel = '数值字段', defaultValue, min, allowEmpty = false } = options;
 
   const raw = String(value ?? '').trim();
   if (!raw) {
@@ -74,7 +64,9 @@ function isEmail(value) {
 }
 
 function isAllowedInternationalEmail(value) {
-  const email = String(value || '').trim().toLowerCase();
+  const email = String(value || '')
+    .trim()
+    .toLowerCase();
   const domain = email.split('@')[1] || '';
   const allowedDomains = new Set([
     'gmail.com',

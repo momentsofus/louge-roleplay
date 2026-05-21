@@ -24,12 +24,14 @@ async function listPromptBlocks(options = {}) {
     `SELECT id, block_key, block_value, sort_order, is_enabled, created_at, updated_at
      FROM system_prompt_blocks
      ${whereClause}
-     ORDER BY sort_order ASC, id ASC`,
+     ORDER BY sort_order ASC, id ASC`
   );
 }
 
 async function createPromptBlock(payload) {
-  const rows = await query('SELECT COALESCE(MAX(sort_order), -1) AS max_sort FROM system_prompt_blocks');
+  const rows = await query(
+    'SELECT COALESCE(MAX(sort_order), -1) AS max_sort FROM system_prompt_blocks'
+  );
   const nextSortOrder = Number(rows[0]?.max_sort ?? -1) + 1;
 
   const result = await query(
@@ -41,7 +43,7 @@ async function createPromptBlock(payload) {
       String(payload.value || '').trim(),
       payload.sortOrder === undefined ? nextSortOrder : Number(payload.sortOrder || 0),
       payload.isEnabled ? 1 : 0,
-    ],
+    ]
   );
 
   return result.insertId;
@@ -62,18 +64,20 @@ async function updatePromptBlock(blockId, payload) {
       Number(payload.sortOrder || 0),
       payload.isEnabled ? 1 : 0,
       blockId,
-    ],
+    ]
   );
 }
 
 async function reorderPromptBlocks(blockIds = []) {
-  const normalizedIds = Array.from(new Set((blockIds || []).map((id) => Number(id)).filter((id) => id > 0)));
+  const normalizedIds = Array.from(
+    new Set((blockIds || []).map((id) => Number(id)).filter((id) => id > 0))
+  );
   for (let index = 0; index < normalizedIds.length; index += 1) {
     await query(
       `UPDATE system_prompt_blocks
        SET sort_order = ?, updated_at = NOW()
        WHERE id = ?`,
-      [index, normalizedIds[index]],
+      [index, normalizedIds[index]]
     );
   }
 }

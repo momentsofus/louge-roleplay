@@ -51,20 +51,31 @@ function registerAdminCharacterRoutes(app, ctx) {
         status: req.query.status,
         visibility: req.query.visibility,
         page: parseIntegerField(req.query.page, { fieldLabel: '页码', defaultValue: 1, min: 1 }),
-        pageSize: parseIntegerField(req.query.pageSize, { fieldLabel: '分页大小', defaultValue: 25, min: 1 }),
+        pageSize: parseIntegerField(req.query.pageSize, {
+          fieldLabel: '分页大小',
+          defaultValue: 25,
+          min: 1,
+        }),
       });
 
       renderPage(res, 'admin-characters', {
         title: '角色卡管理',
         characterResult,
-        buildPageUrl: (targetPage) => buildPageUrl('/admin/characters', characterResult.filters, targetPage, characterResult.pageSize, { skipZero: true }),
+        buildPageUrl: (targetPage) =>
+          buildPageUrl(
+            '/admin/characters',
+            characterResult.filters,
+            targetPage,
+            characterResult.pageSize,
+            { skipZero: true }
+          ),
       });
     } catch (error) {
       next(error);
     }
   });
 
-  app.get('/admin/characters/import', requireAdmin, async (req, res, next) => {
+  app.get('/admin/characters/import', requireAdmin, async (_req, res, next) => {
     try {
       await ensureCharacterImageColumns();
       const [batches, allTags] = await Promise.all([listImportBatches(10), listAllTags()]);
@@ -81,46 +92,61 @@ function registerAdminCharacterRoutes(app, ctx) {
     }
   });
 
-  app.post('/admin/characters/import/preview', requireAdmin, uploadTavernCards, async (req, res, next) => {
-    try {
-      await ensureCharacterImageColumns();
-      const files = Array.isArray(req.files) ? req.files : [];
-      if (!files.length) {
-        return renderValidationMessage(res, '请选择至少一个 PNG 或 JSON 酒馆卡文件。', '批量导入酒馆卡');
+  app.post(
+    '/admin/characters/import/preview',
+    requireAdmin,
+    uploadTavernCards,
+    async (req, res, next) => {
+      try {
+        await ensureCharacterImageColumns();
+        const files = Array.isArray(req.files) ? req.files : [];
+        if (!files.length) {
+          return renderValidationMessage(
+            res,
+            '请选择至少一个 PNG 或 JSON 酒馆卡文件。',
+            '批量导入酒馆卡'
+          );
+        }
+        const [previewItems, batches, allTags] = await Promise.all([
+          previewTavernImport(files, req.session.user.id),
+          listImportBatches(10),
+          listAllTags(),
+        ]);
+        const previewToken = await saveImportPreview(previewItems);
+        req.session.tavernImportPreviewToken = previewToken;
+        renderPage(res, 'admin-character-import', {
+          title: '批量导入酒馆卡',
+          previewItems,
+          previewToken,
+          importResult: null,
+          batches,
+          allTags,
+        });
+      } catch (error) {
+        next(error);
       }
-      const [previewItems, batches, allTags] = await Promise.all([
-        previewTavernImport(files, req.session.user.id),
-        listImportBatches(10),
-        listAllTags(),
-      ]);
-      const previewToken = await saveImportPreview(previewItems);
-      req.session.tavernImportPreviewToken = previewToken;
-      renderPage(res, 'admin-character-import', {
-        title: '批量导入酒馆卡',
-        previewItems,
-        previewToken,
-        importResult: null,
-        batches,
-        allTags,
-      });
-    } catch (error) {
-      next(error);
     }
-  });
+  );
 
   app.post('/admin/characters/import/confirm', requireAdmin, async (req, res, next) => {
     try {
       await ensureCharacterImageColumns();
-      const previewToken = String(req.body.previewToken || req.session.tavernImportPreviewToken || '').trim();
+      const previewToken = String(
+        req.body.previewToken || req.session.tavernImportPreviewToken || ''
+      ).trim();
       const previewStillExists = await importPreviewExists(previewToken);
       const previewItems = previewStillExists ? await loadImportPreview(previewToken) : [];
       if (!previewStillExists || !previewItems.length) {
-        return renderValidationMessage(res, '导入预览已过期或不存在，请重新上传解析后再确认。', '批量导入酒馆卡');
+        return renderValidationMessage(
+          res,
+          '导入预览已过期或不存在，请重新上传解析后再确认。',
+          '批量导入酒馆卡'
+        );
       }
       const submittedItems = buildConfirmItemsFromPreview(previewItems, req.body);
       const importResult = await confirmTavernImport(req.session.user.id, submittedItems);
       await deleteImportPreview(previewToken);
-      delete req.session.tavernImportPreviewToken;
+      req.session.tavernImportPreviewToken = undefined;
       const [batches, allTags] = await Promise.all([listImportBatches(10), listAllTags()]);
       renderPage(res, 'admin-character-import', {
         title: '批量导入酒馆卡',

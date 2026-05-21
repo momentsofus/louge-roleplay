@@ -7,8 +7,6 @@ const { getDbType } = require('../../lib/db');
 const { ensureMysqlCharacterSchema } = require('./mysql-schema');
 const { ensureSqliteCharacterSchema } = require('./sqlite-schema');
 
-
-
 async function ensureCharacterImageColumns() {
   if (getDbType() === 'mysql') {
     await ensureMysqlCharacterSchema();

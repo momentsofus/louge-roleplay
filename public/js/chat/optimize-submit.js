@@ -22,7 +22,12 @@
     }
 
     optimizeForm.addEventListener('submit', async (event) => {
-      if (submissionState.isSubmitting || !window.fetch || !window.ReadableStream || typeof window.renderRichContent !== 'function') {
+      if (
+        submissionState.isSubmitting ||
+        !window.fetch ||
+        !window.ReadableStream ||
+        typeof window.renderRichContent !== 'function'
+      ) {
         return;
       }
       event.preventDefault();
@@ -32,12 +37,14 @@
       const previousButtonText = submitButton ? submitButton.textContent : '';
       const payload = new FormData(optimizeForm);
       const draftContent = String(payload.get('content') || '').trim();
-      const streamBubble = appendSingleStreamingBubble(t('系统'), t('优化输入中…'), 'system', { noteText: t('正在润色你的输入…') });
-      const abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+      const streamBubble = appendSingleStreamingBubble(t('系统'), t('优化输入中…'), 'system', {
+        noteText: t('正在润色你的输入…'),
+      });
+      const abortController = typeof AbortController === 'function' ? new AbortController() : null;
 
       if (!draftContent) {
         submissionState.isSubmitting = false;
-        if (streamBubble && streamBubble.article) {
+        if (streamBubble?.article) {
           streamBubble.article.remove();
         }
         if (submitButton) {
@@ -63,9 +70,11 @@
           abortController,
         });
 
-        const optimizedContent = String(result.packet && result.packet.optimizedContent || result.fullText || '').trim();
+        const optimizedContent = String(
+          result.packet?.optimizedContent || result.fullText || ''
+        ).trim();
         if (optimizedContent) {
-          if (streamBubble && streamBubble.article) {
+          if (streamBubble?.article) {
             streamBubble.article.remove();
           }
           showToast(t('已润色并放回输入框。'));
@@ -79,7 +88,9 @@
         }
       } catch (error) {
         console.error(error);
-        const fallbackMessage = error && error.message ? String(t(error.message)) : t('输入优化失败，请稍后重试。');
+        const fallbackMessage = error?.message
+          ? String(t(error.message))
+          : t('输入优化失败，请稍后重试。');
         if (streamBubble) {
           setBubbleFinalState(streamBubble, fallbackMessage, {
             mode: 'error',

@@ -9,23 +9,32 @@ const { query } = require('../lib/db');
 const { normalizeModelKey } = require('./model-entitlement-service');
 
 function normalizePresetDescription(value = '') {
-  return String(value || '').trim().slice(0, 1000);
+  return String(value || '')
+    .trim()
+    .slice(0, 1000);
 }
 
 function buildPresetModelLabel(modelId = '') {
-  const tail = String(modelId || '').split('/').pop() || 'model';
-  return tail
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  const tail =
+    String(modelId || '')
+      .split('/')
+      .pop() || 'model';
+  return tail.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function normalizePresetPayload(payload = {}, current = null) {
   const providerId = Number(payload.providerId ?? payload.provider_id ?? current?.provider_id ?? 0);
   const modelId = String(payload.modelId ?? payload.model_id ?? current?.model_id ?? '').trim();
   const name = String(payload.name ?? current?.name ?? '').trim() || buildPresetModelLabel(modelId);
-  const modelKey = normalizeModelKey(payload.modelKey ?? payload.model_key ?? current?.model_key ?? name, 'model');
+  const modelKey = normalizeModelKey(
+    payload.modelKey ?? payload.model_key ?? current?.model_key ?? name,
+    'model'
+  );
   const description = normalizePresetDescription(payload.description ?? current?.description ?? '');
-  const status = String(payload.status ?? current?.status ?? 'active').trim() === 'disabled' ? 'disabled' : 'active';
+  const status =
+    String(payload.status ?? current?.status ?? 'active').trim() === 'disabled'
+      ? 'disabled'
+      : 'active';
   const sortOrder = Number(payload.sortOrder ?? payload.sort_order ?? current?.sort_order ?? 0);
 
   if (!Number.isSafeInteger(providerId) || providerId <= 0) {
@@ -79,7 +88,7 @@ async function listPresetModels({ includeDisabled = true } = {}) {
      FROM preset_models pm
      LEFT JOIN llm_providers lp ON lp.id = pm.provider_id
      ${includeDisabled ? '' : "WHERE pm.status = 'active'"}
-     ORDER BY pm.sort_order ASC, pm.id ASC`,
+     ORDER BY pm.sort_order ASC, pm.id ASC`
   );
   return rows.map(normalizePresetRow).filter(Boolean);
 }
@@ -94,7 +103,7 @@ async function findPresetModelById(modelId, { activeOnly = false } = {}) {
      LEFT JOIN llm_providers lp ON lp.id = pm.provider_id
      WHERE pm.id = ?${activeOnly ? " AND pm.status = 'active'" : ''}
      LIMIT 1`,
-    [modelId],
+    [modelId]
   );
   return normalizePresetRow(rows[0] || null);
 }
@@ -106,7 +115,7 @@ async function assertPresetModelUnique({ providerId, modelId, excludeId = null }
      FROM preset_models
      WHERE provider_id = ? AND model_id = ?${excludeId ? ' AND id <> ?' : ''}
      LIMIT 1`,
-    excludeId ? [providerId, modelId, excludeId] : [providerId, modelId],
+    excludeId ? [providerId, modelId, excludeId] : [providerId, modelId]
   );
   if (rows.length) {
     const error = new Error('PRESET_MODEL_DUPLICATE_PROVIDER_MODEL');
@@ -131,7 +140,7 @@ async function createPresetModel(payload) {
       normalized.status,
       normalized.sortOrder,
       JSON.stringify({}),
-    ],
+    ]
   );
   return result.insertId;
 }
@@ -161,7 +170,7 @@ async function updatePresetModel(modelId, payload) {
       normalized.status,
       normalized.sortOrder,
       modelId,
-    ],
+    ]
   );
 }
 
@@ -170,12 +179,17 @@ async function deletePresetModel(modelId) {
     `SELECT id, name, plan_models_json
      FROM plans
      WHERE plan_models_json LIKE ?`,
-    [`%"presetModelId":${Number(modelId)}%`],
+    [`%"presetModelId":${Number(modelId)}%`]
   );
   const referenced = refs.some((plan) => {
     try {
       const items = JSON.parse(String(plan.plan_models_json || '[]'));
-      return Array.isArray(items) && items.some((item) => Number(item.presetModelId || item.preset_model_id || 0) === Number(modelId));
+      return (
+        Array.isArray(items) &&
+        items.some(
+          (item) => Number(item.presetModelId || item.preset_model_id || 0) === Number(modelId)
+        )
+      );
     } catch (_) {
       return false;
     }
@@ -185,7 +199,6 @@ async function deletePresetModel(modelId) {
   }
   await query('DELETE FROM preset_models WHERE id = ?', [modelId]);
 }
-
 
 module.exports = {
   normalizePresetPayload,

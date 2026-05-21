@@ -9,7 +9,9 @@
   if (!filters.length) return;
 
   function normalize(text) {
-    return String(text || '').trim().toLowerCase();
+    return String(text || '')
+      .trim()
+      .toLowerCase();
   }
 
   filters.forEach((input) => {
@@ -37,4 +39,4 @@
     input.addEventListener('input', applyFilter);
     applyFilter();
   });
-}());
+})();

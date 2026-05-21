@@ -23,7 +23,7 @@ function registerAdminPlanRoutes(app, ctx) {
     parseIdParam,
   } = ctx;
 
-  app.get('/admin/plans', requireAdmin, async (req, res, next) => {
+  app.get('/admin/plans', requireAdmin, async (_req, res, next) => {
     try {
       const [overview, plans, providers, presetModels] = await Promise.all([
         getAdminOverview(),
@@ -59,8 +59,11 @@ function registerAdminPlanRoutes(app, ctx) {
       }
       try {
         await validatePlanModelsAgainstProviders(planModels);
-      } catch (error) {
-        return renderValidationMessage(res, '套餐模型配置无效：请确认已在「预设模型」里启用模型，然后在套餐中选择预设模型。');
+      } catch (_error) {
+        return renderValidationMessage(
+          res,
+          '套餐模型配置无效：请确认已在「预设模型」里启用模型，然后在套餐中选择预设模型。'
+        );
       }
 
       await createPlan({
@@ -69,15 +72,39 @@ function registerAdminPlanRoutes(app, ctx) {
         description: String(req.body.description || '').trim(),
         billingMode: String(req.body.billingMode || 'per_request').trim(),
         quotaPeriod: String(req.body.quotaPeriod || 'monthly').trim(),
-        requestQuota: parseIntegerField(req.body.requestQuota, { fieldLabel: '请求额度', defaultValue: 0, min: 0 }),
-        tokenQuota: parseIntegerField(req.body.tokenQuota, { fieldLabel: 'Token 额度', defaultValue: 0, min: 0 }),
-        priorityWeight: parseIntegerField(req.body.priorityWeight, { fieldLabel: '优先级权重', defaultValue: 0, min: 0 }),
-        concurrencyLimit: parseIntegerField(req.body.concurrencyLimit, { fieldLabel: '并发上限', defaultValue: 1, min: 1 }),
-        maxOutputTokens: parseIntegerField(req.body.maxOutputTokens, { fieldLabel: '最大输出 Token', defaultValue: 1024, min: 1 }),
+        requestQuota: parseIntegerField(req.body.requestQuota, {
+          fieldLabel: '请求额度',
+          defaultValue: 0,
+          min: 0,
+        }),
+        tokenQuota: parseIntegerField(req.body.tokenQuota, {
+          fieldLabel: 'Token 额度',
+          defaultValue: 0,
+          min: 0,
+        }),
+        priorityWeight: parseIntegerField(req.body.priorityWeight, {
+          fieldLabel: '优先级权重',
+          defaultValue: 0,
+          min: 0,
+        }),
+        concurrencyLimit: parseIntegerField(req.body.concurrencyLimit, {
+          fieldLabel: '并发上限',
+          defaultValue: 1,
+          min: 1,
+        }),
+        maxOutputTokens: parseIntegerField(req.body.maxOutputTokens, {
+          fieldLabel: '最大输出 Token',
+          defaultValue: 1024,
+          min: 1,
+        }),
         planModels,
         status: String(req.body.status || 'active').trim(),
         isDefault: String(req.body.isDefault || '') === '1',
-        sortOrder: parseIntegerField(req.body.sortOrder, { fieldLabel: '排序值', defaultValue: 0, min: 0 }),
+        sortOrder: parseIntegerField(req.body.sortOrder, {
+          fieldLabel: '排序值',
+          defaultValue: 0,
+          min: 0,
+        }),
       });
       return res.redirect('/admin/plans');
     } catch (error) {
@@ -103,8 +130,11 @@ function registerAdminPlanRoutes(app, ctx) {
       }
       try {
         await validatePlanModelsAgainstProviders(planModels);
-      } catch (error) {
-        return renderValidationMessage(res, '套餐模型配置无效：请确认已在「预设模型」里启用模型，然后在套餐中选择预设模型。');
+      } catch (_error) {
+        return renderValidationMessage(
+          res,
+          '套餐模型配置无效：请确认已在「预设模型」里启用模型，然后在套餐中选择预设模型。'
+        );
       }
 
       await updatePlan(planId, {
@@ -112,15 +142,39 @@ function registerAdminPlanRoutes(app, ctx) {
         description: String(req.body.description || '').trim(),
         billingMode: String(req.body.billingMode || 'per_request').trim(),
         quotaPeriod: String(req.body.quotaPeriod || 'monthly').trim(),
-        requestQuota: parseIntegerField(req.body.requestQuota, { fieldLabel: '请求额度', defaultValue: 0, min: 0 }),
-        tokenQuota: parseIntegerField(req.body.tokenQuota, { fieldLabel: 'Token 额度', defaultValue: 0, min: 0 }),
-        priorityWeight: parseIntegerField(req.body.priorityWeight, { fieldLabel: '优先级权重', defaultValue: 0, min: 0 }),
-        concurrencyLimit: parseIntegerField(req.body.concurrencyLimit, { fieldLabel: '并发上限', defaultValue: 1, min: 1 }),
-        maxOutputTokens: parseIntegerField(req.body.maxOutputTokens, { fieldLabel: '最大输出 Token', defaultValue: 1024, min: 1 }),
+        requestQuota: parseIntegerField(req.body.requestQuota, {
+          fieldLabel: '请求额度',
+          defaultValue: 0,
+          min: 0,
+        }),
+        tokenQuota: parseIntegerField(req.body.tokenQuota, {
+          fieldLabel: 'Token 额度',
+          defaultValue: 0,
+          min: 0,
+        }),
+        priorityWeight: parseIntegerField(req.body.priorityWeight, {
+          fieldLabel: '优先级权重',
+          defaultValue: 0,
+          min: 0,
+        }),
+        concurrencyLimit: parseIntegerField(req.body.concurrencyLimit, {
+          fieldLabel: '并发上限',
+          defaultValue: 1,
+          min: 1,
+        }),
+        maxOutputTokens: parseIntegerField(req.body.maxOutputTokens, {
+          fieldLabel: '最大输出 Token',
+          defaultValue: 1024,
+          min: 1,
+        }),
         planModels,
         status: String(req.body.status || 'active').trim(),
         isDefault: String(req.body.isDefault || '') === '1',
-        sortOrder: parseIntegerField(req.body.sortOrder, { fieldLabel: '排序值', defaultValue: 0, min: 0 }),
+        sortOrder: parseIntegerField(req.body.sortOrder, {
+          fieldLabel: '排序值',
+          defaultValue: 0,
+          min: 0,
+        }),
       });
       return res.redirect('/admin/plans');
     } catch (error) {
@@ -143,7 +197,10 @@ function registerAdminPlanRoutes(app, ctx) {
         await deletePlan(planId);
       } catch (error) {
         if (error.message === 'PLAN_IN_USE') {
-          return renderValidationMessage(res, '这个套餐已经被订阅或历史记录引用，暂时不能删除。先解绑/更换用户套餐，再删。');
+          return renderValidationMessage(
+            res,
+            '这个套餐已经被订阅或历史记录引用，暂时不能删除。先解绑/更换用户套餐，再删。'
+          );
         }
         throw error;
       }

@@ -5,10 +5,12 @@
 
 function isValidationError(error) {
   const message = String(error?.message || '');
-  return message.includes('必须')
-    || message.includes('不能小于')
-    || message.includes('不能为空')
-    || message.includes('超出允许范围');
+  return (
+    message.includes('必须') ||
+    message.includes('不能小于') ||
+    message.includes('不能为空') ||
+    message.includes('超出允许范围')
+  );
 }
 
 function buildPageUrl(basePath, filters, targetPage, pageSize, options = {}) {

@@ -43,9 +43,9 @@
     if (!errorLike) return {};
     const error = errorLike.reason || errorLike.error || errorLike;
     return {
-      name: text(error && error.name ? error.name : errorLike.type || 'Error', 120),
-      message: text(error && error.message ? error.message : String(error || ''), MAX_STRING),
-      stack: text(error && error.stack ? error.stack : '', MAX_STACK),
+      name: text(error?.name ? error.name : errorLike.type || 'Error', 120),
+      message: text(error?.message ? error.message : String(error || ''), MAX_STRING),
+      stack: text(error?.stack ? error.stack : '', MAX_STACK),
       filename: text(errorLike.filename || '', 300),
       lineno: Number(errorLike.lineno || 0) || 0,
       colno: Number(errorLike.colno || 0) || 0,
@@ -77,14 +77,14 @@
     if (reportCount >= MAX_REPORTS_PER_PAGE) return '';
     reportCount += 1;
     const payload = {
-      bugId: text(input && input.bugId, 48) || buildClientBugId(),
-      requestId: text(input && input.requestId, 120),
+      bugId: text(input?.bugId, 48) || buildClientBugId(),
+      requestId: text(input?.requestId, 120),
       errorCode: text(input && (input.errorCode || input.reason), 120) || 'CLIENT_ERROR',
-      source: text(input && input.source, 120) || 'client',
-      endpoint: text(input && input.endpoint, 300),
-      status: Number(input && input.status) || 0,
-      statusText: text(input && input.statusText, 160),
-      responseSnippet: text(input && input.responseSnippet, 1200),
+      source: text(input?.source, 120) || 'client',
+      endpoint: text(input?.endpoint, 300),
+      status: Number(input?.status) || 0,
+      statusText: text(input?.statusText, 160),
+      responseSnippet: text(input?.responseSnippet, 1200),
       error: normalizeError(input && (input.error || input.event || input.reason || input)),
       environment: getEnvironment(),
     };
@@ -102,6 +102,10 @@
   });
 
   window.addEventListener('unhandledrejection', (event) => {
-    reportClientError({ source: 'window.unhandledrejection', errorCode: 'UNHANDLED_REJECTION', event });
+    reportClientError({
+      source: 'window.unhandledrejection',
+      errorCode: 'UNHANDLED_REJECTION',
+      event,
+    });
   });
-}());
+})();

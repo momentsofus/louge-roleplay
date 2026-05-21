@@ -31,7 +31,7 @@
   place-items: center;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-strong);
-  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(96,165,250,0.22));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.22));
   color: #fff;
   font-size: 24px;
   font-weight: 700;
@@ -43,10 +43,15 @@
   max-width: 600px;
 }
 
-.profile-identity-copy h1 { font-size: clamp(22px, 3vw, 30px); margin: 0; }
+.profile-identity-copy h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 0;
+}
 
-.profile-identity-copy p, .settings-rail p,
-.settings-section-head p, .contact-card p {
+.profile-identity-copy p,
+.settings-rail p,
+.settings-section-head p,
+.contact-card p {
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.6;
@@ -69,7 +74,8 @@
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.02);
 }
-.profile-id-card span, .profile-overview-item span {
+.profile-id-card span,
+.profile-overview-item span {
   color: var(--text-tertiary);
   font-size: 12px;
 }
@@ -80,7 +86,9 @@
   letter-spacing: 0.04em;
   word-break: break-all;
 }
-.profile-id-card small { color: var(--text-secondary); }
+.profile-id-card small {
+  color: var(--text-secondary);
+}
 
 .profile-overview {
   display: grid;
@@ -117,7 +125,11 @@
   gap: 10px;
   padding: 20px;
 }
-.settings-rail h2, .settings-section-head h2, .contact-card h3 { margin: 0; }
+.settings-rail h2,
+.settings-section-head h2,
+.contact-card h3 {
+  margin: 0;
+}
 
 .settings-step-list {
   display: grid;
@@ -145,11 +157,22 @@
   font-size: 11px;
   font-weight: 600;
 }
-.settings-step strong { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+.settings-step strong {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
 
-.settings-main { display: grid; gap: 18px; }
+.settings-main {
+  display: grid;
+  gap: 18px;
+}
 
-.settings-section { display: grid; gap: 16px; padding: 22px; }
+.settings-section {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
 
 .settings-section-head {
   display: flex;
@@ -158,10 +181,19 @@
   align-items: flex-start;
 }
 
-.settings-form { display: grid; gap: 14px; }
+.settings-form {
+  display: grid;
+  gap: 14px;
+}
 
-.settings-form-actions { display: flex; justify-content: flex-end; }
-.settings-form-actions .submit-btn { width: auto; min-width: 140px; }
+.settings-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.settings-form-actions .submit-btn {
+  width: auto;
+  min-width: 140px;
+}
 
 .profile-font-preview-list {
   display: grid;
@@ -178,7 +210,10 @@
   border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.025);
   cursor: pointer;
-  transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease, transform var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
 
 .profile-font-option:hover,
@@ -187,7 +222,9 @@
   background: rgba(255, 255, 255, 0.045);
 }
 
-.profile-font-option:hover { transform: translateY(-1px); }
+.profile-font-option:hover {
+  transform: translateY(-1px);
+}
 
 .profile-font-option input {
   margin-top: 5px;
@@ -231,7 +268,9 @@
   background: rgba(255, 255, 255, 0.02);
   transition: border-color var(--duration-fast) ease;
 }
-.contact-card:hover { border-color: var(--border-hover); }
+.contact-card:hover {
+  border-color: var(--border-hover);
+}
 
 .contact-card-head {
   display: flex;
@@ -239,7 +278,11 @@
   justify-content: space-between;
   gap: 10px;
 }
-.contact-card-head > div { display: flex; align-items: center; gap: 10px; }
+.contact-card-head > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
 .contact-icon {
   width: 28px;
@@ -276,7 +319,9 @@
   color: var(--accent-blue);
 }
 
-.profile-danger-form { margin-top: -2px; }
+.profile-danger-form {
+  margin-top: -2px;
+}
 
 .profile-captcha-row {
   display: grid;
@@ -284,9 +329,16 @@
   gap: 8px;
   align-items: stretch;
 }
-.profile-captcha-row input:not([type="hidden"]) { min-width: 160px; }
-.profile-captcha-row .captcha-box { min-height: 42px; }
-.profile-captcha-row .captcha-box img { display: block; max-height: 42px; }
+.profile-captcha-row input:not([type="hidden"]) {
+  min-width: 160px;
+}
+.profile-captcha-row .captcha-box {
+  min-height: 42px;
+}
+.profile-captcha-row .captcha-box img {
+  display: block;
+  max-height: 42px;
+}
 
 .password-grid {
   display: grid;
@@ -295,22 +347,53 @@
 }
 
 @media (max-width: 1120px) {
-  .profile-overview { grid-template-columns: repeat(3, 1fr); }
-  .settings-layout, .profile-hero-card { grid-template-columns: 1fr; }
-  .settings-rail { position: static; }
+  .profile-overview {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .settings-layout,
+  .profile-hero-card {
+    grid-template-columns: 1fr;
+  }
+  .settings-rail {
+    position: static;
+  }
 }
 
 @media (max-width: 900px) {
-  .contact-grid, .password-grid { grid-template-columns: 1fr; }
+  .contact-grid,
+  .password-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
-  .profile-hero-card, .settings-section, .settings-rail { padding: 18px; }
-  .profile-identity { display: grid; }
-  .profile-avatar { width: 56px; height: 56px; font-size: 22px; }
-  .profile-overview { grid-template-columns: 1fr; }
-  .profile-inline-row, .profile-captcha-row { grid-template-columns: 1fr; }
-  .settings-form-actions, .settings-form-actions .submit-btn,
-  .profile-inline-row .btn-soft, .profile-captcha-row .btn-soft { width: 100%; }
-  .settings-form-actions .submit-btn { min-width: 0; }
+  .profile-hero-card,
+  .settings-section,
+  .settings-rail {
+    padding: 18px;
+  }
+  .profile-identity {
+    display: grid;
+  }
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+  }
+  .profile-overview {
+    grid-template-columns: 1fr;
+  }
+  .profile-inline-row,
+  .profile-captcha-row {
+    grid-template-columns: 1fr;
+  }
+  .settings-form-actions,
+  .settings-form-actions .submit-btn,
+  .profile-inline-row .btn-soft,
+  .profile-captcha-row .btn-soft {
+    width: 100%;
+  }
+  .settings-form-actions .submit-btn {
+    min-width: 0;
+  }
 }

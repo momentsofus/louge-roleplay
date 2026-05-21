@@ -23,10 +23,7 @@
 const mysql = require('mysql2/promise');
 const config = require('../src/config');
 
-const {
-  getDatabaseNameFromUrl,
-  quoteIdentifier,
-} = require('./init-db/utils');
+const { getDatabaseNameFromUrl, quoteIdentifier } = require('./init-db/utils');
 const { createSchemaHelpers } = require('./init-db/helpers');
 const { backfillUserPublicIds, migratePresetModelsFromPlans } = require('./init-db/migrations');
 const { ensureCharacterSchema, ensureChatSchema } = require('./init-db/character-chat-schema');
@@ -57,7 +54,7 @@ async function main() {
   // 1. 用管理员连接创建 DATABASE_URL 指向的数据库（若不存在）
   const adminConnection = await mysql.createConnection(config.databaseAdminUrl);
   await adminConnection.query(
-    `CREATE DATABASE IF NOT EXISTS ${quoteIdentifier(databaseName)} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+    `CREATE DATABASE IF NOT EXISTS ${quoteIdentifier(databaseName)} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
   );
   await adminConnection.end();
   console.log(`[init-db] 数据库 ${databaseName} 已就绪`);
@@ -68,8 +65,16 @@ async function main() {
   // ── 辅助函数：幂等添加列 / 索引 ─────────────────────────────────────────────
   const { ensureColumn, ensureIndex, ensureUniqueIndex } = createSchemaHelpers(connection);
 
-  await ensureUsersAndPlans(connection, { ensureColumn, ensureIndex, ensureUniqueIndex }, backfillUserPublicIds);
-  await ensureMessagingAndProviderSchema(connection, { ensureColumn, ensureIndex, ensureUniqueIndex });
+  await ensureUsersAndPlans(
+    connection,
+    { ensureColumn, ensureIndex, ensureUniqueIndex },
+    backfillUserPublicIds
+  );
+  await ensureMessagingAndProviderSchema(connection, {
+    ensureColumn,
+    ensureIndex,
+    ensureUniqueIndex,
+  });
   await ensureCharacterSchema(connection, { ensureColumn, ensureIndex, ensureUniqueIndex });
   await ensureChatSchema(connection, { ensureColumn, ensureIndex, ensureUniqueIndex });
   await seedDefaults(connection, config, migratePresetModelsFromPlans);

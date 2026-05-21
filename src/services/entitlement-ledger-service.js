@@ -6,16 +6,15 @@
 'use strict';
 
 const { query, withTransaction } = require('../lib/db');
-const {
-  nowSql,
-  jsonStringify,
-  safeJson,
-} = require('./entitlements/utils');
+const { nowSql, safeJson } = require('./entitlements/utils');
 const { insertLedger, createAccount, createPlanInstance } = require('./entitlements/accounts');
 const { createGrantService } = require('./entitlements/grants');
 const { createConsumptionService } = require('./entitlements/consumption');
-const { createEffectiveEntitlementService, getSubscriptionModelConfig, buildPlanModelOptions } = require('./entitlements/effective-snapshot');
-
+const {
+  createEffectiveEntitlementService,
+  getSubscriptionModelConfig,
+  buildPlanModelOptions,
+} = require('./entitlements/effective-snapshot');
 
 async function listActivePlanInstances(userId) {
   const rows = await query(
@@ -36,7 +35,7 @@ async function listActivePlanInstances(userId) {
        AND (upi.ends_at IS NULL OR upi.ends_at > ${nowSql()})
        AND (p.id IS NULL OR p.status = 'active')
      ORDER BY CASE upi.instance_type WHEN 'base' THEN 0 ELSE 1 END, upi.ends_at IS NULL ASC, upi.ends_at ASC, upi.id ASC`,
-    [userId],
+    [userId]
   );
   return rows.map((row) => ({ ...row, metadata: safeJson(row.metadata_json, {}) }));
 }
@@ -55,17 +54,24 @@ async function listActiveAccounts(userId, accountType = null) {
        AND (starts_at IS NULL OR starts_at <= ${nowSql()})
        AND (ends_at IS NULL OR ends_at > ${nowSql()})
      ORDER BY ends_at IS NULL ASC, ends_at ASC, priority DESC, id ASC`,
-    params,
+    params
   );
   return rows.map((row) => ({ ...row, metadata: safeJson(row.metadata_json, {}) }));
 }
 
-const { consumeEntitlementsForUsage } = createConsumptionService({ listActiveAccounts, insertLedger });
-const { grantPlanToUser, grantCustomEntitlementToUser } = createGrantService({ createAccount, createPlanInstance });
-
+const { consumeEntitlementsForUsage } = createConsumptionService({
+  listActiveAccounts,
+  insertLedger,
+});
+const { grantPlanToUser, grantCustomEntitlementToUser } = createGrantService({
+  createAccount,
+  createPlanInstance,
+});
 
 async function ensureEntitlementsForUser(userId) {
-  const existing = await query('SELECT id FROM user_plan_instances WHERE user_id = ? LIMIT 1', [userId]);
+  const existing = await query('SELECT id FROM user_plan_instances WHERE user_id = ? LIMIT 1', [
+    userId,
+  ]);
   if (existing.length) return;
   const rows = await query(
     `SELECT us.*, p.request_quota, p.token_quota, p.quota_period, p.name AS plan_name
@@ -73,7 +79,7 @@ async function ensureEntitlementsForUser(userId) {
      JOIN plans p ON p.id = us.plan_id
      WHERE us.user_id = ? AND us.status = 'active'
      ORDER BY us.id DESC`,
-    [userId],
+    [userId]
   );
   for (const row of rows) {
     await grantPlanToUser(userId, row.plan_id, {
@@ -93,7 +99,11 @@ const {
   getEffectiveSubscriptionForUser,
   getEntitlementQuotaSnapshot,
   assertEntitlementQuotaAvailable,
-} = createEffectiveEntitlementService({ ensureEntitlementsForUser, listActivePlanInstances, listActiveAccounts });
+} = createEffectiveEntitlementService({
+  ensureEntitlementsForUser,
+  listActivePlanInstances,
+  listActiveAccounts,
+});
 
 async function listUserEntitlementDetails(userId) {
   await ensureEntitlementsForUser(userId);
@@ -104,20 +114,34 @@ async function listUserEntitlementDetails(userId) {
        LEFT JOIN plans p ON p.id = upi.plan_id
        WHERE upi.user_id = ?
        ORDER BY upi.status = 'active' DESC, upi.id DESC`,
-      [userId],
+      [userId]
     ),
-    query('SELECT * FROM entitlement_accounts WHERE user_id = ? ORDER BY status = \'active\' DESC, ends_at IS NULL ASC, ends_at ASC, id DESC', [userId]),
-    query('SELECT * FROM entitlement_ledger WHERE user_id = ? ORDER BY id DESC LIMIT 100', [userId]),
+    query(
+      "SELECT * FROM entitlement_accounts WHERE user_id = ? ORDER BY status = 'active' DESC, ends_at IS NULL ASC, ends_at ASC, id DESC",
+      [userId]
+    ),
+    query('SELECT * FROM entitlement_ledger WHERE user_id = ? ORDER BY id DESC LIMIT 100', [
+      userId,
+    ]),
   ]);
   return { instances, accounts, ledger };
 }
 
 async function cancelPlanInstance(userId, instanceId, operatorAdminId = null) {
   await withTransaction(async (conn) => {
-    await conn.execute(`UPDATE user_plan_instances SET status = 'cancelled', ends_at = COALESCE(ends_at, ${nowSql()}), updated_at = ${nowSql()} WHERE user_id = ? AND id = ?`, [userId, instanceId]);
-    const [accounts] = await conn.execute('SELECT * FROM entitlement_accounts WHERE user_id = ? AND plan_instance_id = ? AND status = \'active\'', [userId, instanceId]);
+    await conn.execute(
+      `UPDATE user_plan_instances SET status = 'cancelled', ends_at = COALESCE(ends_at, ${nowSql()}), updated_at = ${nowSql()} WHERE user_id = ? AND id = ?`,
+      [userId, instanceId]
+    );
+    const [accounts] = await conn.execute(
+      "SELECT * FROM entitlement_accounts WHERE user_id = ? AND plan_instance_id = ? AND status = 'active'",
+      [userId, instanceId]
+    );
     for (const account of accounts) {
-      await conn.execute(`UPDATE entitlement_accounts SET status = 'cancelled', remaining_amount = 0, updated_at = ${nowSql()} WHERE id = ?`, [account.id]);
+      await conn.execute(
+        `UPDATE entitlement_accounts SET status = 'cancelled', remaining_amount = 0, updated_at = ${nowSql()} WHERE id = ?`,
+        [account.id]
+      );
       await insertLedger(conn, {
         userId,
         accountId: account.id,

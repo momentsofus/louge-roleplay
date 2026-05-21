@@ -19,7 +19,42 @@
     { value: '「', family: 'corner', role: 'open' },
     { value: '」', family: 'corner', role: 'close' },
   ];
-  const ALLOWED_TAGS = new Set(['p', 'br', 'pre', 'code', 'strong', 'em', 'b', 'i', 'u', 's', 'blockquote', 'ul', 'ol', 'li', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'details', 'summary', 'style', 'a', 'img']);
+  const ALLOWED_TAGS = new Set([
+    'p',
+    'br',
+    'pre',
+    'code',
+    'strong',
+    'em',
+    'b',
+    'i',
+    'u',
+    's',
+    'blockquote',
+    'ul',
+    'ol',
+    'li',
+    'hr',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+    'div',
+    'span',
+    'details',
+    'summary',
+    'style',
+    'a',
+    'img',
+  ]);
 
   /**
    * 净化模型输出中的 style 标签内容，并把普通选择器限定在当前消息 scope 内。
@@ -36,14 +71,19 @@
       .replace(/expression\s*\([^)]*\)/gi, '')
       .replace(/behavior\s*:[^;}]+[;}]?/gi, '')
       .replace(/-moz-binding\s*:[^;}]+[;}]?/gi, '')
-      .replace(/url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi, 'url(#)');
+      .replace(
+        /url\s*\(\s*(['"]?)\s*(javascript:|data:text\/html|data:application\/javascript)[^)]+\)/gi,
+        'url(#)'
+      );
 
-    return cleaned.replace(/(^|})\s*([^@}{][^{]*){/g, (full, prefix, selectorGroup) => {
+    return cleaned.replace(/(^|})\s*([^@}{][^{]*){/g, (_full, prefix, selectorGroup) => {
       const scopedSelectors = selectorGroup
         .split(',')
         .map((selector) => selector.trim())
         .filter(Boolean)
-        .map((selector) => (/^(html|body|:root)$/i.test(selector) ? scopeSelector : `${scopeSelector} ${selector}`))
+        .map((selector) =>
+          /^(html|body|:root)$/i.test(selector) ? scopeSelector : `${scopeSelector} ${selector}`
+        )
         .join(', ');
       return `${prefix} ${scopedSelectors} {`;
     });
@@ -129,12 +169,20 @@
       TD: 'bubble-table-cell',
       HR: 'bubble-divider',
     };
-    root.querySelectorAll(Object.keys(classMap).map((tag) => tag.toLowerCase()).join(',')).forEach((node) => {
-      String(classMap[node.tagName] || '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .forEach((className) => node.classList.add(className));
-    });
+    root
+      .querySelectorAll(
+        Object.keys(classMap)
+          .map((tag) => tag.toLowerCase())
+          .join(',')
+      )
+      .forEach((node) => {
+        String(classMap[node.tagName] || '')
+          .split(/\s+/)
+          .filter(Boolean)
+          .forEach((className) => {
+            node.classList.add(className);
+          });
+      });
   }
 
   /**
@@ -149,20 +197,30 @@
       acceptNode(node) {
         const parent = node.parentElement;
         if (!parent || parent.closest('pre, code, style, a')) return NodeFilter.FILTER_REJECT;
-        return placeholderRe.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        return placeholderRe.test(node.nodeValue || '')
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT;
       },
     });
     const textNodes = [];
     while (walker.nextNode()) textNodes.push(walker.currentNode);
 
     textNodes.forEach((node) => {
-      const nextText = String(node.nodeValue || '').replace(placeholderRe, '').replace(/\n{3,}/g, '\n\n').trim();
+      const nextText = String(node.nodeValue || '')
+        .replace(placeholderRe, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
       if (nextText) {
         node.nodeValue = nextText;
       } else {
         const parent = node.parentElement;
         node.remove();
-        if (parent && parent.matches('p') && !parent.textContent.trim() && !parent.querySelector('img, br, code, a')) parent.remove();
+        if (
+          parent?.matches('p') &&
+          !parent.textContent.trim() &&
+          !parent.querySelector('img, br, code, a')
+        )
+          parent.remove();
       }
     });
   }
@@ -177,8 +235,11 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        if (!parent || parent.closest('pre, code, style, a, .bubble-quote')) return NodeFilter.FILTER_REJECT;
-        return collectQuoteMatches(node.nodeValue || '').length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        if (!parent || parent.closest('pre, code, style, a, .bubble-quote'))
+          return NodeFilter.FILTER_REJECT;
+        return collectQuoteMatches(node.nodeValue || '').length
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT;
       },
     });
     const textNodes = [];
@@ -192,14 +253,16 @@
       const fragment = document.createDocumentFragment();
       let lastIndex = 0;
       matches.forEach((match) => {
-        if (match.index > lastIndex) fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        if (match.index > lastIndex)
+          fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
         const span = document.createElement('span');
         span.className = 'bubble-quote';
         span.textContent = match.text;
         fragment.appendChild(span);
         lastIndex = match.end;
       });
-      if (lastIndex < text.length) fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+      if (lastIndex < text.length)
+        fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
       node.replaceWith(fragment);
     });
   }
@@ -232,7 +295,11 @@
       Array.from(node.attributes).forEach((attr) => {
         const name = attr.name.toLowerCase();
         const value = String(attr.value || '');
-        if (name.startsWith('on') || ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(value)) || name === 'style') {
+        if (
+          name.startsWith('on') ||
+          ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(value)) ||
+          name === 'style'
+        ) {
           node.removeAttribute(attr.name);
           return;
         }
@@ -265,4 +332,4 @@
   ns.applyChatRichSemanticClasses = applyChatRichSemanticClasses;
   ns.removeFoldPlaceholdersInNodeTree = removeFoldPlaceholdersInNodeTree;
   ns.highlightQuotesInNodeTree = highlightQuotesInNodeTree;
-}());
+})();
