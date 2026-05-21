@@ -58,7 +58,7 @@ const config = {
   openaiApiKey: readString('OPENAI_API_KEY', ''),
   openaiModel: readString('OPENAI_MODEL', ''),
   resendApiKey: readString('RESEND_API_KEY', ''),
-  resendFrom: readString('RESEND_FROM', '楼阁 <aicafe@xuejourney.xin>'),
+  resendFrom: readString('RESEND_FROM', '楼阁 <aicafe@momentsofus.cn>'),
   aliyunPhoneAuthEnabled: readBool('ALIYUN_PHONE_AUTH_ENABLED', false),
   aliyunPhoneAuthAppId: readString('ALIYUN_PHONE_AUTH_APP_ID', ''),
   aliyunPhoneAuthAppKey: readString('ALIYUN_PHONE_AUTH_APP_KEY', ''),

@@ -23,7 +23,7 @@ function registerAuthVerificationRoutes(app, ctx) {
     isDomesticPhone,
   } = ctx;
 
-  app.post('/api/send-email-code', verificationCodeRateLimit, async (req, res, next) => {
+  const handleSendEmailCode = async (req, res, next) => {
     const refreshAndRespond = async (status, payload) => {
       const nextCaptcha = await createCaptcha();
       const data = {
@@ -51,7 +51,8 @@ function registerAuthVerificationRoutes(app, ctx) {
         .trim()
         .toLowerCase();
       const countryType = String(req.body.countryType || 'international').trim();
-      const purpose = String(req.body.purpose || 'register').trim();
+      const requestedPurpose = String(req.body.purpose || 'register').trim();
+      const purpose = requestedPurpose === 'profile-email' ? 'profile-email' : 'register';
       const currentUserId = req.session?.user?.id ? Number(req.session.user.id) : null;
       const captchaId = String(req.body.captchaId || '').trim();
       const captchaText = String(req.body.captchaText || '').trim();
@@ -97,9 +98,9 @@ function registerAuthVerificationRoutes(app, ctx) {
         return next(error);
       }
     }
-  });
+  };
 
-  app.post('/api/send-phone-code', verificationCodeRateLimit, async (req, res, next) => {
+  const handleSendPhoneCode = async (req, res, next) => {
     const refreshAndRespond = async (status, payload) => {
       const nextCaptcha = await createCaptcha();
       const data = {
@@ -124,7 +125,8 @@ function registerAuthVerificationRoutes(app, ctx) {
         return refreshAndRespond(429, { message: '验证码请求太频繁，请稍后再试。' });
       }
       const phone = String(req.body.phone || '').trim();
-      const purpose = String(req.body.purpose || 'register').trim();
+      const requestedPurpose = String(req.body.purpose || 'register').trim();
+      const purpose = requestedPurpose === 'profile-phone' ? 'profile-phone' : 'register';
       const currentUserId = req.session?.user?.id ? Number(req.session.user.id) : null;
       const captchaId = String(req.body.captchaId || '').trim();
       const captchaText = String(req.body.captchaText || '').trim();
@@ -174,7 +176,10 @@ function registerAuthVerificationRoutes(app, ctx) {
         return next(error);
       }
     }
-  });
+  };
+
+  app.post('/api/send-email-code', verificationCodeRateLimit, handleSendEmailCode);
+  app.post('/api/send-phone-code', verificationCodeRateLimit, handleSendPhoneCode);
 }
 
 module.exports = { registerAuthVerificationRoutes };

@@ -10,3 +10,7 @@ data/
 public/uploads/characters/*
 !public/uploads/characters/.gitkeep
 backups/
+*.service
+*.timer
+*.socket
+*.path
