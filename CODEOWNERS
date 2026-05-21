@@ -1,11 +1,11 @@
 # Default ownership for all project files.
-* @XueJourney
+* @XueJourney @maintainer-momentsofus
 
 # Risk-sensitive areas should always get owner attention.
-/.github/ @XueJourney
-/scripts/ci/ @XueJourney
-/src/db/ @XueJourney
-/src/middleware/ @XueJourney
-/src/routes/ @XueJourney
-/public/styles/ @XueJourney
-/public/js/ @XueJourney
+/.github/ @XueJourney @maintainer-momentsofus
+/scripts/ci/ @XueJourney @maintainer-momentsofus
+/src/db/ @XueJourney @maintainer-momentsofus
+/src/middleware/ @XueJourney @maintainer-momentsofus
+/src/routes/ @XueJourney @maintainer-momentsofus
+/public/styles/ @XueJourney @maintainer-momentsofus
+/public/js/ @XueJourney @maintainer-momentsofus
