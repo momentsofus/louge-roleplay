@@ -56,7 +56,13 @@
     "format:check": "biome format .",
     "review:check": "biome lint .",
     "review:ci": "npm run review:check && npm run build && npm run i18n:check && npm run smoke:test",
-    "review:fix": "biome check --write ."
+    "review:fix": "biome check --write .",
+    "frontend:dev": "npm --prefix src/frontend/next run dev",
+    "frontend:build": "npm --prefix src/frontend/next run build",
+    "frontend:start": "npm --prefix src/frontend/next run start",
+    "dev:split": "NEXT_PUBLIC_API_BASE=http://127.0.0.1:3217 npm --prefix src/frontend/next run dev",
+    "build:next": "npm --prefix src/frontend/next run build",
+    "build:all": "npm run build && npm run build:next"
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",
