@@ -66,10 +66,13 @@ export async function proxyToLegacyBackend(request: Request, path: string): Prom
         upstreamResponse.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
         upstreamResponse.on('end', () => {
           const responseBody = request.method.toUpperCase() === 'HEAD' ? null : Buffer.concat(chunks);
+          const headers = copyResponseHeaders(upstreamResponse.headers);
+          headers.delete('content-security-policy');
+          headers.delete('content-security-policy-report-only');
           resolve(new Response(responseBody, {
             status: upstreamResponse.statusCode || 502,
             statusText: upstreamResponse.statusMessage,
-            headers: copyResponseHeaders(upstreamResponse.headers)
+            headers
           }));
         });
       }
