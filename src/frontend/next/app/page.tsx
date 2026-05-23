@@ -1,14 +1,10 @@
-import { StatusPill } from '@/components/StatusPill';
-import { fetchHealthz } from '@/lib/api';
-
-const features = [
-  ['角色空间', '创建、导入和管理 AI 角色，持续维护设定、标签、公开状态与角色资料。'],
-  ['持续对话', '围绕角色展开长期会话，支持分支、重写、编辑、重新生成和上下文管理。'],
-  ['流式体验', '聊天页保留流式渲染目标，后端由 Fastify 提供 NDJSON streaming。']
+const highlights = [
+  ['写下你的角色', '从姓名、外貌、性格到关系设定，把脑海里的人物安放进一座只属于你的楼阁。'],
+  ['延续每段故事', '对话不会停在一次问答里。你可以回到旧场景，继续推进关系、剧情和选择。'],
+  ['分享心动设定', '公开喜欢的角色，让更多人遇见他们；也可以收藏别人创造的灵感。']
 ];
 
-export default async function HomePage() {
-  const health = await fetchHealthz();
+export default function HomePage() {
   return (
     <main className="page-shell">
       <nav className="topbar">
@@ -25,34 +21,31 @@ export default async function HomePage() {
 
       <section className="hero">
         <div className="hero__content">
-          <StatusPill health={health} />
-          <p className="eyebrow">Louge · Next.js Frontend</p>
-          <h1>进入一个可持续生长的 AI 角色对话空间。</h1>
+          <p className="eyebrow">沉浸式 AI 角色对话空间</p>
+          <h1>把想象中的人，留在一座会回应你的楼阁里。</h1>
           <p className="hero__lead">
-            楼阁正在迁移为 Next.js 前端与 Fastify API 后端的独立架构。页面体验由 Next.js 承载，账户、角色、聊天、上传和流式接口继续由 Fastify 提供。
+            创建角色、编织关系、延续故事。无论是温柔陪伴、剧情扮演，还是一个只想慢慢展开的世界，都可以从这里开始。
           </p>
           <div className="hero__actions">
-            <a className="button" href="/characters/public">浏览公开角色</a>
-            <a className="button button--ghost" href="/login">进入账号</a>
+            <a className="button" href="/characters/public">看看大家的角色</a>
+            <a className="button button--ghost" href="/characters/new">创建我的角色</a>
           </div>
         </div>
-        <div className="hero__panel" aria-label="架构预览">
-          <div className="panel-card">
-            <span>Frontend</span>
-            <strong>Next.js :3218</strong>
-            <p>页面、路由、React 组件、交互体验</p>
+        <div className="hero__panel" aria-label="楼阁预览">
+          <div className="quote-card">
+            <span>今日灵感</span>
+            <p>“门后亮着一盏灯。你推开它，故事就醒了。”</p>
           </div>
           <div className="panel-line" />
-          <div className="panel-card panel-card--accent">
-            <span>Backend</span>
-            <strong>Fastify :3217</strong>
-            <p>API、Session、Redis、MySQL、NDJSON 流式聊天</p>
+          <div className="quote-card quote-card--accent">
+            <span>适合在这里</span>
+            <p>写角色、聊剧情、收藏设定，也给某个虚构的人留一段漫长的相遇。</p>
           </div>
         </div>
       </section>
 
       <section className="feature-grid">
-        {features.map(([title, text]) => (
+        {highlights.map(([title, text]) => (
           <article className="feature-card" key={title}>
             <h2>{title}</h2>
             <p>{text}</p>
