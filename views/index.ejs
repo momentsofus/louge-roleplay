@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0a07" />
+  <title>楼阁 · Louge Roleplay</title>
+  <link rel="stylesheet" href="/css/app.css?v=<%= version %>" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="brand-corner">
+      <div class="brand-mark">楼</div>
+      <div>
+        <div class="brand-name">楼<em>阁</em></div>
+        <div class="brand-subtle">LOUGE · 0.4</div>
+      </div>
+    </div>
+    <%- include('partials/topbar') %>
+    <%- include('partials/sidebar') %>
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">DASHBOARD · 控制台</div>
+          <h1 class="page-title">晚上好，墨客</h1>
+          <p class="page-sub">今日有 3 个未读对话，2 个角色已生成新的记忆碎片。</p>
+        </div>
+        <div class="flex gap-sm">
+          <button class="btn btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>导入角色</button>
+          <button class="btn btn-brand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14"/></svg>创建角色</button>
+        </div>
+      </div>
+      <%- include('partials/stats') %>
+      <section class="section-head"><h2 class="section-title">继续上次的故事</h2><a class="btn btn-text">查看全部 →</a></section>
+      <%- include('partials/hero') %>
+      <section class="section-head"><h2 class="section-title">我的角色</h2><div class="section-actions"><button class="btn btn-ghost btn-sm">全部</button><button class="btn btn-soft btn-sm">最近</button><button class="btn btn-ghost btn-sm">收藏</button></div></section>
+      <%- include('partials/characters') %>
+      <section class="section-head"><h2 class="section-title">沉浸式对话</h2><span class="pill pill--sm">组件预览</span></section>
+      <%- include('partials/chat') %>
+    </main>
+  </div>
+  <script>window.__LOUGE__ = <%- JSON.stringify({ streamReply, version }) %>;</script>
+  <script type="module" src="/js/app.js?v=<%= version %>"></script>
+</body>
+</html>

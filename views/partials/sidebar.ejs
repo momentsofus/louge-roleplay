@@ -1,0 +1,14 @@
+<aside class="sidebar">
+  <% navGroups.forEach(group => { %>
+    <div class="nav-group">
+      <div class="nav-group__title"><%= group.title %></div>
+      <% group.items.forEach(item => { %>
+        <a href="<%= item.path %>" class="nav-link <%= item.id === activeNav ? 'active' : '' %>">
+          <span class="nav-icon"><%- icons[item.icon] %></span>
+          <span><%= item.label %></span>
+          <% if (item.badge) { %><span class="nav-badge"><%= item.badge %></span><% } %>
+        </a>
+      <% }) %>
+    </div>
+  <% }) %>
+</aside>

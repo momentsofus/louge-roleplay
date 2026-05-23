@@ -1,0 +1,8 @@
+<nav class="mobile-tabbar">
+  <% navGroups[0].items.slice(0,5).forEach(item => { %>
+    <a href="<%= item.path %>" class="mobile-tab <%= item.id === activeNav ? 'active' : '' %>">
+      <span><%- icons[item.icon] %></span>
+      <em><%= item.label.replace('我的', '') %></em>
+    </a>
+  <% }) %>
+</nav>

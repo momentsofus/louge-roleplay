@@ -1,9 +1,0 @@
-<!-- @file src/views/admin-providers.ejs
-     @description LLM Provider 管理页面模板。调用说明：GET /admin/providers 渲染，POST /admin/providers/* 写入配置。
--->
-<div class="admin-shell">
-  <%- include('partials/admin-providers/section-1') %>
-  <%- include('partials/admin-providers/section-2') %>
-</div>
-
-<script nonce="<%= cspNonce || '' %>" src="<%= assetUrl('/public/js/generated/admin.bundle.js') %>"></script>

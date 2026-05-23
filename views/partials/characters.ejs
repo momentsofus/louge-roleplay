@@ -1,0 +1,13 @@
+<div class="character-grid">
+  <% characters.forEach(character => { %>
+    <div class="character-card">
+      <div class="character-card__cover" style="background: <%= character.cover %>;"><div class="character-card__badge"><span class="pill pill--sm pill--brand"><%= character.tag %></span></div><div class="avatar avatar--lg <%= character.avatarTone %> character-card__avatar"><%= character.avatar %></div></div>
+      <div class="character-card__body">
+        <div class="character-card__name"><%= character.name %> <span class="pill pill--sm pill--level-raw">RAW</span></div>
+        <p class="character-card__desc"><%= character.desc %></p>
+        <div class="character-card__tags"><% character.tags.forEach(tag => { %><span class="tag-chip"><%= tag %></span><% }) %></div>
+        <div class="character-card__footer"><div class="character-card__stats"><span class="meta-chip"><%= character.statA %></span><span class="meta-chip"><%= character.statB %></span></div><span><%= character.time %></span></div>
+      </div>
+    </div>
+  <% }) %>
+</div>

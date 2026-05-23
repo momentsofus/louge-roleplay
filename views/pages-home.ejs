@@ -1,0 +1,17 @@
+<div class="page-head">
+  <div><div class="page-kicker">DASHBOARD · 控制台</div><h1 class="page-title">晚上好，墨客</h1><p class="page-sub">今日有 3 个未读对话，2 个角色已生成新的记忆碎片。</p></div>
+  <div class="flex gap-sm page-actions"><a href="/characters" class="btn btn-ghost">导入角色</a><a href="/characters" class="btn btn-brand">创建角色</a></div>
+</div>
+<%- include('partials/stats') %>
+<div class="dashboard-grid">
+  <section class="dashboard-main">
+    <section class="section-head"><h2 class="section-title">继续上次的故事</h2><a href="/chat" class="btn btn-text">进入对话 →</a></section>
+    <%- include('partials/hero') %>
+    <section class="section-head"><h2 class="section-title">我的角色</h2><div class="section-actions"><a href="/characters" class="btn btn-soft btn-sm">全部</a><button class="btn btn-ghost btn-sm">最近</button><button class="btn btn-ghost btn-sm">收藏</button></div></section>
+    <%- include('partials/characters', { characters: characters.slice(0,4) }) %>
+  </section>
+  <aside class="dashboard-side">
+    <section class="card"><div class="card-header"><div><div class="card-title">站内提醒</div><div class="card-subtitle">与你相关的新动态</div></div></div><% notices.forEach(n => { %><div class="notice notice--<%= n.type %> mt-md"><div><div class="notice__title"><%= n.title %></div><div class="notice__body"><%= n.body %></div></div></div><% }) %></section>
+    <section class="card mt-md"><div class="card-header"><div><div class="card-title">待处理来信</div><div class="card-subtitle">最近需要查看的事项</div></div><a href="/tickets" class="btn btn-ghost btn-sm">查看</a></div><div class="meta-list"><% tickets.forEach(t => { %><div class="meta-row"><span class="meta-row__label"><%= t.id %> · <%= t.title %></span><span class="meta-row__value"><%= t.status %></span></div><% }) %></div></section>
+  </aside>
+</div>

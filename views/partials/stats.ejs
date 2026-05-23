@@ -1,0 +1,10 @@
+<div class="stat-grid">
+  <% stats.forEach(stat => { %>
+    <div class="stat-card">
+      <div class="stat-card__icon"><%- icons[stat.icon] %></div>
+      <div class="stat-card__label"><%= stat.label %></div>
+      <div class="stat-card__value"><%= stat.value %></div>
+      <div class="stat-card__delta <%= stat.tone === 'success' ? 'up' : '' %>"><%= stat.delta %></div>
+    </div>
+  <% }) %>
+</div>

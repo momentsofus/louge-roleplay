@@ -1,0 +1,22 @@
+<div class="card-hero">
+  <div class="flex gap-lg" style="align-items: center;">
+    <div class="avatar avatar--hero g-rose">凌</div>
+    <div style="flex: 1;">
+      <div class="flex gap-sm" style="align-items: center; margin-bottom: 8px;">
+        <span class="pill pill--brand"><span class="dot pulse"></span><%= hero.badges[0] %></span>
+        <span class="pill pill--sm"><%= hero.badges[1] %></span>
+        <span class="pill pill--sm pill--level-raw"><%= hero.badges[2] %></span>
+      </div>
+      <h2 style="font-family: var(--font-serif); font-size: 26px; font-weight: 600; margin-bottom: 6px;"><%= hero.title %></h2>
+      <p style="color: var(--text-secondary); margin-bottom: 12px;"><%= hero.desc %></p>
+      <div class="flex gap-md text-xs text-muted" style="margin-bottom: 16px;">
+        <% hero.meta.forEach(item => { %><span class="meta-chip"><%= item %></span><% }) %>
+      </div>
+      <div class="flex gap-sm">
+        <button class="btn btn-brand">继续对话</button>
+        <button class="btn btn-secondary">查看记忆</button>
+        <button class="btn btn-ghost">分支管理</button>
+      </div>
+    </div>
+  </div>
+</div>

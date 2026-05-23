@@ -1,0 +1,49 @@
+<div style="border: 1px solid var(--border-base); border-radius: var(--r-lg); overflow: hidden; background: var(--bg-base);">
+  <div class="chat-shell" style="margin: 0; height: 720px;">
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar__head">
+        <div class="flex gap-sm" style="margin-bottom: 12px;"><button class="btn btn-soft btn-sm btn-block"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14"/></svg>新建对话</button></div>
+        <div class="input-prefix"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" placeholder="搜索对话…" style="height: 32px; font-size: 12px;"></div>
+      </div>
+      <div class="chat-sidebar__body">
+        <% conversations.forEach(conversation => { %>
+          <div class="session-item <%= conversation.active ? 'active' : '' %>"><div class="avatar avatar--sm g-rose">凌</div><div class="session-item__info"><div class="session-item__name"><%= conversation.name %></div><div class="session-item__preview"><%= conversation.preview %></div></div><div class="session-item__time"><%= conversation.time %></div></div>
+        <% }) %>
+      </div>
+    </aside>
+    <div class="chat-main">
+      <div class="chat-head">
+        <div class="avatar g-rose">凌</div>
+        <div class="chat-head__info">
+          <div class="chat-head__name">凌霄 <span class="pill pill--sm pill--level-raw">RAW</span></div>
+          <div class="chat-head__status"><span class="pill pill--sm pill--success" style="border: none; background: transparent; padding: 0;"><span class="dot pulse"></span>记忆同步中</span> · 第 12 卷 · 284 条消息</div>
+        </div>
+        <div class="chat-head__actions"><button class="btn-icon" title="分支"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="3" r="3"/><circle cx="6" cy="21" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 6v12M6 6h9"/></svg></button><button class="btn-icon" title="更多"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></div>
+      </div>
+      <div class="chat-transcript" id="chatTranscript">
+        <div class="chat-day-divider"><span>今天</span></div>
+        <% chatMessages.forEach(message => { %>
+          <div class="bubble-row <%= message.role === 'me' ? 'user' : 'other' %>">
+            <div class="avatar <%= message.role === 'me' ? 'g-amber' : 'g-rose' %>"><%= message.role === 'me' ? '你' : '凌' %></div>
+            <div style="flex: 1; min-width: 0; position: relative;">
+              <div class="bubble-meta"><span class="bubble-meta__name"><%= message.name %></span><span><%= message.role === 'me' ? '你刚刚发送' : '正在回应' %></span></div>
+              <div class="bubble <%= message.role === 'me' ? 'bubble-user' : 'bubble-character' %>"><div class="bubble-content"><%= message.text %></div></div>
+            </div>
+          </div>
+        <% }) %>
+        <div class="bubble-row other" id="streamRow"><div class="avatar g-rose">凌</div><div style="flex: 1; min-width: 0; position: relative;"><div class="bubble-meta"><span class="bubble-meta__name">凌霄</span><span>正在回应</span></div><div class="bubble bubble-character"><div class="bubble-content" id="streamText"></div><div class="typing" id="typing"><span></span><span></span><span></span></div></div></div></div>
+      </div>
+      <div class="composer">
+        <div class="composer__toolbar"><span class="composer__chip active">流式渲染</span><span class="composer__chip">长文</span><span class="composer__chip">分支</span></div>
+        <div class="composer__shell"><textarea class="composer__textarea" id="composerInput" placeholder="写下这一句，故事就会继续…"></textarea><button class="composer__send" id="sendBtn" aria-label="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 14-7-4 7 4 7z"/></svg></button></div>
+        <div class="composer__footer"><span>Shift + Enter 换行</span><span>回车发送</span></div>
+      </div>
+    </div>
+    <aside class="chat-aside">
+      <div class="aside-section"><div class="aside-section__head"><span>角色档案</span><span class="pill pill--sm pill--brand">在线</span></div><div class="persona-card"><div class="avatar avatar--xl g-rose" style="margin: 0 auto;">凌</div><div class="persona-card__name">凌霄</div><div class="persona-card__role">倦鸟归林</div><div class="persona-card__bio">他不太说漂亮话，却总把最软的一面留给你。</div></div></div>
+      <div class="aside-section"><div class="aside-section__head"><span>羁绊进度</span><span class="text-brand">87%</span></div><div class="affinity-bar"><div class="affinity-bar__fill" style="width: 87%"></div></div></div>
+      <div class="aside-section"><div class="aside-section__head"><span>状态</span></div><div class="meta-list"><% sidebarMeta.forEach(([label, value]) => { %><div class="meta-row"><span class="meta-row__label"><%= label %></span><span class="meta-row__value"><%= value %></span></div><% }) %></div></div>
+      <div class="aside-section"><div class="aside-section__head"><span>记忆片段</span></div><div class="meta-list"><% memoryItems.slice(0,4).forEach(item => { %><div class="meta-row"><span class="meta-row__label"><%= item.title %></span><span class="meta-row__value"><%= item.text %></span></div><% }) %></div></div>
+    </aside>
+  </div>
+</div>
