@@ -1,16 +1,16 @@
 /**
- * @file src/routes/web-routes.js
+ * @file src/backend/routes/web-routes.js
  * @description 站点路由注册：公开页、认证、角色、线性聊天、重写与编辑。
  */
 
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin } = require('../../middleware/auth');
 
 const {
   createCaptcha,
   refreshCaptcha,
   getCaptchaImage,
   verifyCaptcha,
-} = require('../services/captcha-service');
+} = require('../../services/captcha-service');
 const {
   createUser,
   findUserByUsername,
@@ -31,14 +31,14 @@ const {
   updateUserReplyLengthPreference,
   updateUserChatVisibleMessageCount,
   updateUserChatFontPreference,
-} = require('../services/user-service');
+} = require('../../services/user-service');
 const {
   listFontsForAdmin,
   listActiveFonts,
   createFont,
   updateFont,
   deleteFont,
-} = require('../services/font-service');
+} = require('../../services/font-service');
 const {
   createCharacter,
   updateCharacter,
@@ -49,13 +49,13 @@ const {
   getCharacterById,
   deleteCharacterSafely,
   ensureCharacterImageColumns,
-} = require('../services/character-service');
+} = require('../../services/character-service');
 const {
   toggleCharacterLike,
   addCharacterComment,
   listCharacterComments,
   markCharacterUsed,
-} = require('../services/character-social-service');
+} = require('../../services/character-social-service');
 const {
   listPlans,
   findPlanById,
@@ -69,13 +69,13 @@ const {
   grantCustomEntitlementToUser,
   listUserEntitlementDetails,
   cancelPlanInstance,
-} = require('../services/plan-service');
+} = require('../../services/plan-service');
 const {
   listUsersWithPlans,
   getAdminOverview,
   safelyDeleteUserById,
-} = require('../services/admin-service');
-const { listLogEntries } = require('../services/log-service');
+} = require('../../services/admin-service');
+const { listLogEntries } = require('../../services/log-service');
 const {
   DEFAULT_SUPPORT_QR_URL,
   listNotificationsForAdmin,
@@ -83,7 +83,7 @@ const {
   createNotification,
   updateNotification,
   deleteNotification,
-} = require('../services/notification-service');
+} = require('../../services/notification-service');
 const {
   createSiteMessage,
   listSiteMessagesForAdmin,
@@ -93,7 +93,7 @@ const {
   markSiteMessageRead,
   markAllSiteMessagesRead,
   getSiteMessageRealtimeSnapshot,
-} = require('../services/site-message-service');
+} = require('../../services/site-message-service');
 const {
   createSupportTicket,
   listSupportTicketsForUser,
@@ -108,7 +108,7 @@ const {
   getSupportTicketDetailForAdmin,
   adminUpdateSupportTicket,
   addAdminSupportTicketMessage,
-} = require('../services/support-ticket-service');
+} = require('../../services/support-ticket-service');
 const {
   deleteAdminCharacter,
   ensureCharactersStatusEnumSupportsBlocked,
@@ -116,8 +116,8 @@ const {
   getAdminCharacterById,
   listAdminCharacters,
   updateAdminCharacterStatus,
-} = require('../services/admin-character-service');
-const { listPublicTags, listAllTags } = require('../services/character-tag-service');
+} = require('../../services/admin-character-service');
+const { listPublicTags, listAllTags } = require('../../services/character-tag-service');
 const {
   uploadTavernCards,
   previewTavernImport,
@@ -128,7 +128,7 @@ const {
   buildConfirmItemsFromPreview,
   confirmTavernImport,
   listImportBatches,
-} = require('../services/tavern-card-import-service');
+} = require('../../services/tavern-card-import-service');
 const {
   getAdminConversationDetail,
   listAdminConversations,
@@ -136,20 +136,20 @@ const {
   permanentlyDeleteMessage,
   restoreConversation,
   restoreMessage,
-} = require('../services/admin-conversation-service');
+} = require('../../services/admin-conversation-service');
 const {
   listProviders,
   createProvider,
   updateProvider,
-} = require('../services/llm-provider-service');
+} = require('../../services/llm-provider-service');
 const {
   listPresetModels,
   createPresetModel,
   updatePresetModel,
   deletePresetModel,
-} = require('../services/preset-model-service');
-const { parsePlanModelsFromBody } = require('../services/model-form-service');
-const { validatePlanModelsAgainstProviders } = require('../services/plan-model-validation-service');
+} = require('../../services/preset-model-service');
+const { parsePlanModelsFromBody } = require('../../services/model-form-service');
+const { validatePlanModelsAgainstProviders } = require('../../services/plan-model-validation-service');
 const {
   listPromptBlocks,
   createPromptBlock,
@@ -160,7 +160,7 @@ const {
   normalizePromptItems,
   buildPromptPreview,
   applyRuntimeTemplate,
-} = require('../services/prompt-engineering-service');
+} = require('../../services/prompt-engineering-service');
 const {
   createConversation,
   updateConversationTitle,
@@ -184,39 +184,39 @@ const {
   deleteMessageSafely,
   deleteConversationSafely,
   invalidateConversationCache,
-} = require('../services/conversation-service');
-const { translate } = require('../i18n');
+} = require('../../services/conversation-service');
+const { translate } = require('../../i18n');
 const {
   DEFAULT_MODEL_KEY,
   normalizeModelKey,
   findPlanModel,
-} = require('../services/model-entitlement-service');
+} = require('../../services/model-entitlement-service');
 const {
   generateReplyViaGateway,
   optimizeUserInputViaGateway,
   getChatModelSelector,
   getLlmRuntimeQueueState,
-} = require('../services/llm-gateway-service');
+} = require('../../services/llm-gateway-service');
 const {
   issueEmailCode,
   issuePhoneCode,
   verifyEmailCode,
   verifyPhoneCode,
-} = require('../services/verification-service');
-const { hashPassword, verifyPassword } = require('../services/password-service');
-const { verifyDomesticPhoneIdentity } = require('../services/phone-auth-service');
-const { hitLimit } = require('../services/rate-limit-service');
+} = require('../../services/verification-service');
+const { hashPassword, verifyPassword } = require('../../services/password-service');
+const { verifyDomesticPhoneIdentity } = require('../../services/phone-auth-service');
+const { hitLimit } = require('../../services/rate-limit-service');
 const {
   uploadCharacterImages,
   getUploadedCharacterImagePaths,
   cleanupUploadedCharacterFiles,
   deleteStoredImageIfOwned,
-} = require('../services/upload-service');
-const logger = require('../lib/logger');
-const config = require('../config');
-const { query, getDbType } = require('../lib/db');
-const { redisClient, isRedisReal } = require('../lib/redis');
-const { clampCharacterField } = require('../constants/character-limits');
+} = require('../../services/upload-service');
+const logger = require('../../lib/logger');
+const config = require('../../config');
+const { query, getDbType } = require('../../lib/db');
+const { redisClient, isRedisReal } = require('../../lib/redis');
+const { clampCharacterField } = require('../../constants/character-limits');
 
 const {
   renderPage,
@@ -240,7 +240,7 @@ const {
   buildNextConversationTitle,
   renderChatPage,
   loadConversationForUserOrFail,
-} = require('../server-helpers');
+} = require('../../server-helpers');
 const {
   mapLlmErrorToUserMessage,
   buildConversationCharacterPayload,

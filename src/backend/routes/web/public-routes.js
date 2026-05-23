@@ -1,5 +1,5 @@
 /**
- * @file src/routes/web/public-routes.js
+ * @file src/backend/routes/web/public-routes.js
  * @description 从 web-routes.js 拆出的路由分组。
  */
 

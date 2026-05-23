@@ -3,10 +3,10 @@
  * @description 管理后台通知中心与前台客服通知查询接口。
  */
 
-const { apiOk } = require('../../../server-helpers/view-models');
+const { apiOk } = require('../../../../server-helpers/view-models');
 const {
   getNotificationPageScopeOptions,
-} = require('../../../server-helpers/notification-page-scopes');
+} = require('../../../../server-helpers/notification-page-scopes');
 
 function registerAdminNotificationRoutes(app, ctx) {
   const {

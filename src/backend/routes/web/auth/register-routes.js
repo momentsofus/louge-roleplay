@@ -3,7 +3,7 @@
  * @description 用户注册提交路由，包含地区、邮箱/手机验证码和默认登录态建立。
  */
 
-const { authFormRateLimit } = require('../../../middleware/request-rate-limits');
+const { authFormRateLimit } = require('../../../../middleware/request-rate-limits');
 
 function registerAuthRegisterRoutes(app, ctx) {
   const {

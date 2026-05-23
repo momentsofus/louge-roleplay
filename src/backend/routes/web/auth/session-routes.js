@@ -3,7 +3,7 @@
  * @description 登录、登出路由，包含 IP 限流和失败原因脱敏日志。
  */
 
-const { authFormRateLimit } = require('../../../middleware/request-rate-limits');
+const { authFormRateLimit } = require('../../../../middleware/request-rate-limits');
 
 function registerAuthSessionRoutes(app, ctx) {
   const {

@@ -3,8 +3,8 @@
  * @description 邮箱/手机验证码发送接口，统一在响应后刷新图形验证码以降低重放风险。
  */
 
-const { apiOk, apiError } = require('../../../server-helpers/view-models');
-const { verificationCodeRateLimit } = require('../../../middleware/request-rate-limits');
+const { apiOk, apiError } = require('../../../../server-helpers/view-models');
+const { verificationCodeRateLimit } = require('../../../../middleware/request-rate-limits');
 
 function registerAuthVerificationRoutes(app, ctx) {
   const {

@@ -3,7 +3,7 @@
  * @description 个人资料维护路由，支持用户名、邮箱、手机和密码变更。
  */
 
-const { profileUpdateRateLimit } = require('../../../middleware/request-rate-limits');
+const { profileUpdateRateLimit } = require('../../../../middleware/request-rate-limits');
 
 const PROFILE_ACTIONS = Object.freeze({
   username: 'username',

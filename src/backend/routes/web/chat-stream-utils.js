@@ -1,5 +1,5 @@
 /**
- * @file src/routes/web/chat-stream-utils.js
+ * @file src/backend/routes/web/chat-stream-utils.js
  * @description
  * 聊天流式接口的 NDJSON 响应工具：错误文案映射、消息片段渲染、流式行切分与中断兜底。
  *
@@ -12,23 +12,16 @@
 const path = require('path');
 const ejs = require('ejs');
 
-const { translate, translateHtml } = require('../../i18n');
-const logger = require('../../lib/logger');
-const { buildConversationPathView } = require('../../services/conversation-service');
+const { translate, translateHtml } = require('../../../i18n');
+const logger = require('../../../lib/logger');
+const { buildConversationPathView } = require('../../../services/conversation-service');
 const {
   streamReplyViaGateway,
   streamOptimizeUserInputViaGateway,
-} = require('../../services/llm-gateway-service');
-const { writeNdjson, initNdjsonStream } = require('../../server-helpers');
+} = require('../../../services/llm-gateway-service');
+const { writeNdjson, initNdjsonStream } = require('../../../server-helpers');
 
-const CHAT_MESSAGE_PARTIAL = path.join(
-  __dirname,
-  '..',
-  '..',
-  'views',
-  'partials',
-  'chat-message.ejs'
-);
+const CHAT_MESSAGE_PARTIAL = path.join(__dirname, '..', '..', '..', 'views', 'partials', 'chat-message.ejs');
 
 function mapLlmErrorToUserMessage(error) {
   const errMsg = String(error?.message || '');

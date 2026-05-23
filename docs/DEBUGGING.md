@@ -23,18 +23,6 @@ LOG_LEVEL=debug npm run start
 
 后台入口：`/admin/logs`。支持日期查询、等级筛选、文件报错筛选、类型报错筛选、函数报错筛选和分页。
 
-
-### BUG ID 上下文查询
-
-后台日志页支持直接搜索 `BUG-YYYYMMDD-XXXX`。查询命中后，系统会按同用户、同 IP、同相关路径追加前后邻近日志，帮助区分“原始故障”和“打开工单/日志后的二次报错”。
-
-排查顺序建议：
-
-1. 先在 `/admin/logs?q=<BUG_ID>` 查看原始 error。
-2. 如果同一 BUG ID 出现 `Client diagnostic report` 和 `Client bug report opened`，优先向上找同 requestId 的后端 `Chat stream request failed` 或 `Unhandled application error`。
-3. 如果页面渲染失败，日志现在会包含 `view`、`path`、`userId` 和 `stack`；优先修复 stack 指向的 partial，并补 `npm run render-pages:test` 覆盖。
-4. 对可恢复降级只打 `warn`；真正影响用户操作或导致 500/流式失败才打 `error`，避免 error 日志被噪声淹没。
-
 ## requestId
 
 `src/middleware/request-context.js` 会给每个请求生成 `requestId`，错误页也会展示。排障时：

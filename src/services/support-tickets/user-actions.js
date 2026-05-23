@@ -1,6 +1,6 @@
 'use strict';
 
-const { withTransaction } = require('../../lib/db');
+const { query, withTransaction } = require('../../lib/db');
 const { SupportTicketValidationError } = require('./constants');
 const { normalizeString, normalizeNullableString, nowSql, buildTicketCode } = require('./utils');
 const { buildCreatePayload } = require('./payloads');
@@ -9,6 +9,53 @@ function createSupportTicketUserActions({ ensureSupportTicketSchema, getSupportT
   async function createSupportTicket(userId, payload = {}, options = {}) {
     await ensureSupportTicketSchema();
     const data = buildCreatePayload(payload, options.currentUrl || '');
+
+    if (data.bugId) {
+      const existingRows = await query(
+        `SELECT *
+           FROM support_tickets
+          WHERE user_id = ?
+            AND bug_id = ?
+            AND status IN ('open', 'pending_admin', 'pending_user')
+          ORDER BY updated_at DESC, id DESC
+          LIMIT 1`,
+        [Number(userId), data.bugId]
+      );
+      const existingTicket = existingRows[0] || null;
+      if (existingTicket) {
+        const ticketId = Number(existingTicket.id);
+        await withTransaction(async (conn) => {
+          await conn.execute(
+            `INSERT INTO support_ticket_messages (ticket_id, sender_user_id, message_type, body, metadata_json, created_at)
+             VALUES (?, ?, 'user_message', ?, ?, ${nowSql()})`,
+            [
+              ticketId,
+              Number(userId),
+              data.body,
+              JSON.stringify({
+                source: 'bug_auto_prefill_duplicate',
+                bugId: data.bugId,
+              }),
+            ]
+          );
+          await conn.execute(
+            `UPDATE support_tickets
+                SET status = 'pending_admin',
+                    last_message_at = ${nowSql()},
+                    last_user_message_at = ${nowSql()},
+                    unread_for_admin = unread_for_admin + 1,
+                    reply_count = reply_count + 1,
+                    updated_at = ${nowSql()},
+                    resolved_at = NULL,
+                    closed_at = NULL
+              WHERE id = ?`,
+            [ticketId]
+          );
+        });
+        return getSupportTicketForUser(userId, ticketId);
+      }
+    }
+
     const ticketCode = buildTicketCode();
     const result = await withTransaction(async (conn) => {
       const [ticketResult] = await conn.execute(

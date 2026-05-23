@@ -3,7 +3,7 @@
  * @description 用户站内信收件箱与实时轮询接口。
  */
 
-const { apiOk } = require('../../../server-helpers/view-models');
+const { apiOk } = require('../../../../server-helpers/view-models');
 
 function registerAuthSiteMessageRoutes(app, ctx) {
   const {
