@@ -1,4 +1,5 @@
 import { SiteChrome } from '@/components/SiteChrome';
+import { backendAction } from '@/lib/backend';
 
 export const metadata = { title: '登录 - 楼阁' };
 
@@ -11,7 +12,7 @@ export default function LoginPage() {
           <h1>回到你的角色与故事里。</h1>
           <p className="hero__lead">继续之前的对话，整理你的角色，或者开始一段新的相遇。</p>
         </div>
-        <form className="form-card" method="POST" action="/login">
+        <form className="form-card" method="POST" action={backendAction('/login')}>
           <label>
             <span>账号</span>
             <input name="login" required maxLength={120} placeholder="用户名 / 邮箱 / 手机号" autoComplete="username" />

@@ -72,7 +72,7 @@ async function main() {
       name: 'Characters new requires auth',
       path: '/characters/new',
       expect: (res) => {
-        assert([302, 303].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
+        assert([302, 303, 307, 308].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
         assert(
           String(res.headers.location || '').includes('/login'),
           'characters/new should redirect to login'
@@ -83,7 +83,7 @@ async function main() {
       name: 'Admin requires auth',
       path: '/admin',
       expect: (res) => {
-        assert([302, 303].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
+        assert([302, 303, 307, 308].includes(res.statusCode), `expected redirect, got ${res.statusCode}`);
         assert(
           String(res.headers.location || '').includes('/login'),
           'admin should redirect to login'

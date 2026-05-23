@@ -1,4 +1,5 @@
 import { SiteChrome } from '@/components/SiteChrome';
+import { backendAction } from '@/lib/backend';
 
 export const metadata = { title: '注册 - 楼阁' };
 
@@ -11,7 +12,7 @@ export default function RegisterPage() {
           <h1>给你的故事留一个固定的位置。</h1>
           <p className="hero__lead">注册后可以创建角色、收藏公开设定，并持续保存每一段对话。</p>
         </div>
-        <form className="form-card" method="POST" action="/register">
+        <form className="form-card" method="POST" action={backendAction('/register')}>
           <label>
             <span>用户名</span>
             <input name="username" required maxLength={50} placeholder="取一个名字" autoComplete="username" />
