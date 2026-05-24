@@ -1,0 +1,691 @@
+/*
+ * Louge Minimal UI — Clean & Premium.
+ *
+ * Design principles:
+ * - Restrained dark palette, content-first
+ * - Neutral glass controls; color accents are used only where semantic
+ * - Generous whitespace, no decorative overlays
+ * - Subtle transitions, no shimmer/glow/aurora effects
+ */
+
+:root {
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.36);
+  outline-offset: 2px;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.035), transparent 50%),
+    radial-gradient(ellipse at 80% 0%, rgba(96, 165, 250, 0.06), transparent 50%), var(--bg);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+}
+h2 {
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 600;
+}
+h3 {
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 600;
+}
+
+p,
+li {
+  color: var(--text-secondary);
+}
+a {
+  color: inherit;
+}
+
+/* --- Page shells --- */
+.home-shell,
+.public-characters-shell,
+.dashboard-shell,
+.chat-shell,
+.editor-shell,
+.admin-shell,
+.public-character-detail-shell,
+.profile-shell,
+.feedback-shell {
+  display: grid;
+  gap: 24px;
+  animation: fadeIn var(--duration-slow) var(--ease-out) both;
+}
+
+/* Surface primitives live in 03-surfaces.css. */
+
+/* --- Home hero --- */
+.home-shell .hero-card {
+  padding: clamp(32px, 5vw, 56px);
+}
+
+.home-shell .hero-card h1 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+
+/* --- Section kicker --- */
+.section-kicker,
+.register-kicker,
+.eyebrow {
+  margin-bottom: 10px;
+}
+
+/* --- Hero meta --- */
+.hero-meta {
+  gap: 12px;
+}
+
+.hero-stat {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.hero-stat strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.hero-stat span {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+/* --- Section headings --- */
+.section-head,
+.section-heading,
+.dashboard-section-heading {
+  margin-bottom: 4px;
+}
+.section-head h2,
+.section-heading h2 {
+  margin-bottom: 6px;
+}
+
+/* --- Buttons are normalized in 97-button-system.css. Keep page theme free of button resets. */
+.message-menu-item.danger,
+.meta-pill--danger {
+  color: var(--danger);
+  background: var(--danger-subtle);
+  border-color: rgba(239, 96, 96, 0.2);
+}
+
+/* Form primitives live in 02-forms.css. */
+
+/* --- Character cards --- */
+.character-grid,
+.public-character-grid,
+.character-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.character-grid--featured .character-card:nth-child(n + 7) {
+  display: none;
+}
+
+.character-card,
+.public-character-card,
+.character-dashboard-card {
+  padding: 20px;
+  border-radius: var(--radius-xl);
+}
+
+.character-card h3,
+.public-character-head h2,
+.character-dashboard-card h3 {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.character-summary,
+.public-character-summary,
+.dashboard-character-summary {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* --- Avatars --- */
+.character-avatar,
+.dashboard-avatar,
+.mini-avatar,
+.sidebar-character-avatar,
+.chat-head-avatar,
+.dashboard-character-avatar,
+.profile-avatar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.22));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.character-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+}
+
+/* --- Stats & pills --- */
+.character-card-stats,
+.public-character-stats,
+.public-character-meta,
+.public-hero-meta,
+.dashboard-account-pills,
+.tag-list {
+  gap: 6px;
+}
+
+.character-card-stats span,
+.public-character-stats span,
+.public-hero-meta span {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-chip,
+.meta-pill {
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.tag-chip:hover,
+.meta-pill:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.status-pill--ok {
+  color: var(--accent-green);
+  border-color: rgba(52, 211, 153, 0.2);
+  background: rgba(52, 211, 153, 0.08);
+}
+.status-pill--warn {
+  color: var(--danger);
+  border-color: rgba(239, 96, 96, 0.2);
+  background: var(--danger-subtle);
+}
+.status-pill--admin {
+  color: var(--text-soft);
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* --- Public characters --- */
+.public-hero-card {
+  padding: clamp(24px, 4vw, 40px);
+}
+.public-filter-panel {
+  border-radius: var(--radius-xl);
+}
+.public-character-actions--split {
+  align-items: center;
+}
+
+.public-character-detail-shell {
+  display: grid;
+  gap: 20px;
+}
+.public-character-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 24px;
+  padding: clamp(24px, 4vw, 40px);
+}
+.public-character-detail-title-row {
+  align-items: center;
+}
+.public-character-detail-title-row .character-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-xl);
+}
+.public-character-detail-side {
+  align-self: stretch;
+  display: grid;
+  align-content: end;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* --- Dashboard --- */
+.dashboard-command-grid,
+.dashboard-stats {
+  gap: 14px;
+}
+
+.command-card {
+  min-height: 120px;
+  padding: 20px;
+  color: inherit;
+}
+.command-card span {
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.command-card strong {
+  color: var(--text);
+}
+
+.stat-card {
+  min-height: 110px;
+  padding: 20px;
+}
+.stat-card strong {
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.dashboard-account-card {
+  border-radius: var(--radius-xl);
+}
+.dashboard-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-xl);
+}
+
+.timeline-dot {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.055);
+}
+
+/* --- Chat --- */
+.chat-shell--linear,
+.chat-shell {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+}
+
+.chat-head {
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+}
+.chat-head h1 {
+  font-size: clamp(22px, 3vw, 32px);
+}
+.chat-head p:not(.eyebrow) {
+  color: var(--text-tertiary);
+}
+.chat-head-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+}
+
+.chat-transcript-panel {
+  min-height: 50vh;
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.chat-transcript {
+  gap: 14px;
+}
+
+/* --- Chat bubbles --- */
+.bubble,
+.chat-message,
+.message {
+  width: fit-content;
+  max-width: min(720px, 78%);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.bubble-user,
+.chat-message--user,
+.message-user,
+.message.is-user {
+  justify-self: end;
+  margin-left: auto;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.bubble-character,
+.chat-message--assistant,
+.chat-message--character {
+  justify-self: start;
+  margin-right: auto;
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.bubble-system,
+.chat-message--system {
+  justify-self: center;
+  max-width: min(720px, 84%);
+  border-color: rgba(52, 211, 153, 0.2);
+  background: rgba(52, 211, 153, 0.06);
+  color: var(--accent-green);
+}
+
+.bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.bubble-user .bubble-rich,
+.bubble-user .bubble-text {
+  color: #fff7e8;
+}
+.bubble-user .bubble-header {
+  color: #fff;
+  opacity: 0.8;
+}
+
+.message-action-trigger {
+  border-color: var(--border);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.compose-card {
+  padding: 16px;
+  border-radius: var(--radius-xl);
+}
+.compose-card textarea {
+  min-height: 100px;
+  border-radius: var(--radius-md);
+}
+.compose-card::after {
+  display: none;
+}
+
+.sidebar-character-avatar {
+  border-radius: var(--radius-xl);
+}
+
+.sidebar-details,
+.compose-details,
+.tool-details,
+.more-menu-body,
+.message-actions-card,
+.draft-box,
+.compose-details-body,
+.tool-details-body,
+.sidebar-details-body {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.message-menu-item {
+  color: var(--text-secondary);
+  background: transparent;
+}
+.message-menu-item:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* --- Empty states --- */
+.empty-card,
+.empty-panel,
+.empty-state,
+.home-empty,
+.public-empty-state,
+.empty-chat-state {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 32px;
+  border-style: dashed;
+  text-align: center;
+}
+
+/* --- PLACEHOLDER_CHUNK3 --- */
+
+/* --- Skeleton / loading --- */
+.skeleton,
+.loading-skeleton,
+[aria-busy="true"] .skeleton-line {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-size: 200% 100%;
+  animation: softShimmer 1.5s infinite;
+}
+
+@keyframes softShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* --- Streaming indicator --- */
+.chat-streaming-indicator,
+.typing-indicator,
+[data-streaming-indicator] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-streaming-indicator::before,
+.typing-indicator::before,
+[data-streaming-indicator]::before {
+  content: "";
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+.chat-streaming-indicator::after,
+.typing-indicator::after,
+[data-streaming-indicator]::after {
+  content: "...";
+  color: var(--text-soft);
+}
+
+/* --- Notifications / modals --- */
+.site-notification-overlay {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+}
+.site-notification-card,
+.modal,
+.dialog,
+[role="dialog"] {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+/* Notification actions use the global button system; notification files keep layout only. */
+
+/* --- Code --- */
+code,
+pre {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+/* --- Rich content --- */
+.markdown-body,
+.rich-preview,
+.prompt-preview,
+.admin-log-pre,
+.preview-box {
+  color: var(--text-secondary);
+}
+
+/* --- Admin --- */
+.admin-table-wrap,
+.admin-table-shell {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  overflow: auto;
+  background: var(--bg-elevated);
+}
+.admin-table th {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+.admin-table td {
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.admin-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-subnav,
+.toolbar-row,
+.dashboard-actions,
+.public-hero-actions,
+.home-hero-actions,
+.feedback-actions,
+.profile-actions,
+.user-card-actions {
+  gap: 8px;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* --- Responsive: tablet --- */
+@media (max-width: 1120px) {
+  .chat-shell--linear,
+  .chat-shell,
+  .public-character-detail-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Responsive: mobile --- */
+@media (max-width: 768px) {
+  .container {
+    padding: 12px 12px 32px;
+  }
+
+  .nav {
+    position: static;
+    min-height: auto;
+    margin-bottom: 20px;
+    padding: 8px 10px;
+    border-radius: var(--radius-lg);
+  }
+  .brand {
+    margin-right: 0;
+  }
+
+  h1 {
+    font-size: clamp(24px, 8vw, 36px);
+  }
+  h2 {
+    font-size: clamp(18px, 6vw, 26px);
+  }
+
+  .hero-card,
+  .public-hero-card,
+  .dashboard-hero-card,
+  .public-character-detail-hero,
+  .profile-hero-card {
+    padding: 20px;
+    border-radius: var(--radius-xl);
+  }
+
+  .character-grid,
+  .public-character-grid,
+  .character-card-grid,
+  .dashboard-command-grid,
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .character-grid--featured .character-card:nth-child(n + 5) {
+    display: none;
+  }
+
+  .bubble,
+  .chat-message,
+  .message {
+    max-width: 88%;
+  }
+
+  button,
+  .submit-btn,
+  .btn-brand,
+  .feedback-submit-btn,
+  .inline-btn,
+  .quick-link,
+  input,
+  textarea,
+  select {
+    min-height: 42px;
+  }
+
+  .compose-card {
+    position: static;
+  }
+
+  .home-shell,
+  .public-characters-shell,
+  .dashboard-shell,
+  .admin-shell,
+  .profile-shell,
+  .editor-shell {
+    gap: 16px;
+  }
+}

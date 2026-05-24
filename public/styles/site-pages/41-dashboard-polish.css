@@ -1,0 +1,206 @@
+/* Dashboard polish — minimal */
+
+.dashboard-stats {
+  align-items: stretch;
+}
+.stat-card {
+  min-height: 100px;
+}
+
+.dashboard-item {
+  transition:
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
+}
+.dashboard-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+}
+
+.subscription-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.subscription-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.subscription-plan-heading {
+  display: grid;
+  gap: 4px;
+}
+.subscription-plan-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+}
+.subscription-plan-description {
+  margin-top: 0;
+  line-height: 1.6;
+}
+
+.feature-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.feature-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.feature-list strong {
+  color: var(--text);
+}
+
+.quota-bar {
+  height: 8px;
+}
+
+/* Entitlement instances on dashboard */
+.entitlement-instance-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.entitlement-instance-list-title {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.entitlement-instance-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid var(--border);
+  gap: 8px;
+}
+.entitlement-instance-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.entitlement-instance-name strong {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entitlement-instance-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.entitlement-models-list {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.dashboard-model-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: default;
+}
+.model-chip em {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.model-chip--default {
+  border-color: rgba(146, 119, 255, 0.3);
+  color: var(--text);
+}
+
+/* Pill variants */
+.pill--sm {
+  font-size: 10px;
+  padding: 1px 6px;
+  font-weight: 600;
+}
+.pill--addon {
+  background: rgba(99, 179, 237, 0.12);
+  color: #63b3ed;
+}
+.pill--primary {
+  background: rgba(146, 119, 255, 0.12);
+  color: #9277ff;
+}
+.meta-chip--dim {
+  opacity: 0.55;
+}
+
+/* Admin stacked entitlement pills */
+.admin-stacked-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Admin user card actions — prevent pill-shaped buttons */
+.user-card-actions .secondary-button {
+  border-radius: var(--radius-md, 8px);
+}
+
+/* Shortcut row icons */
+.shortcut-row-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .subscription-meta {
+    justify-content: flex-start;
+  }
+  .feature-list li {
+    display: grid;
+  }
+}

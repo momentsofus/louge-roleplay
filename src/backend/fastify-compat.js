@@ -30,7 +30,6 @@ const { errorHandler } = require('../middleware/error-handler');
 const { appendDailyLog } = require('../services/log-service');
 const { buildCspDirectives } = require('./csp');
 
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 const CHARACTER_UPLOAD_DIR = path.join(PROJECT_ROOT, 'public', 'uploads', 'characters');
 const ALLOWED_IMAGE_TYPES = new Map([

@@ -1,0 +1,222 @@
+/* @file public/styles/site-pages/40-dashboard.css
+   @description 用户控制台基础布局：角色、会话、套餐、额度快照等区域。 */
+
+.dashboard-shell {
+  display: grid;
+  gap: 20px;
+}
+
+.dashboard-hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 20px;
+  align-items: stretch;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.dashboard-welcome {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+}
+.dashboard-welcome h1 {
+  font-size: clamp(24px, 3.5vw, 36px);
+  margin: 0;
+}
+.dashboard-welcome p,
+.command-card small,
+.dashboard-section-heading p,
+.timeline-card p,
+.character-dashboard-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dashboard-actions,
+.dashboard-actions-row,
+.dashboard-empty-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dashboard-account-card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+}
+
+.dashboard-avatar,
+.mini-avatar {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.22));
+  color: #fff;
+  font-weight: 700;
+}
+.dashboard-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-xl);
+  font-size: 24px;
+}
+
+.dashboard-account-card strong {
+  display: block;
+  color: var(--text);
+  font-size: 18px;
+}
+.dashboard-account-card span {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.dashboard-account-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dashboard-command-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.command-card {
+  display: grid;
+  gap: 6px;
+  min-height: 100px;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
+}
+.command-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+}
+.command-card--primary {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.04);
+}
+.command-card span {
+  color: var(--text-soft);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.command-card strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.stat-card span,
+.stat-card small {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+.stat-card strong {
+  color: var(--text);
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.1;
+}
+.stat-card-description {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dashboard-main-column,
+.dashboard-side-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.dashboard-side-column {
+  position: sticky;
+  top: 80px;
+}
+
+.dashboard-section {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+.compact-section {
+  gap: 14px;
+}
+.dashboard-section-heading {
+  align-items: flex-start;
+}
+
+.dashboard-heading-actions {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-self: flex-start;
+  max-width: min(100%, 360px);
+}
+
+.dashboard-heading-actions > .quick-link,
+.dashboard-heading-actions > .secondary-button {
+  flex: 0 0 auto;
+}
+
+.character-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.character-actions > form {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+
+.character-actions > .quick-link,
+.character-actions > form > .inline-btn {
+  flex: 0 0 auto;
+  min-width: 84px;
+  min-height: 38px;
+  padding: 8px 15px;
+}
