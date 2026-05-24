@@ -1,3 +1,5 @@
+import { decodeHtmlEntities, isUnsafeUrlScheme, stripHtmlToText } from './html-safety';
+
 export type ExtractedField = {
   tag: 'input' | 'textarea' | 'select';
   type?: string;
@@ -28,19 +30,11 @@ export type ExtractedPage = {
 };
 
 function decodeEntities(input: string) {
-  return input
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+  return decodeHtmlEntities(input).replace(/\s+/g, ' ').trim();
 }
 
 export function stripTags(input: string) {
-  return decodeEntities(input.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '));
+  return stripHtmlToText(input);
 }
 
 function attrs(tag: string) {
@@ -115,7 +109,7 @@ export function extractPage(html: string): ExtractedPage {
   });
   const links = [...html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
     .map((m) => ({ href: decodeEntities(m[1]), label: stripTags(m[2]) }))
-    .filter((l) => l.href && l.label && !l.href.startsWith('#') && !l.href.startsWith('javascript:'))
+    .filter((l) => l.href && l.label && !l.href.startsWith('#') && !isUnsafeUrlScheme(l.href))
     .filter((l, i, arr) => arr.findIndex((x) => x.href === l.href && x.label === l.label) === i)
     .slice(0, 40);
   const cards = [...new Set([...html.matchAll(/<(?:article|li|section|div)\b[^>]*class=["'][^"']*(?:card|item|ticket|conversation|character|admin)[^"']*["'][^>]*>([\s\S]*?)<\/(?:article|li|section|div)>/gi)].map((m) => stripTags(m[0])).filter((text) => text.length > 20 && text.length < 600))].slice(0, 40);

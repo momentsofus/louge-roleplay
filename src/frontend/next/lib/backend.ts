@@ -2,6 +2,7 @@ import http from 'node:http';
 import https from 'node:https';
 import { cookies } from 'next/headers';
 import { API_BASE, API_ORIGIN } from './api';
+import { decodeHtmlEntities, stripHtmlToText } from './html-safety';
 
 export type BackendPage = {
   ok: boolean;
@@ -76,19 +77,11 @@ export async function backendGet(path: string): Promise<BackendPage> {
 }
 
 export function decodeEntities(value = '') {
-  return value
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x2F;/g, '/')
-    .trim();
+  return decodeHtmlEntities(value).trim();
 }
 
 export function stripTags(value = '') {
-  return decodeEntities(value.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  return stripHtmlToText(value);
 }
 
 export function textBetween(html: string, start: string, end: string) {
@@ -143,7 +136,7 @@ export async function fetchBackendHtml(path: string) {
 
 export function assetUrl(path: string) {
   if (!path) return '';
-  if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+  if (/^https?:\/\//i.test(path)) return path;
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   if (normalizedPath.startsWith('/public/uploads/')) return normalizedPath;
   return new URL(normalizedPath, API_ORIGIN).toString();

@@ -1,6 +1,7 @@
 import Script from 'next/script';
 import { notFound, redirect } from 'next/navigation';
 import { backendGet } from '@/lib/backend';
+import { stripUnsafeHtmlBlocks } from '@/lib/html-safety';
 
 export type LegacySearchParams = Record<string, string | string[] | undefined>;
 
@@ -66,7 +67,7 @@ function rewriteDocumentUrls(html: string) {
 }
 
 function withoutScripts(html: string) {
-  return html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+  return stripUnsafeHtmlBlocks(html);
 }
 
 function extractBody(html: string) {
@@ -90,7 +91,7 @@ function extractCsrfToken(html: string) {
 }
 
 function extractScripts(html: string): LegacyScript[] {
-  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map((match, index) => {
+  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)].map((match, index) => {
     const tag = match[0];
     return {
       id: attr(tag, 'id') || `legacy-inline-script-${index}`,
