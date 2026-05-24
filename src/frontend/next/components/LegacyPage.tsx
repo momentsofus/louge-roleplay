@@ -91,7 +91,7 @@ function extractCsrfToken(html: string) {
 }
 
 function extractScripts(html: string): LegacyScript[] {
-  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)].map((match, index) => {
+  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)].map((match, index) => {
     const tag = match[0];
     return {
       id: attr(tag, 'id') || `legacy-inline-script-${index}`,
