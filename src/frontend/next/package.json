@@ -1,0 +1,23 @@
+{
+  "name": "louge-next-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p ${NEXT_PORT:-3218}",
+    "build": "next build",
+    "start": "node .next/standalone/server.js",
+    "lint": "next lint",
+    "start:next": "next start -H 0.0.0.0 -p ${NEXT_PORT:-3218}",
+    "postbuild": "rsync -a --delete .next/static/ .next/standalone/.next/static/ && if [ -d public ]; then rsync -a --delete public/ .next/standalone/public/; fi"
+  },
+  "dependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "next": "^16.0.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {}
+}

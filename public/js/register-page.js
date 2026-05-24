@@ -68,17 +68,48 @@
     }
   }
 
+  function getCsrfToken() {
+    return (
+      window.AI_ROLEPLAY_CSRF_TOKEN ||
+      document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+      ''
+    );
+  }
+
+  async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    const method = String(options.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !headers.has('X-CSRF-Token')) {
+      const csrfToken = getCsrfToken();
+      if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
+    }
+    return fetch(url, {
+      ...options,
+      headers,
+      credentials: options.credentials || 'same-origin',
+    });
+  }
+
+  function withImageCacheBuster(imageUrl) {
+    if (!imageUrl) return '';
+    if (/^data:/i.test(imageUrl)) return imageUrl;
+    const separator = imageUrl.includes('?') ? '&' : '?';
+    return imageUrl + separator + 't=' + Date.now();
+  }
+
   async function refreshCaptcha(message) {
     const captchaIdInput = document.querySelector('input[name="captchaId"]');
     const captchaTextInput = document.getElementById('captchaText');
     if (!captchaIdInput) return;
     const previousCaptchaId = captchaIdInput.value;
-    const res = await fetch(
+    const res = await apiFetch(
       '/api/captcha?previousCaptchaId=' + encodeURIComponent(previousCaptchaId)
     );
     const data = await res.json();
     captchaIdInput.value = data.captchaId;
-    document.getElementById('captchaImage').src = data.imageUrl + '?t=' + Date.now();
+    const captchaImage = document.getElementById('captchaImage');
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.imageUrl);
     if (captchaTextInput) {
       captchaTextInput.value = '';
       captchaTextInput.focus();
@@ -90,10 +121,12 @@
     if (!data?.nextCaptchaId || !data.nextCaptchaImageUrl) {
       return;
     }
-    document.querySelector('input[name="captchaId"]').value = data.nextCaptchaId;
-    document.getElementById('captchaImage').src = data.nextCaptchaImageUrl + '?t=' + Date.now();
+    const captchaIdInput = document.querySelector('input[name="captchaId"]');
+    const captchaImage = document.getElementById('captchaImage');
     const captchaTextInput = document.getElementById('captchaText');
-    captchaTextInput.value = '';
+    if (captchaIdInput) captchaIdInput.value = data.nextCaptchaId;
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.nextCaptchaImageUrl);
+    if (captchaTextInput) captchaTextInput.value = '';
     showCaptchaHint(
       t(
         data.message ||
@@ -101,7 +134,7 @@
           '图形验证码已刷新；只有再次发送短信/邮箱验证码时才需要填写新的图形验证码。'
       )
     );
-    captchaTextInput.focus();
+    if (captchaTextInput) captchaTextInput.focus();
   }
 
   async function sendEmailCode() {
@@ -117,7 +150,7 @@
       return;
     }
 
-    const res = await fetch('/api/send-email-code', {
+    const res = await apiFetch('/api/send-email-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, countryType: getCountryType(), captchaId, captchaText }),
@@ -140,7 +173,7 @@
       return;
     }
 
-    const res = await fetch('/api/send-phone-code', {
+    const res = await apiFetch('/api/send-phone-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone, captchaId, captchaText }),

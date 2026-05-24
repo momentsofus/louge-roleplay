@@ -1,0 +1,193 @@
+/*
+ * @file public/styles/site-pages/29-support-tickets.css
+ * @description 用户“帮助与反馈”与后台工单中心样式。
+ */
+
+.support-ticket-shell {
+  gap: 1.35rem;
+}
+
+.support-ticket-hero .dashboard-actions {
+  flex-wrap: wrap;
+}
+
+.support-ticket-stats-card {
+  gap: 1rem;
+}
+
+.support-ticket-stats-card div,
+.support-ticket-summary-grid > div,
+.admin-metric {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  padding: 0.85rem 1rem;
+}
+
+.support-ticket-stats-card span,
+.support-ticket-summary-grid span,
+.admin-metric span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.32rem;
+}
+
+.support-ticket-stats-card strong,
+.support-ticket-summary-grid strong,
+.admin-metric strong {
+  color: var(--text);
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.support-ticket-form textarea,
+.support-ticket-reply-form textarea,
+.support-ticket-close-form textarea {
+  min-height: 8rem;
+}
+
+.support-ticket-list,
+.support-ticket-admin-list,
+.support-ticket-timeline {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.support-ticket-card,
+.support-ticket-message {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.support-ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.support-ticket-card.is-unread,
+.support-ticket-admin-item.is-unread {
+  border-color: var(--border-hover);
+  background: linear-gradient(135deg, var(--surface), var(--surface-subtle));
+}
+
+.support-ticket-card__main {
+  min-width: 0;
+}
+
+.support-ticket-card__main h3 {
+  margin: 0.45rem 0 0.35rem;
+}
+
+.support-ticket-card__main h3 a,
+.admin-item-main a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.support-ticket-card__main h3 a:hover,
+.admin-item-main a:hover {
+  color: var(--text-soft);
+}
+
+.support-ticket-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  align-items: center;
+}
+
+.support-ticket-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.8rem;
+}
+
+.support-ticket-summary-grid--admin {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.support-ticket-summary-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.support-ticket-message {
+  padding: 1rem;
+}
+
+.support-ticket-message--admin {
+  border-color: var(--border-hover);
+}
+
+.support-ticket-message--internal {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.support-ticket-message__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+}
+
+.support-ticket-message__body {
+  color: var(--text);
+}
+
+.support-ticket-close-panel details {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.support-ticket-close-form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.admin-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.8rem;
+}
+
+.admin-metric strong {
+  display: block;
+  font-size: 1.45rem;
+}
+
+.support-ticket-filter-form {
+  align-items: end;
+}
+
+.support-ticket-admin-item.is-sla-risk {
+  border-color: rgba(255, 184, 107, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(255, 184, 107, 0.08),
+    var(--shadow-soft);
+}
+
+.admin-support-ticket-shell .admin-item-summary {
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .support-ticket-card,
+  .admin-support-ticket-shell .admin-item-summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .support-ticket-card > .quick-link,
+  .admin-support-ticket-shell .admin-item-summary > .quick-link {
+    align-self: flex-start;
+  }
+}

@@ -18,15 +18,15 @@
 项目源代码位于：
 
 ```text
-/opt/openclaw/workspace/project/app/louge-roleplay
+<project-root>
 ```
 
-服务根应尽量直接指向 workspace 项目路径，避免在 `/var/www` 留另一份容易过期的副本。
+服务根应尽量直接指向 workspace 项目路径，避免在 `<web-root>` 留另一份容易过期的副本。
 
 ## 首次部署流程
 
 ```bash
-cd /opt/openclaw/workspace/project/app/louge-roleplay
+cd <project-root>
 npm ci
 cp .env.example .env
 # 编辑 .env：DATABASE_URL / REDIS_URL / SESSION_SECRET / APP_URL / TRUST_PROXY / COOKIE_SECURE

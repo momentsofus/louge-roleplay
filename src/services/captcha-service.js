@@ -59,6 +59,10 @@ function generateSvg(text) {
 </svg>`;
 }
 
+function svgDataUrl(svg) {
+  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+}
+
 async function createCaptcha() {
   const id = randomUUID();
   const text = randomText();
@@ -70,7 +74,8 @@ async function createCaptcha() {
   );
   return {
     captchaId: id,
-    imageUrl: `/api/captcha/image/${id}`,
+    imageUrl: svgDataUrl(svg),
+    imageEndpoint: `/api/captcha/image/${id}`,
   };
 }
 

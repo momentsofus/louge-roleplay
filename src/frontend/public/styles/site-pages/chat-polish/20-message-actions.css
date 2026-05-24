@@ -1,0 +1,13 @@
+/* Message actions — handled by 50-chat.css */
+
+.message-actions-dock {
+  margin-top: 4px;
+}
+
+.message-actions-body .editor-form {
+  min-width: min(360px, calc(100vw - 64px));
+}
+
+.message-actions-body textarea {
+  min-height: 80px;
+}

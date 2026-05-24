@@ -15,8 +15,7 @@ const { setCharacterTags } = require('../src/services/character-tag-service');
 const { normalizeCardPayload } = require('../src/services/tavern-import/card-payload');
 const { normalizeStoredImagePath } = require('../src/services/upload-service');
 
-const IMAGE_SOURCE =
-  '/root/.openclaw/media/inbound/00006-376971205---c56a3425-04e6-4f48-b0c6-d9ac73c2f22d.png';
+const IMAGE_SOURCE = process.env.CURATED_TAVERN_CARD_IMAGE_SOURCE || '';
 const CHARACTER_UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'characters');
 const PUBLIC_UPLOAD_BASE = '/public/uploads/characters';
 const ADMIN_USERNAME = '官方角色卡';
@@ -165,7 +164,7 @@ const cards = [
 ];
 
 function ensureImageCopied() {
-  if (!fs.existsSync(IMAGE_SOURCE)) return null;
+  if (!IMAGE_SOURCE || !fs.existsSync(IMAGE_SOURCE)) return null;
   fs.mkdirSync(CHARACTER_UPLOAD_DIR, { recursive: true });
   const sourceBuffer = fs.readFileSync(IMAGE_SOURCE);
   const hash = crypto.createHash('sha256').update(sourceBuffer).digest('hex').slice(0, 16);

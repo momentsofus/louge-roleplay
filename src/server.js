@@ -1,32 +1,15 @@
 /**
  * @file src/server.js
- * @description
- * Web 应用启动壳：只负责创建 Express、装配全局中间件、注册路由并启动监听。
+ * @description 一键启动入口：只保留 bootstrap、异常退出和监听。应用装配已下沉到 src/backend/app.js。
  */
 
-const path = require('path');
-const express = require('express');
-const session = require('express-session');
-const { RedisStore } = require('connect-redis');
-const compression = require('compression');
-const helmet = require('helmet');
-const morgan = require('morgan');
-
-const config = require('./config');
 const logger = require('./lib/logger');
-const { csrfProtection } = require('./middleware/csrf');
-const { appendDailyLog } = require('./services/log-service');
+const config = require('./config');
+const { waitReady: waitDbReady } = require('./lib/db');
+const { initRedis } = require('./lib/redis');
 const { recoverInterruptedLlmJobs } = require('./services/llm-usage-service');
-const { waitReady: waitDbReady, getDbType } = require('./lib/db');
-const { initRedis, redisClient, isRedisReal } = require('./lib/redis');
-const { requestContext } = require('./middleware/request-context');
-const { attachI18n } = require('./middleware/i18n');
-const { errorHandler } = require('./middleware/error-handler');
-const { renderPage } = require('./server-helpers');
-const { startLiveReloadWatcher, liveReloadSseHandler } = require('./services/live-reload-service');
-const { registerWebRoutes } = require('./routes/web-routes');
+const { createApp, logStartup } = require('./backend/app');
 
-const app = express();
 let server;
 
 function shutdown(signal) {
@@ -60,33 +43,6 @@ process.on('uncaughtException', (error) => {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-function buildCspDirectives() {
-  const nonceValue = (_req, res) => `'nonce-${res.locals.cspNonce}'`;
-  let appOrigin;
-  try {
-    appOrigin = config.appUrl ? new URL(config.appUrl).origin : "'self'";
-  } catch (_) {
-    appOrigin = "'self'";
-  }
-  return {
-    defaultSrc: ["'self'"],
-    baseUri: ["'self'"],
-    objectSrc: ["'none'"],
-    frameAncestors: ["'self'"],
-    formAction: ["'self'"],
-    scriptSrc: ["'self'", nonceValue],
-    scriptSrcAttr: ["'none'"],
-    styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.xuejourney.xin'],
-    styleSrcAttr: ["'unsafe-inline'"],
-    imgSrc: ["'self'", 'data:', 'blob:', 'https://api.qrserver.com'],
-    fontSrc: ["'self'", 'data:', 'https://fonts.xuejourney.xin'],
-    connectSrc: ["'self'", appOrigin],
-    mediaSrc: ["'self'", 'blob:', 'data:'],
-    workerSrc: ["'self'", 'blob:'],
-    upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
-  };
-}
-
 async function bootstrap() {
   if (process.env.NODE_ENV === 'production' && config.productionFailFast) {
     if (config.sessionSecretIsEphemeral) {
@@ -98,7 +54,7 @@ async function bootstrap() {
   }
 
   await waitDbReady();
-  logger.info('[bootstrap] 数据库已就绪', { dbType: getDbType() });
+  logger.info('[bootstrap] 数据库已就绪');
 
   const recoveredJobCount = await recoverInterruptedLlmJobs();
   if (recoveredJobCount > 0) {
@@ -106,121 +62,12 @@ async function bootstrap() {
   }
 
   await initRedis();
-  logger.info('[bootstrap] Redis 初始化完成', { mode: isRedisReal() ? '真实 Redis' : '内存替代' });
+  logger.info('[bootstrap] Redis 初始化完成');
 
-  if (config.trustProxy) {
-    app.set('trust proxy', 1);
-  }
-
-  app.set('view engine', 'ejs');
-  app.set('views', path.join(__dirname, 'views'));
-
-  app.use(
-    compression({
-      threshold: 1024,
-      level: 6,
-      filter: (req, res) => {
-        const contentType = String(res.getHeader('Content-Type') || '').toLowerCase();
-        if (contentType.includes('application/x-ndjson')) {
-          return false;
-        }
-        return compression.filter(req, res);
-      },
-    })
-  );
-  app.use(
-    '/public',
-    express.static(path.join(__dirname, '..', 'public'), {
-      etag: true,
-      lastModified: true,
-      maxAge: '7d',
-      immutable: true,
-      setHeaders(res, filePath) {
-        if (/[/\\]uploads[/\\]/.test(filePath)) {
-          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
-          return;
-        }
-        if (/\.(?:html?|json|webmanifest)$/i.test(filePath)) {
-          res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
-        }
-      },
-    })
-  );
-  app.use(express.urlencoded({ extended: false, limit: '256kb' }));
-  app.use(express.json({ limit: '256kb' }));
-  app.use(
-    morgan('combined', {
-      stream: {
-        write(line) {
-          appendDailyLog('access', String(line || '').trimEnd());
-          process.stdout.write(line);
-        },
-      },
-    })
-  );
-
-  const sessionStore = isRedisReal() ? new RedisStore({ client: redisClient }) : undefined;
-
-  if (!isRedisReal()) {
-    logger.warn('[bootstrap] Session 使用内存存储（重启后登录状态清空，不适合生产）');
-  }
-
-  app.use(
-    session({
-      store: sessionStore,
-      secret: config.sessionSecret,
-      resave: false,
-      saveUninitialized: false,
-      name: 'louge.sid',
-      cookie: {
-        httpOnly: true,
-        secure: config.cookieSecure,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        sameSite: 'lax',
-      },
-    })
-  );
-
-  app.use(requestContext);
-  if (config.liveReloadEnabled) {
-    app.get('/__live-reload/events', liveReloadSseHandler);
-  }
-  app.use(csrfProtection);
-  app.use(attachI18n);
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        useDefaults: false,
-        directives: buildCspDirectives(),
-      },
-    })
-  );
-  registerWebRoutes(app);
-  startLiveReloadWatcher();
-
-  app.use((req, res) => {
-    res.status(404);
-    renderPage(res, 'error', {
-      title: req.t('页面不存在'),
-      message: req.t('找不到 {path}，请确认地址是否正确。', { path: req.path }),
-      errorCode: 'NOT_FOUND',
-      requestId: req.requestId,
-    });
-  });
-
-  app.use(errorHandler);
-
-  server = app.listen(config.port, '0.0.0.0', () => {
-    logger.info('Application started successfully', {
-      ...config.getPrivacySafeSummary(),
-      debugFeatures: [
-        'requestId logging',
-        'linear chat loading',
-        'linear chat UX',
-        'assistant rewrites',
-      ],
-    });
-  });
+  server = await createApp();
+  await server.listen({ port: config.port, host: '0.0.0.0' });
+  logStartup();
+  logger.info(`Fastify server listening on http://0.0.0.0:${config.port}`);
 }
 
 bootstrap().catch((error) => {

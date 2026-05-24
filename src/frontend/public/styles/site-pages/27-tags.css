@@ -1,0 +1,193 @@
+/* Tag input, suggestion, chip styles */
+
+.tag-field-group {
+  align-content: start;
+}
+.tag-input-source {
+  display: none !important;
+}
+
+.tag-input-shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: rgba(8, 8, 14, 0.5);
+  cursor: text;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.tag-input-shell:focus-within {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.055);
+}
+
+.tag-input-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tag-input-chip,
+.tag-suggestion-chip,
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tag-input-chip button,
+.public-filter-panel .public-tag-filter-field .tag-input-chip button {
+  display: inline-grid !important;
+  place-items: center;
+  flex: 0 0 16px;
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tag-input-chip button:hover,
+.public-filter-panel .public-tag-filter-field .tag-input-chip button:hover {
+  background: rgba(239, 96, 96, 0.2) !important;
+  color: var(--danger) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.tag-input-editor {
+  flex: 1 1 120px;
+  min-width: 100px;
+  height: 26px;
+  padding: 0 4px;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.tag-input-meta {
+  flex: 0 0 100%;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.tag-suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tag-suggestion-chip {
+  cursor: pointer;
+}
+.tag-suggestion-chip:hover,
+.tag-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.tag-suggestion-chip span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.public-tag-filter-field {
+  min-width: 0;
+}
+.public-tag-filter-field .tag-input-shell {
+  min-height: 44px;
+}
+.admin-import-tag-field .tag-input-shell {
+  min-height: 40px;
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-shell {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-color: var(--border);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.015);
+  box-shadow: none;
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-shell:focus-within {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.055);
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-chip-list {
+  flex: 0 1 auto;
+  max-width: 55%;
+  overflow: hidden;
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-chip {
+  min-height: 24px;
+  max-width: 100%;
+  padding: 2px 6px 2px 8px;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-editor {
+  height: 24px;
+  min-width: 140px;
+}
+
+.public-filter-panel .public-tag-filter-field .tag-input-meta {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .tag-input-shell {
+    min-height: 44px;
+  }
+  .tag-input-editor {
+    flex-basis: 100%;
+  }
+}

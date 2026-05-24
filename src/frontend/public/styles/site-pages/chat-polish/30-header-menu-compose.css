@@ -1,0 +1,12 @@
+/* Header, menu, compose — handled by 50-chat.css */
+
+.more-menu {
+  position: relative;
+}
+.chat-more-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+.chat-more-menu summary::-webkit-details-marker {
+  display: none;
+}

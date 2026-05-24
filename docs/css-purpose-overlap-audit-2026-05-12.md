@@ -1,7 +1,7 @@
 # CSS 相同目的样式文件排查报告
 
 时间：2026-05-12 17:54 GMT+8  
-范围：`/opt/openclaw/workspace/project` 下 CSS / SCSS / SASS / LESS 文件  
+范围：`<workspace-project-root>` 下 CSS / SCSS / SASS / LESS 文件  
 重点项目：`project/app/louge-roleplay`
 
 ---

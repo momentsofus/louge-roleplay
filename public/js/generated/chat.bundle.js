@@ -1222,14 +1222,23 @@
         streamOptions || {}
       );
 
+      const headers = new Headers({
+        Accept: 'application/x-ndjson',
+        'X-Requested-With': 'fetch',
+      });
+      const csrfToken =
+        window.AI_ROLEPLAY_CSRF_TOKEN ||
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+        '';
+      if (csrfToken) {
+        headers.set('X-CSRF-Token', csrfToken);
+      }
+
       const response = await fetch(request.endpoint, {
         method: 'POST',
         body: new URLSearchParams(request.payload),
         signal: request.abortController ? request.abortController.signal : undefined,
-        headers: {
-          Accept: 'application/x-ndjson',
-          'X-Requested-With': 'fetch',
-        },
+        headers,
       });
 
       const responseType = String(response.headers.get('content-type') || '').toLowerCase();

@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-05-24
+
+### Added
+
+- 新增 Next 页面解析回归测试，覆盖核心页面迁移后的 legacy 包装、路由映射与页面数据抽取。
+- 新增 Next `/api/admin/*` 清晰 JSON 404 兜底，避免后台 API 误调用返回空 HTML。
+
+### Changed
+
+- 将前端页面迁移到 Next 网关承载，并保留 legacy 后端页面渲染作为兼容源，统一公开页、登录注册、聊天、控制台和后台入口。
+- 为 Next 页面补充兼容型安全响应头，并增强 legacy HTML/资源代理的状态、内容类型和错误兜底处理。
+- 升级 Fastify/legacy 兼容层，确保 redirect/send/end/render 后停止后续 handler，降低未登录或异常请求继续进入业务逻辑的风险。
+
+### Fixed
+
+- 修复重构后 GET 页面 CSRF token 初始化/注入不完整导致聊天流式、编辑、登录等写操作出现 `CSRF_TOKEN_INVALID` 的问题。
+- 修复登录、聊天、客户端错误上报等路径在 `req.body` 或 `req.session.user` 缺失时可能触发 500 的问题。
+- 修复公开角色不存在页面 HTML 状态码仍为 200、`/favicon.ico` 返回 404，以及 legacy 404/5xx/非 HTML 响应被 Next 包装成空白正常页的问题。
+
 ## [1.6.2] - 2026-05-21
 
 ### Added

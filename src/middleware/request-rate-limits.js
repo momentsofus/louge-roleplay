@@ -1,41 +1,60 @@
 /**
  * @file src/middleware/request-rate-limits.js
- * @description Express rate-limit middleware for sensitive write/auth routes. These guards complement
- * the Redis-backed business limits so static analysis and production traffic both see an explicit
- * per-route throttle before handlers run.
+ * @description Fastify-compatible lightweight per-route throttle for sensitive write/auth routes.
  */
 
-const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { getClientIp } = require('../server-helpers/request-meta');
 
-function buildRateLimitHandler(message) {
-  return (_req, res) => {
-    if (res.headersSent) return;
-    res.status(429).format({
-      json: () =>
-        res.json({
-          ok: false,
-          error: {
-            code: 'RATE_LIMITED',
-            message,
-          },
-        }),
-      html: () =>
-        res.send(`<!doctype html><meta charset="utf-8"><title>请求太频繁</title><p>${message}</p>`),
-      default: () => res.type('text/plain').send(message),
+const buckets = new Map();
+
+function cleanupExpired(now = Date.now()) {
+  for (const [key, bucket] of buckets.entries()) {
+    if (bucket.resetAt <= now) buckets.delete(key);
+  }
+}
+
+function sendRateLimitResponse(req, res, message) {
+  if (res.headersSent || res.writableEnded) return;
+  const accept = req.accepts ? req.accepts(['json', 'html', 'text']) : false;
+  res.status(429);
+  if (accept === 'json') {
+    res.json({
+      ok: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message,
+      },
     });
-  };
+    return;
+  }
+  if (accept === 'html') {
+    res.type('html').send(`<!doctype html><meta charset="utf-8"><title>请求太频繁</title><p>${message}</p>`);
+    return;
+  }
+  res.type('text/plain').send(message);
 }
 
 function createRouteRateLimit({ windowSeconds, limit, message }) {
-  return rateLimit({
-    windowMs: windowSeconds * 1000,
-    limit,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    keyGenerator: (req) => ipKeyGenerator(getClientIp(req)),
-    handler: buildRateLimitHandler(message),
-  });
+  return (req, res, next) => {
+    const now = Date.now();
+    cleanupExpired(now);
+    const key = `${getClientIp(req)}:${req.method}:${req.path}`;
+    const current = buckets.get(key) || { count: 0, resetAt: now + windowSeconds * 1000 };
+    if (current.resetAt <= now) {
+      current.count = 0;
+      current.resetAt = now + windowSeconds * 1000;
+    }
+    current.count += 1;
+    buckets.set(key, current);
+    res.setHeader('RateLimit-Limit', String(limit));
+    res.setHeader('RateLimit-Remaining', String(Math.max(0, limit - current.count)));
+    res.setHeader('RateLimit-Reset', String(Math.ceil(current.resetAt / 1000)));
+    if (current.count > limit) {
+      sendRateLimitResponse(req, res, message);
+      return;
+    }
+    next();
+  };
 }
 
 const authFormRateLimit = createRouteRateLimit({

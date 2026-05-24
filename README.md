@@ -37,7 +37,7 @@
 ## 快速启动
 
 ```bash
-cd /opt/openclaw/workspace/project/app/louge-roleplay
+cd <project-root>
 npm install
 cp .env.example .env
 npm run db:init
@@ -117,9 +117,12 @@ journalctl -u ai-roleplay-site.service -f
 
 | 路径 | 职责 |
 |---|---|
-| `src/server.js` | Express 启动壳：DB/Redis 初始化、中间件、路由、404、错误处理。 |
-| `src/routes/web-routes.js` | Web 路由聚合入口，按公开页、认证、后台、角色、聊天等子路由注册。 |
-| `src/routes/web/` | 按域拆分的 Web 路由：`admin/`、`auth/`、`chat/`、public、character 等。 |
+| `src/server.js` | 一键启动入口：生产配置校验、DB/Redis 初始化、恢复遗留 LLM 任务并启动监听。 |
+| `src/backend/app.js` | Express 应用装配：中间件、Session、CSP、静态资源、业务路由、404 与错误处理。 |
+| `src/backend/routes/web-routes.js` | Web/API 路由聚合入口，按公开页、认证、后台、角色、聊天等子路由注册。 |
+| `src/backend/routes/web/` | 按域拆分的 Web/API 路由：`admin/`、`auth/`、`chat/`、public、character 等。 |
+| `src/frontend/public/` | 前端静态资源源码与构建产物；线上仍通过 `/public/*` 访问。 |
+| `public` | 指向 `src/frontend/public` 的兼容软链接，保留旧脚本、CI 和历史上传路径兼容。 |
 | `src/server-helpers.js` | 页面渲染、参数解析、日志脱敏、聊天页 view model、NDJSON 辅助。 |
 | `src/services/` | 业务服务层：用户、角色、会话、LLM、套餐、验证码、通知、导入等。 |
 | `src/services/conversation-service.js` | 会话兼容门面；具体缓存、校验、路径查询已拆到 `src/services/conversation/`。 |
@@ -156,8 +159,9 @@ journalctl -u ai-roleplay-site.service -f
 browser
   -> src/server.js
   -> requestContext / session / i18n / csrf
-  -> src/routes/web-routes.js
-  -> src/routes/web/*
+  -> src/backend/app.js
+  -> src/backend/routes/web-routes.js
+  -> src/backend/routes/web/*
   -> src/services/*
   -> src/lib/db.js / src/lib/redis.js
   -> renderPage(view + layout)
@@ -213,17 +217,17 @@ npm run db:init
 
 ### CSS
 
-`public/styles/site-pages.css` 是构建产物，运行时加载；源码入口是 `public/styles/site-pages.src.css`。修改样式模块后运行：
+`src/frontend/public/styles/site-pages.css` 是构建产物，运行时仍以 `/public/styles/site-pages.css` 加载；源码入口是 `src/frontend/public/styles/site-pages.src.css`。仓库根 `public` 是兼容软链接，所以旧命令和 URL 不变。修改样式模块后运行：
 
 ```bash
 npm run build:css
 ```
 
-通知样式已拆到 `public/styles/site-pages/notifications/`，后台样式已拆到 `public/styles/site-pages/admin/`，聊天 polish 也有独立子目录。详见 `public/styles/README.md` 与 `docs/CSS_ARCHITECTURE.md`。
+通知样式已拆到 `src/frontend/public/styles/site-pages/notifications/`，后台样式已拆到 `src/frontend/public/styles/site-pages/admin/`，聊天 polish 也有独立子目录。详见 `src/frontend/public/styles/README.md` 与 `docs/CSS_ARCHITECTURE.md`。
 
 ### JS
 
-`public/js/chat-page.js` 是历史兼容入口，真实聊天实现已拆到 `public/js/chat/`，构建后由聊天页加载：
+`src/frontend/public/js/chat-page.js` 是历史兼容入口，真实聊天实现已拆到 `src/frontend/public/js/chat/`，构建后由聊天页加载：
 
 ```text
 public/js/generated/chat.bundle.js

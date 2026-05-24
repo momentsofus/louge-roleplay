@@ -3,6 +3,9 @@
  * @description EJS 页面渲染、默认 meta 与通用提示页封装。
  */
 
+const ejs = require('ejs');
+const path = require('node:path');
+
 const config = require('../config');
 const logger = require('../lib/logger');
 const { translate, translateHtml } = require('../i18n');
@@ -113,7 +116,13 @@ async function getCachedClientNotificationBootstrap(user, options = {}) {
   return notifications;
 }
 
-async function renderPage(res, view, params = {}) {
+async function renderViewToHtml(view, data) {
+  return ejs.renderFile(path.join(__dirname, '..', 'views', `${view}.ejs`), data, {
+    async: false,
+  });
+}
+
+async function buildPageHtml(res, view, params = {}) {
   const locale = res.locals.locale || 'zh-CN';
   const t = res.locals.t || ((key, vars) => translate(locale, key, vars));
   const titleSource = params.title || config.appName;
@@ -151,58 +160,72 @@ async function renderPage(res, view, params = {}) {
     ? params.fontStylesheetUrls
     : [];
 
-  return new Promise((resolve) => {
-    res.render(
+  try {
+    const html = await renderViewToHtml(view, {
+      ...params,
+      currentUser: res.locals.currentUser,
+      locale,
+      t,
+      csrfToken: res.locals.csrfToken || '',
+      cspNonce: res.locals.cspNonce || '',
+      clientI18nMessages: res.locals.clientI18nMessages || {},
+      viewModel,
+      navigation,
+      assetUrl,
+      assetVersion,
+    });
+    const translatedHtml = translateHtml(locale, html);
+    return renderViewToHtml('layout', {
+      title,
+      body: translatedHtml,
+      currentUser: res.locals.currentUser,
+      appName: config.appName,
+      appUrl: config.appUrl,
+      meta,
+      escapeHtml,
+      locale,
+      t,
+      csrfToken: res.locals.csrfToken || '',
+      cspNonce: res.locals.cspNonce || '',
+      clientI18nMessages: res.locals.clientI18nMessages || {},
+      viewModel,
+      navigation,
+      clientNotifications,
+      unreadSiteMessageCount,
+      unreadSupportTicketCount,
+      fontStylesheetUrls,
+      assetUrl,
+      assetVersion,
+      localeSwitchLinks: res.locals.localeSwitchLinks || {
+        'zh-TW': '?lang=zh-TW',
+        'zh-CN': '?lang=zh-CN',
+        en: '?lang=en',
+      },
+      liveReloadEnabled,
+      liveReloadAssetVersion,
+    });
+  } catch (viewError) {
+    logger.error('[renderPage] View 渲染失败', {
       view,
-      { ...params, viewModel, navigation, assetUrl, assetVersion },
-      (viewError, html) => {
-        if (viewError) {
-          logger.error('[renderPage] View 渲染失败', {
-            view,
-            error: viewError.message,
-            errorName: viewError.name,
-            stack: viewError.stack,
-            userId: res.locals.currentUser?.id || null,
-            path: res.req?.originalUrl || res.req?.url || '',
-          });
-          res.status(500).type('text').send(t('页面渲染失败，请稍后重试。'));
-          resolve();
-          return;
-        }
-        const translatedHtml = translateHtml(locale, html);
-        res.render('layout', {
-          title,
-          body: translatedHtml,
-          currentUser: res.locals.currentUser,
-          appName: config.appName,
-          appUrl: config.appUrl,
-          meta,
-          escapeHtml,
-          locale,
-          t,
-          csrfToken: res.locals.csrfToken || '',
-          cspNonce: res.locals.cspNonce || '',
-          clientI18nMessages: res.locals.clientI18nMessages || {},
-          viewModel,
-          navigation,
-          clientNotifications,
-          unreadSiteMessageCount,
-          unreadSupportTicketCount,
-          fontStylesheetUrls,
-          assetUrl,
-          assetVersion,
-          localeSwitchLinks: res.locals.localeSwitchLinks || {
-            'zh-TW': '?lang=zh-TW',
-            'zh-CN': '?lang=zh-CN',
-            en: '?lang=en',
-          },
-          liveReloadEnabled,
-          liveReloadAssetVersion,
-        });
-        resolve();
-      }
-    );
-  });
+      error: viewError.message,
+      errorName: viewError.name,
+      stack: viewError.stack,
+      userId: res.locals.currentUser?.id || null,
+      path: res.req?.originalUrl || res.req?.url || '',
+    });
+    throw viewError;
+  }
+}
+
+async function renderPage(res, view, params = {}) {
+  const locale = res.locals.locale || 'zh-CN';
+  const t = res.locals.t || ((key, vars) => translate(locale, key, vars));
+  try {
+    const html = await buildPageHtml(res, view, params);
+    res.status(res.statusCode || 200).type('html').send(html);
+  } catch (_) {
+    res.status(500).type('text').send(t('页面渲染失败，请稍后重试。'));
+  }
 }
 
 function renderRegisterPage(res, options = {}) {
@@ -225,6 +248,7 @@ module.exports = {
   escapeHtml,
   buildAbsoluteUrl,
   buildDefaultMeta,
+  buildPageHtml,
   renderPage,
   renderRegisterPage,
   renderValidationMessage,

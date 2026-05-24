@@ -43,7 +43,8 @@ async function requireAuth(req, res, next) {
   }
   req.session.user = await hydrateSessionUser(req.session.user, user);
   res.locals.currentUser = req.session.user;
-  return next();
+  if (typeof next === 'function') return next();
+  return undefined;
 }
 
 async function requireAdmin(req, res, next) {
@@ -113,7 +114,8 @@ async function requireAdmin(req, res, next) {
       });
     });
   }
-  return next();
+  if (typeof next === 'function') return next();
+  return undefined;
 }
 
 module.exports = {
