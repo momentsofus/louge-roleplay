@@ -1,4 +1,5 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://127.0.0.1:3217';
+export const API_BASE = process.env.BACKEND_API_BASE || process.env.NEXT_PUBLIC_API_BASE || 'http://127.0.0.1:3217';
+export const API_ORIGIN = new URL(API_BASE).origin;
 
 export type Healthz = {
   ok: boolean;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { backendAction } from '@/lib/routes';
 
 type ChatClientProps = { conversationId: string; parentMessageId?: string; characterName: string };
 
@@ -41,7 +42,7 @@ export function ChatComposer({ conversationId, parentMessageId, characterName }:
     } finally { setStreaming(false); }
   }
 
-  return <form className="chat-compose-next" onSubmit={onSubmit} action={`/chat/${conversationId}/message`} method="post">
+  return <form className="chat-compose-next" onSubmit={onSubmit} action={backendAction(`/chat/${conversationId}/message`)} method="post">
     {parentMessageId && <input type="hidden" name="parentMessageId" value={parentMessageId} />}
     <textarea name="content" value={content} onChange={(e) => setContent(e.target.value)} maxLength={4000} placeholder="输入你想说的话…第一次也可以直接发送空白开场。" />
     {error && <p className="form-message form-message--error">{error}</p>}

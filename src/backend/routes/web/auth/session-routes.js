@@ -20,8 +20,9 @@ function registerAuthSessionRoutes(app, ctx) {
 
   const handleLoginSubmit = async (req, res, next) => {
     try {
-      const login = String(req.body.login || '').trim();
-      const password = String(req.body.password || '').trim();
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const login = String(body.login || '').trim();
+      const password = String(body.password || '').trim();
       const ip = getClientIp(req);
       const limited = await hitLimit(`rate:login:${ip}`, 60, 20);
       if (limited) {
@@ -94,7 +95,7 @@ function registerAuthSessionRoutes(app, ctx) {
       return res.redirect('/dashboard');
     } catch (error) {
       logger.error('Login request failed', {
-        ...buildLoginLogMeta(req, { login: req.body.login }),
+        ...buildLoginLogMeta(req, { login: req.body?.login }),
         error: error.message,
         stack: error.stack,
       });
@@ -103,6 +104,10 @@ function registerAuthSessionRoutes(app, ctx) {
   };
 
   const handleLogoutSubmit = (req, res) => {
+    if (!req.session || typeof req.session.destroy !== 'function') {
+      res.clearCookie('louge.sid');
+      return res.redirect('/');
+    }
     req.session.destroy(() => {
       res.clearCookie('louge.sid');
       res.redirect('/');

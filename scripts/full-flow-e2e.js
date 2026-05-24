@@ -76,6 +76,8 @@ function makeMockResponse() {
     statusCode: 200,
     redirectedTo: '',
     rendered: null,
+    sentBody: null,
+    contentType: '',
     redirect(location) {
       this.redirectedTo = location;
       return this;
@@ -89,10 +91,12 @@ function makeMockResponse() {
       if (typeof callback === 'function') callback(null, '<html>ok</html>');
       return this;
     },
-    type() {
+    type(contentType) {
+      this.contentType = contentType;
       return this;
     },
-    send() {
+    send(body) {
+      this.sentBody = body;
       return this;
     },
   };
@@ -314,7 +318,9 @@ async function main() {
   const res = makeMockResponse();
   const conversationForRender = await getConversationById(conversationId, userId);
   await renderChatPage(req, res, conversationForRender);
-  assert.equal(res.rendered?.view, 'layout', 'renderChatPage should render layout');
+  assert.equal(res.statusCode, 200, 'renderChatPage should keep successful status');
+  assert.match(String(res.contentType), /html/, 'renderChatPage should send html content');
+  assert.match(String(res.sentBody || ''), /chat-root|聊天|E2E 测试会话/, 'renderChatPage should render chat html');
 
   const overview = await getAdminOverview();
   assert.ok(Number.isFinite(overview.totalUsers), 'admin overview should load');

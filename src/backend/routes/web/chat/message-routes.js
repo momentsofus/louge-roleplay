@@ -30,17 +30,19 @@ function registerChatMessageRoutes(app, ctx) {
   app.post('/chat/:conversationId/message', requireAuth, async (req, res, next) => {
     let conversationId;
     try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const currentUser = req.session?.user || {};
       conversationId = parseIdParam(req.params.conversationId, '会话 ID');
-      const rawContent = String(req.body.content || '');
+      const rawContent = String(body.content || '');
       const limited = await hitLimit(
-        `rate:chat-message:${req.session.user.id}:${getClientIp(req)}`,
+        `rate:chat-message:${currentUser.id || 'anonymous'}:${getClientIp(req)}`,
         60,
         30
       );
       if (limited) {
         return renderPage(res, 'message', { title: '提示', message: '发送太频繁，请稍后再试。' });
       }
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+      const parentMessageId = parseIntegerField(body.parentMessageId, {
         fieldLabel: '父消息 ID',
         min: 1,
         allowEmpty: true,
@@ -79,7 +81,7 @@ function registerChatMessageRoutes(app, ctx) {
 
       const reply = await generateReplyViaGateway({
         requestId: req.requestId,
-        userId: req.session.user.id,
+        userId: currentUser.id,
         conversationId,
         character: {
           name: conversation.character_name,
@@ -91,7 +93,7 @@ function registerChatMessageRoutes(app, ctx) {
         userMessage: content,
         promptKind,
         modelMode: conversation.selected_model_mode || 'standard',
-        user: req.session.user,
+        user: currentUser,
       });
 
       const replyMessageId = await addMessage({
@@ -117,7 +119,7 @@ function registerChatMessageRoutes(app, ctx) {
         error.message === 'REQUEST_QUOTA_EXCEEDED' || error.message === 'TOKEN_QUOTA_EXCEEDED';
       if (!isQuotaError && conversationId) {
         try {
-          const conv = await getConversationById(conversationId, req.session.user.id);
+          const conv = await getConversationById(conversationId, req.session?.user?.id);
           if (conv) {
             return await renderChatPage(req, res, conv, {
               errorMessage: 'AI 回复失败，请稍后重试。如持续出现，请联系管理员。',
@@ -135,10 +137,12 @@ function registerChatMessageRoutes(app, ctx) {
     let conversationId;
     const ndjson = createNdjsonResponder(req, res);
     try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const currentUser = req.session?.user || {};
       conversationId = parseIdParam(req.params.conversationId, '会话 ID');
-      const rawContent = String(req.body.content || '');
+      const rawContent = String(body.content || '');
       const limited = await hitLimit(
-        `rate:chat-stream:${req.session.user.id}:${getClientIp(req)}`,
+        `rate:chat-stream:${currentUser.id || 'anonymous'}:${getClientIp(req)}`,
         60,
         30
       );
@@ -147,7 +151,7 @@ function registerChatMessageRoutes(app, ctx) {
         ndjson.end();
         return;
       }
-      const parentMessageId = parseIntegerField(req.body.parentMessageId, {
+      const parentMessageId = parseIntegerField(body.parentMessageId, {
         fieldLabel: '父消息 ID',
         min: 1,
         allowEmpty: true,
@@ -212,7 +216,7 @@ function registerChatMessageRoutes(app, ctx) {
 
       const replyContent = await streamChatReplyToNdjson({
         requestId: req.requestId,
-        userId: req.session.user.id,
+        userId: currentUser.id,
         conversationId,
         character: buildConversationCharacterPayload(conversation),
         messages: history,
@@ -221,7 +225,7 @@ function registerChatMessageRoutes(app, ctx) {
         modelMode: conversation.selected_model_mode || 'standard',
         signal: ndjson.abortController.signal,
         safeWrite: ndjson.safeWrite,
-        user: req.session.user,
+        user: currentUser,
       });
 
       if (ndjson.isClosed() || ndjson.abortController.signal.aborted) {

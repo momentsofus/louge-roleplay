@@ -7,8 +7,8 @@ const fastify = require('fastify');
 
 const config = require('../config');
 const logger = require('../lib/logger');
-const { getDbType, query } = require('../lib/db');
-const { redisClient, isRedisReal } = require('../lib/redis');
+const { getDbType } = require('../lib/db');
+const { isRedisReal } = require('../lib/redis');
 const { startLiveReloadWatcher, liveReloadSseHandler } = require('../services/live-reload-service');
 const { registerWebRoutes } = require('../routes/web-routes');
 const {

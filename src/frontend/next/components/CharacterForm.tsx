@@ -1,8 +1,9 @@
-import { assetUrl, backendAction } from '@/lib/backend';
+import { assetUrl } from '@/lib/backend';
+import { backendAction } from '@/lib/routes';
 import type { CharacterFormData } from '@/lib/scrape';
 
 function Field({ label, note, children, large = false }: { label: string; note?: string; children: React.ReactNode; large?: boolean }) {
-  return <label className={`field-block${large ? ' field-block--large' : ''}`}><span>{label}</span>{children}{note ? <small>{note}</small> : null}</label>;
+  return <div className={`field-block${large ? ' field-block--large' : ''}`}><span>{label}</span>{children}{note ? <small>{note}</small> : null}</div>;
 }
 
 export function CharacterForm({ form }: { form: CharacterFormData }) {
@@ -28,11 +29,11 @@ export function CharacterForm({ form }: { form: CharacterFormData }) {
         </div>
         <div className="media-upload-grid">
           <Field label="角色头像（可选）" note="支持 jpg、png、webp、gif。">
-            {form.avatarImagePath ? <img className="upload-preview-img upload-preview-img--avatar" src={assetUrl(form.avatarImagePath)} alt="当前角色头像" /> : null}
+            {form.avatarImagePath ? <picture><img className="upload-preview-img upload-preview-img--avatar" src={assetUrl(form.avatarImagePath)} alt="当前角色头像" /></picture> : null}
             <input id="avatarImage" name="avatarImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
           </Field>
           <Field label="对话背景图（可选）" note="不上传就使用默认背景。">
-            {form.backgroundImagePath ? <img className="upload-preview-img" src={assetUrl(form.backgroundImagePath)} alt="当前对话背景" /> : null}
+            {form.backgroundImagePath ? <picture><img className="upload-preview-img" src={assetUrl(form.backgroundImagePath)} alt="当前对话背景" /></picture> : null}
             <input id="backgroundImage" name="backgroundImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
           </Field>
         </div>
@@ -40,8 +41,8 @@ export function CharacterForm({ form }: { form: CharacterFormData }) {
         <section className="sub-panel">
           <h2>补充规则</h2>
           <p>需要额外强调的设定可以写在这里；不需要也可以留空。</p>
-          {[...form.extraItems, { key: '', value: '', isEnabled: true }].map((item, index) => (
-            <div className="extra-rule" key={index}>
+          {[...form.extraItems, { key: '', value: '', isEnabled: true }].map((item) => (
+            <div className="extra-rule" key={`${item.key}-${item.value}-${item.isEnabled ? 'enabled' : 'disabled'}`}>
               <input name="extraPromptItemKey" maxLength={5000} defaultValue={item.key} placeholder="标题，比如：世界规则" />
               <textarea name="extraPromptItemValue" rows={3} maxLength={5000} defaultValue={item.value} placeholder="补充内容" />
               <select name="extraPromptItemEnabled" defaultValue={item.isEnabled ? '1' : '0'}><option value="1">启用</option><option value="0">停用</option></select>

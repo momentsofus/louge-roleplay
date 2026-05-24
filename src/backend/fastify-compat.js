@@ -23,7 +23,6 @@ const fastifyMultipart = require('@fastify/multipart');
 
 const config = require('../config');
 const { createSessionStore } = require('./session-store');
-const { redisClient, isRedisReal } = require('../lib/redis');
 const { csrfProtection } = require('../middleware/csrf');
 const { requestContext } = require('../middleware/request-context');
 const { attachI18n } = require('../middleware/i18n');
@@ -134,19 +133,35 @@ async function parseMultipartIntoLegacyShape(request) {
 }
 
 
+function responseFinished(res) {
+  return Boolean(res?.__fastifyCompat?.sent || res?.writableEnded || res?.headersSent);
+}
+
 function runConnectMiddleware(fn, req, res) {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const next = (error) => {
+    const settle = (error) => {
       if (settled) return;
       settled = true;
       if (error) reject(error);
       else resolve();
     };
+    const next = (error) => settle(error);
     try {
-      fn(req, res, next);
+      const result = fn(req, res, next);
+      if (result && typeof result.then === 'function') {
+        result.then(() => settle(), settle);
+      }
+      if (responseFinished(res)) {
+        settle();
+        return;
+      }
+      const done = res.__fastifyCompat?.done;
+      if (done && typeof done.then === 'function') {
+        done.then(() => settle(), settle);
+      }
     } catch (error) {
-      reject(error);
+      settle(error);
     }
   });
 }
@@ -166,6 +181,14 @@ function runLegacyHandler(fn, req, res) {
       if (result && typeof result.then === 'function') {
         result.then(() => settle(), settle);
         return;
+      }
+      if (responseFinished(res)) {
+        settle();
+        return;
+      }
+      const done = res.__fastifyCompat?.done;
+      if (done && typeof done.then === 'function') {
+        done.then(() => settle(), settle);
       }
       if (fn.length >= 3) {
         setTimeout(() => settle(), 25);
@@ -187,11 +210,80 @@ function accepts(req, type) {
   return false;
 }
 
+function syncSessionHelpers(rawReq, request) {
+  const session = rawReq.session;
+  if (!session || session.__fastifyCompatSessionSynced) return;
+
+  const originalRegenerate = typeof session.regenerate === 'function' ? session.regenerate.bind(session) : null;
+  if (originalRegenerate) {
+    session.regenerate = (keys, callback) => {
+      if (typeof keys === 'function') {
+        callback = keys;
+        keys = undefined;
+      }
+      const sync = () => {
+        rawReq.session = request.session;
+        syncSessionHelpers(rawReq, request);
+      };
+      if (typeof callback === 'function') {
+        return originalRegenerate(keys, (error) => {
+          sync();
+          callback(error);
+        });
+      }
+      return originalRegenerate(keys).then(
+        (value) => {
+          sync();
+          return value;
+        },
+        (error) => {
+          sync();
+          throw error;
+        }
+      );
+    };
+  }
+
+  const originalDestroy = typeof session.destroy === 'function' ? session.destroy.bind(session) : null;
+  if (originalDestroy) {
+    session.destroy = (callback) => {
+      const sync = () => {
+        rawReq.session = request.session;
+      };
+      if (typeof callback === 'function') {
+        return originalDestroy((error) => {
+          sync();
+          callback(error);
+        });
+      }
+      return originalDestroy().then(
+        (value) => {
+          sync();
+          return value;
+        },
+        (error) => {
+          sync();
+          throw error;
+        }
+      );
+    };
+  }
+
+  Object.defineProperty(session, '__fastifyCompatSessionSynced', {
+    value: true,
+    enumerable: false,
+    configurable: true,
+  });
+}
+
 function decorateRequest(rawReq, request) {
   rawReq.id = request.id;
   rawReq.params = request.params || {};
   rawReq.query = request.query || {};
+  rawReq.body = request.body || {};
+  rawReq.files = rawReq.files || request.files || {};
   rawReq.session = request.session;
+  syncSessionHelpers(rawReq, request);
   rawReq.sessionStore = request.sessionStore;
   rawReq.hostname = request.hostname;
   rawReq.ip = request.ip;
@@ -232,6 +324,7 @@ function decorateResponse(rawReq, rawRes, reply, viewRenderer) {
       flushHeaders:
         typeof rawRes.flushHeaders === 'function' ? rawRes.flushHeaders.bind(rawRes) : null,
       pending: [],
+      sent: false,
       done,
       resolveDone,
     };
@@ -271,6 +364,7 @@ function decorateResponse(rawReq, rawRes, reply, viewRenderer) {
   };
   rawRes.write = (chunk, encoding, callback) => rawRes.__fastifyCompat.write(chunk, encoding, callback);
   rawRes.end = (chunk, encoding, callback) => {
+    rawRes.__fastifyCompat.sent = true;
     rawRes.__fastifyCompat.resolveDone();
     return rawRes.__fastifyCompat.end(chunk, encoding, callback);
   };
@@ -279,14 +373,16 @@ function decorateResponse(rawReq, rawRes, reply, viewRenderer) {
     return rawRes;
   };
   rawRes.json = (payload) => {
-    if (rawRes.writableEnded || reply.sent) return rawRes;
+    if (rawRes.__fastifyCompat.sent || rawRes.writableEnded || reply.sent) return rawRes;
+    rawRes.__fastifyCompat.sent = true;
     reply.type('application/json; charset=utf-8').send(payload);
     rawRes.__fastifyCompat.resolveDone();
     return rawRes;
   };
   rawRes.send = (payload) => {
-    if (rawRes.writableEnded || reply.sent) return rawRes;
+    if (rawRes.__fastifyCompat.sent || rawRes.writableEnded || reply.sent) return rawRes;
     if (Buffer.isBuffer(payload)) {
+      rawRes.__fastifyCompat.sent = true;
       reply.send(payload);
       rawRes.__fastifyCompat.resolveDone();
       return rawRes;
@@ -297,13 +393,16 @@ function decorateResponse(rawReq, rawRes, reply, viewRenderer) {
     if (!rawRes.getHeader('content-type')) {
       reply.type('text/html; charset=utf-8');
     }
+    rawRes.__fastifyCompat.sent = true;
     reply.send(payload == null ? '' : String(payload));
     rawRes.__fastifyCompat.resolveDone();
     return rawRes;
   };
   rawRes.redirect = (statusOrUrl, maybeUrl) => {
+    if (rawRes.__fastifyCompat.sent || rawRes.writableEnded || reply.sent) return rawRes;
     const statusCode = typeof statusOrUrl === 'number' ? statusOrUrl : 302;
     const url = typeof statusOrUrl === 'number' ? maybeUrl : statusOrUrl;
+    rawRes.__fastifyCompat.sent = true;
     reply.redirect(url, statusCode);
     rawRes.__fastifyCompat.resolveDone();
     return rawRes;
@@ -320,8 +419,9 @@ function decorateResponse(rawReq, rawRes, reply, viewRenderer) {
           }
           return undefined;
         }
-        if (!rawRes.writableEnded) {
+        if (!rawRes.__fastifyCompat.sent && !rawRes.writableEnded) {
           rawRes.setHeader('content-type', 'text/html; charset=utf-8');
+          rawRes.__fastifyCompat.sent = true;
           rawRes.__fastifyCompat.end(html);
           rawRes.__fastifyCompat.resolveDone();
         }
@@ -374,18 +474,18 @@ function createRouteRegistrar(server, viewRenderer) {
           await parseMultipartIntoLegacyShape(request);
           decorateRequest(req, request);
           for (const handler of handlers) {
-            if (reply.sent || res.writableEnded) break;
+            if (reply.sent || res.writableEnded || res.__fastifyCompat?.sent) break;
             await runLegacyHandler(handler, req, res);
             await drainPendingRenders(res);
           }
           await drainPendingRenders(res);
-          if (!res.writableEnded && !reply.sent) {
+          if (!res.__fastifyCompat?.sent && !res.writableEnded && !reply.sent) {
             await Promise.race([
               res.__fastifyCompat.done,
               new Promise((resolve) => setTimeout(resolve, 1000)),
             ]);
           }
-          if (!res.writableEnded && !reply.sent) {
+          if (!res.__fastifyCompat?.sent && !res.writableEnded && !reply.sent) {
             reply.send('');
           }
         } catch (error) {
@@ -423,7 +523,7 @@ function buildFastifyCspDirectives(config) {
   return {
     ...directives,
     scriptSrc: directives.scriptSrc.map((item) =>
-      typeof item === 'function' ? (request, reply) => `'nonce-${reply?.raw?.locals?.cspNonce || ''}'` : item
+      typeof item === 'function' ? (_request, reply) => `'nonce-${reply?.raw?.locals?.cspNonce || ''}'` : item
     ),
   };
 }
@@ -462,6 +562,7 @@ async function registerFastifyInfrastructure(server) {
   await server.register(fastifyStatic, {
     root: path.join(__dirname, '..', 'frontend', 'public'),
     prefix: '/public/',
+    decorateReply: false,
     etag: true,
     lastModified: true,
     maxAge: '7d',
@@ -497,11 +598,8 @@ function registerFastifyHooks(server) {
   server.addHook('preHandler', async (request, reply) => {
     decorateRequest(request.raw, request);
     decorateResponse(request.raw, reply.raw, reply, request.server.view.bind(request.server));
-    if (SAFE_METHODS.has(request.method)) {
-      await runConnectMiddleware(attachI18n, request.raw, reply.raw);
-      return;
-    }
     await runConnectMiddleware(csrfProtection, request.raw, reply.raw);
+    if (responseFinished(reply.raw) || reply.sent) return;
     await runConnectMiddleware(attachI18n, request.raw, reply.raw);
   });
 }

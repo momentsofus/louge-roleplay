@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { API_BASE } from './api';
+export { backendAction } from './routes';
 
 export type AdminSection = {
   href: string;
@@ -56,9 +57,6 @@ export const adminNav: AdminSection[] = [
   { href: '/admin/support-tickets', title: '工单', description: '处理用户反馈和内部备注。' }
 ];
 
-export function backendAction(path: string) {
-  return path;
-}
 
 export async function checkAdminAccess(path = '/admin') {
   try {

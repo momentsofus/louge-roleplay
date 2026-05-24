@@ -95,14 +95,15 @@ function textareaValue(html: string, id: string) {
 function blocks(html: string, className: string) {
   const result: string[] = [];
   const marker = new RegExp(`<([a-z0-9]+)[^>]*class=["'][^"']*${className}[^"']*["'][^>]*>`, 'ig');
-  let match: RegExpExecArray | null;
-  while ((match = marker.exec(html))) {
+  let match = marker.exec(html);
+  while (match) {
     const tag = match[1];
     const start = match.index;
     const close = new RegExp(`<\\/${tag}>`, 'ig');
     close.lastIndex = marker.lastIndex;
     const end = close.exec(html);
     if (end) result.push(html.slice(start, end.index + end[0].length));
+    match = marker.exec(html);
   }
   return result;
 }

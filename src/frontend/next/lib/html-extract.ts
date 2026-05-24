@@ -43,9 +43,16 @@ export function stripTags(input: string) {
   return decodeEntities(input.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '));
 }
 
+function attrs(tag: string) {
+  const result: Record<string, string> = {};
+  for (const match of tag.matchAll(/\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)=(?:["']([^"']*)["']|([^\s>]+))/g)) {
+    result[match[1]] = decodeEntities(match[2] || match[3] || '');
+  }
+  return result;
+}
+
 function attr(tag: string, name: string) {
-  const match = tag.match(new RegExp(`${name}=["']([^"']*)["']`, 'i'));
-  return match ? decodeEntities(match[1]) : '';
+  return attrs(tag)[name] || '';
 }
 
 function hasAttr(tag: string, name: string) {
@@ -60,28 +67,36 @@ function findNearbyLabel(formHtml: string, fieldName: string) {
   return stripTags(match[0]).replace(/[*：:]+$/g, '').trim().slice(0, 40);
 }
 
+function fieldKey(field: ExtractedField) {
+  return `${field.tag}:${field.name || ''}:${field.value || ''}:${field.placeholder || ''}`;
+}
+
 function extractFields(formHtml: string): ExtractedField[] {
   const fields: ExtractedField[] = [];
+  const pushField = (field: ExtractedField) => {
+    if (fields.some((existing) => fieldKey(existing) === fieldKey(field))) return;
+    fields.push(field);
+  };
   for (const match of formHtml.matchAll(/<input\b[^>]*>/gi)) {
     const tag = match[0];
     const type = (attr(tag, 'type') || 'text').toLowerCase();
     if (['submit', 'button', 'reset', 'image'].includes(type)) continue;
     const name = attr(tag, 'name');
     if (!name) continue;
-    fields.push({ tag: 'input', type, name, value: attr(tag, 'value'), placeholder: attr(tag, 'placeholder'), label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required') });
+    pushField({ tag: 'input', type, name, value: attr(tag, 'value'), placeholder: attr(tag, 'placeholder'), label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required') });
   }
   for (const match of formHtml.matchAll(/<textarea\b([^>]*)>([\s\S]*?)<\/textarea>/gi)) {
     const tag = match[0];
     const name = attr(tag, 'name');
     if (!name) continue;
-    fields.push({ tag: 'textarea', name, value: stripTags(match[2]), placeholder: attr(tag, 'placeholder'), label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required') });
+    pushField({ tag: 'textarea', name, value: stripTags(match[2]), placeholder: attr(tag, 'placeholder'), label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required') });
   }
   for (const match of formHtml.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/gi)) {
     const tag = match[0];
     const name = attr(tag, 'name');
     if (!name) continue;
     const options = [...match[2].matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/gi)].map((option) => ({ value: attr(option[0], 'value') || stripTags(option[2]), label: stripTags(option[2]), selected: hasAttr(option[0], 'selected') }));
-    fields.push({ tag: 'select', name, label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required'), options });
+    pushField({ tag: 'select', name, value: options.find((option) => option.selected)?.value || options[0]?.value || '', label: findNearbyLabel(formHtml, name), required: hasAttr(tag, 'required'), options });
   }
   return fields;
 }

@@ -1,6 +1,6 @@
 {
   "name": "ai-roleplay-site",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
   "license": "UNLICENSED",
   "author": "薛中泽",
@@ -62,7 +62,8 @@
     "frontend:start": "npm --prefix src/frontend/next run start",
     "dev:split": "NEXT_PUBLIC_API_BASE=http://127.0.0.1:3217 npm --prefix src/frontend/next run dev",
     "build:next": "npm --prefix src/frontend/next run build",
-    "build:all": "npm run build && npm run build:next"
+    "build:all": "npm run build && npm run build:next",
+    "next-page-parsers:test": "node scripts/test-next-page-parsers.js"
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",

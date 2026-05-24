@@ -61,6 +61,51 @@ function registerPublicRoutes(app, ctx) {
     }
   });
 
+  app.get('/api/public/characters', async (req, res, next) => {
+    try {
+      const page = Number.parseInt(req.query.page || '1', 10);
+      const pageSize = Number.parseInt(req.query.pageSize || '12', 10);
+      const keyword = String(req.query.q || '').trim();
+      const sort = ['newest', 'oldest', 'likes', 'comments', 'usage', 'heat', 'random'].includes(
+        String(req.query.sort || '').trim()
+      )
+        ? String(req.query.sort || '').trim()
+        : 'heat';
+      const tags = String(req.query.tags || req.query.tag || '').trim();
+      const tagMode = String(req.query.tagMode || 'or').trim() === 'and' ? 'and' : 'or';
+      const includeNsfw = canShowNsfw(req);
+      const [result, availableTags] = await Promise.all([
+        listPublicCharacters({ page, pageSize, keyword, sort, tags, tagMode, includeNsfw }),
+        listPublicTags({ includeNsfw }),
+      ]);
+      return res.json({
+        characters: result.characters,
+        pagination: result.pagination,
+        filters: result.filters,
+        tags: availableTags,
+        showNsfw: includeNsfw,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get('/api/public/characters/:characterId', async (req, res, next) => {
+    try {
+      const characterId = parseIdParam(req.params.characterId, '角色 ID');
+      const [character, comments] = await Promise.all([
+        getPublicCharacterDetail(characterId, { includeNsfw: canShowNsfw(req) }),
+        listCharacterComments(characterId, 50),
+      ]);
+      if (!character) {
+        return res.status(404).json({ ok: false, message: '角色不存在或暂时不可公开查看。' });
+      }
+      return res.json({ character, comments });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.get('/characters/public', async (req, res, next) => {
     try {
       const page = Number.parseInt(req.query.page || '1', 10);
@@ -105,9 +150,14 @@ function registerPublicRoutes(app, ctx) {
         listCharacterComments(characterId, 50),
       ]);
       if (!character) {
+        res.status(404);
         return renderPage(res, 'message', {
           title: '提示',
           message: '角色不存在或暂时不可公开查看。',
+          meta: {
+            url: `/characters/public/${characterId}`,
+            description: '角色不存在或暂时不可公开查看。',
+          },
         });
       }
 

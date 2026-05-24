@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { backendAction } from '@/lib/routes';
 import { redirect } from 'next/navigation';
 import { adminNav, type AdminForm, type AdminPageConfig, type AdminSection } from '@/lib/admin';
 
@@ -9,9 +10,9 @@ function LoginPrompt(): never {
 
 function AdminNav() {
   return (
-    <div className="admin-subnav" aria-label="管理导航">
+    <nav className="admin-subnav" aria-label="管理导航">
       {adminNav.map((item) => <Link key={item.href} href={item.href}>{item.title}</Link>)}
-    </div>
+    </nav>
   );
 }
 
@@ -53,7 +54,7 @@ export default function AdminChrome({ config, accessOk = true, children }: { con
     <main className="page-shell admin-shell">
       <nav className="topbar">
         <Link className="brand" href="/admin"><span className="brand__mark">管</span><span>楼阁管理</span></Link>
-        <div className="topbar__links"><Link href="/">首页</Link><Link href="/characters/public">公开角色</Link><Link className="button button--small" href="/logout">退出</Link></div>
+        <div className="topbar__links"><Link href="/">首页</Link><Link href="/characters/public">公开角色</Link><form action={backendAction('/logout')} method="post"><button className="button button--small" type="submit">退出</button></form></div>
       </nav>
       <AdminNav />
       <section className="list-hero admin-hero-block">

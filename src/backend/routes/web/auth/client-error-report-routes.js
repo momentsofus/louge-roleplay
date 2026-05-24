@@ -59,7 +59,7 @@ function registerAuthClientErrorReportRoutes(app, ctx) {
       const report = sanitizeClientErrorPayload(req.body, req);
       logger.error('Client diagnostic report', {
         ...report,
-        userId: req.session.user.id,
+        userId: req.session?.user?.id || null,
         ip: typeof getClientIp === 'function' ? getClientIp(req) : req.ip,
         requestIdContext: req.requestId,
       });

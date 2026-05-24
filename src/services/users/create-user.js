@@ -89,7 +89,7 @@ function createUserFactory({ findUserByPublicId }) {
 
     // 注册主事务已完成后再补发历史全局站内信；失败不回滚注册流程，避免通知异常阻断开户。
     try {
-      const { ensureGlobalMessagesForUser } = require('./site-message-service');
+      const { ensureGlobalMessagesForUser } = require('../site-message-service');
       await ensureGlobalMessagesForUser(createdUserId);
     } catch (error) {
       // eslint-disable-next-line no-console
