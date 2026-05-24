@@ -13,7 +13,7 @@ const ENTITY_DECODERS: Record<string, string> = {
 export function decodeHtmlEntities(value = '') {
   return value.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (entity, name: string) => {
     const normalized = name.toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(ENTITY_DECODERS, normalized)) return ENTITY_DECODERS[normalized];
+    if (Object.hasOwn(ENTITY_DECODERS, normalized)) return ENTITY_DECODERS[normalized];
     if (normalized.startsWith('#x')) {
       const code = Number.parseInt(normalized.slice(2), 16);
       return Number.isFinite(code) ? String.fromCodePoint(code) : entity;
