@@ -26,6 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  function withImageCacheBuster(imageUrl) {
+    if (!imageUrl) return '';
+    if (/^data:/i.test(imageUrl)) return imageUrl;
+    const separator = imageUrl.includes('?') ? '&' : '?';
+    return imageUrl + separator + 't=' + Date.now();
+  }
+
   function applyCaptchaRefreshFromResponse(data, fallbackMessage) {
     if (!data?.nextCaptchaId || !data.nextCaptchaImageUrl) {
       return;
@@ -34,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const captchaImage = document.getElementById('profileCaptchaImage');
     const captchaTextInput = document.getElementById('profileCaptchaText');
     if (captchaIdInput) captchaIdInput.value = data.nextCaptchaId;
-    if (captchaImage) captchaImage.src = data.nextCaptchaImageUrl + '?t=' + Date.now();
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.nextCaptchaImageUrl);
     if (captchaTextInput) captchaTextInput.value = '';
     showCaptchaHint(
       t(
@@ -55,14 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     const data = await res.json();
     captchaIdInput.value = data.captchaId;
-    document.getElementById('profileCaptchaImage').src = data.imageUrl + '?t=' + Date.now();
+    const captchaImage = document.getElementById('profileCaptchaImage');
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.imageUrl);
     if (captchaTextInput) captchaTextInput.value = '';
     showCaptchaHint(message || t('图形验证码已刷新，请输入新的验证码。'));
     if (captchaTextInput) captchaTextInput.focus();
   }
 
   async function sendEmailCode() {
-    const email = document.getElementById('profileEmail')?.value.trim() || '';
+    const email = document.querySelector('input[name="email"]')?.value.trim() || '';
     const { captchaId, captchaText } = getCaptchaPayload();
     if (!email) {
       alert(t('先填邮箱'));
@@ -94,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function sendPhoneCode() {
-    const phone = document.getElementById('profilePhone')?.value.trim() || '';
+    const phone = document.querySelector('input[name="phone"]')?.value.trim() || '';
     const { captchaId, captchaText } = getCaptchaPayload();
     if (!phone || !captchaId || !captchaText) {
       alert(t('先填手机号和图形验证码'));

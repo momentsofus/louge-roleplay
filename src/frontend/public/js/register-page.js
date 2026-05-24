@@ -68,6 +68,13 @@
     }
   }
 
+  function withImageCacheBuster(imageUrl) {
+    if (!imageUrl) return '';
+    if (/^data:/i.test(imageUrl)) return imageUrl;
+    const separator = imageUrl.includes('?') ? '&' : '?';
+    return imageUrl + separator + 't=' + Date.now();
+  }
+
   async function refreshCaptcha(message) {
     const captchaIdInput = document.querySelector('input[name="captchaId"]');
     const captchaTextInput = document.getElementById('captchaText');
@@ -78,7 +85,8 @@
     );
     const data = await res.json();
     captchaIdInput.value = data.captchaId;
-    document.getElementById('captchaImage').src = data.imageUrl + '?t=' + Date.now();
+    const captchaImage = document.getElementById('captchaImage');
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.imageUrl);
     if (captchaTextInput) {
       captchaTextInput.value = '';
       captchaTextInput.focus();
@@ -90,10 +98,12 @@
     if (!data?.nextCaptchaId || !data.nextCaptchaImageUrl) {
       return;
     }
-    document.querySelector('input[name="captchaId"]').value = data.nextCaptchaId;
-    document.getElementById('captchaImage').src = data.nextCaptchaImageUrl + '?t=' + Date.now();
+    const captchaIdInput = document.querySelector('input[name="captchaId"]');
+    const captchaImage = document.getElementById('captchaImage');
     const captchaTextInput = document.getElementById('captchaText');
-    captchaTextInput.value = '';
+    if (captchaIdInput) captchaIdInput.value = data.nextCaptchaId;
+    if (captchaImage) captchaImage.src = withImageCacheBuster(data.nextCaptchaImageUrl);
+    if (captchaTextInput) captchaTextInput.value = '';
     showCaptchaHint(
       t(
         data.message ||
@@ -101,7 +111,7 @@
           '图形验证码已刷新；只有再次发送短信/邮箱验证码时才需要填写新的图形验证码。'
       )
     );
-    captchaTextInput.focus();
+    if (captchaTextInput) captchaTextInput.focus();
   }
 
   async function sendEmailCode() {
