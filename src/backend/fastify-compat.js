@@ -543,9 +543,10 @@ async function registerFastifyInfrastructure(server) {
     },
   });
   await server.register(fastifyCompress, {
+    global: false,
     threshold: 1024,
     encodings: ['gzip', 'deflate', 'br'],
-    customTypes: /^(?:text\/(?!event-stream)|application\/(?!x-ndjson))/,
+    customTypes: /^(?:text\/(?!event-stream)|application\/(?!x-ndjson)(?!json))/,
   });
   await server.register(fastifyFormbody, { bodyLimit: 256 * 1024 });
   await server.register(fastifyMultipart, {

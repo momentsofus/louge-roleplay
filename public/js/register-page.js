@@ -68,6 +68,29 @@
     }
   }
 
+  function getCsrfToken() {
+    return (
+      window.AI_ROLEPLAY_CSRF_TOKEN ||
+      document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+      ''
+    );
+  }
+
+  async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    const method = String(options.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !headers.has('X-CSRF-Token')) {
+      const csrfToken = getCsrfToken();
+      if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
+    }
+    return fetch(url, {
+      ...options,
+      headers,
+      credentials: options.credentials || 'same-origin',
+    });
+  }
+
   function withImageCacheBuster(imageUrl) {
     if (!imageUrl) return '';
     if (/^data:/i.test(imageUrl)) return imageUrl;
@@ -80,7 +103,7 @@
     const captchaTextInput = document.getElementById('captchaText');
     if (!captchaIdInput) return;
     const previousCaptchaId = captchaIdInput.value;
-    const res = await fetch(
+    const res = await apiFetch(
       '/api/captcha?previousCaptchaId=' + encodeURIComponent(previousCaptchaId)
     );
     const data = await res.json();
@@ -127,7 +150,7 @@
       return;
     }
 
-    const res = await fetch('/api/send-email-code', {
+    const res = await apiFetch('/api/send-email-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, countryType: getCountryType(), captchaId, captchaText }),
@@ -150,7 +173,7 @@
       return;
     }
 
-    const res = await fetch('/api/send-phone-code', {
+    const res = await apiFetch('/api/send-phone-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone, captchaId, captchaText }),
