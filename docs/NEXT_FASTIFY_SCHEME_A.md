@@ -18,7 +18,7 @@ Browser
 ### Fastify 后端
 
 ```bash
-cd /opt/openclaw/workspace/project/app/louge-roleplay
+cd <project-root>
 npm run start
 ```
 
@@ -35,7 +35,7 @@ npm run start
 ### Next.js 前端
 
 ```bash
-cd /opt/openclaw/workspace/project/app/louge-roleplay
+cd <project-root>
 NEXT_PUBLIC_API_BASE=http://127.0.0.1:3217 NEXT_PORT=3218 npm run frontend:start
 ```
 
@@ -59,9 +59,9 @@ After=network.target mysql.service redis-server.service
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/openclaw/workspace/project/app/louge-roleplay
+WorkingDirectory=<project-root>
 Environment=NODE_ENV=production
-ExecStart=/root/.nvm/versions/node/v24.15.0/bin/node /opt/openclaw/workspace/project/app/louge-roleplay/src/server.js
+ExecStart=/path/to/node <project-root>/src/server.js
 Restart=always
 RestartSec=3
 
@@ -78,11 +78,11 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/openclaw/workspace/project/app/louge-roleplay/src/frontend/next
+WorkingDirectory=<project-root>/src/frontend/next
 Environment=NODE_ENV=production
 Environment=NEXT_PUBLIC_API_BASE=http://127.0.0.1:3217
 Environment=NEXT_PORT=3218
-ExecStart=/root/.nvm/versions/node/v24.15.0/bin/node /opt/openclaw/workspace/project/app/louge-roleplay/src/frontend/next/.next/standalone/server.js
+ExecStart=/path/to/node <project-root>/src/frontend/next/.next/standalone/server.js
 Restart=always
 RestartSec=3
 

@@ -38,8 +38,8 @@ node src/server.js
 systemd 服务也应该只指向这一条入口：
 
 ```text
-WorkingDirectory=/opt/openclaw/workspace/project/app/louge-roleplay
-ExecStart=/root/.nvm/versions/node/v24.15.0/bin/node /opt/openclaw/workspace/project/app/louge-roleplay/src/server.js
+WorkingDirectory=<project-root>
+ExecStart=/path/to/node <project-root>/src/server.js
 ```
 
 ## 检查清单

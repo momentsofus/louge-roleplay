@@ -37,7 +37,7 @@
 ## 快速启动
 
 ```bash
-cd /opt/openclaw/workspace/project/app/louge-roleplay
+cd <project-root>
 npm install
 cp .env.example .env
 npm run db:init
