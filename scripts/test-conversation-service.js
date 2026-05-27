@@ -229,6 +229,40 @@ async function main() {
       'conversation current leaf should be persisted after repair'
     );
 
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      invalidReplyId,
+      invalidCurrentConversationId,
+    ]);
+    const invalidRenderConversation = await getConversationById(invalidCurrentConversationId, userId);
+    const invalidRenderPayload = await new Promise((resolve, reject) => {
+      const req = {
+        query: {},
+        session: {
+          user: {
+            id: userId,
+            username: 'conversation-service-test',
+            chat_visible_message_count: 8,
+          },
+        },
+        t: (key) => key,
+      };
+      const res = { locals: {} };
+      renderChatPage(req, res, invalidRenderConversation, {
+        getChatModelSelector: async () => ({ options: [] }),
+        renderPage: (_res, view, params) => resolve({ view, params }),
+      }).catch(reject);
+    });
+    assert.equal(
+      invalidRenderPayload.params.view.pathMessages.length,
+      2,
+      'renderChatPage should recover from deleted current leaf and render active path'
+    );
+    assert.equal(
+      Number(invalidRenderPayload.params.view.activeLeafId),
+      Number(validSiblingId),
+      'renderChatPage should use active sibling leaf instead of deleted current leaf'
+    );
+
     let oldLeafMessageId = firstReplyMessageId;
 
     const cloneResult = await cloneConversationBranch({
