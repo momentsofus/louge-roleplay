@@ -324,6 +324,56 @@ async function main() {
       'safe leaf resolver should skip active children whose parent chain is deleted'
     );
 
+    const allBrokenConversationId = await createConversation(userId, characterId, {
+      title: 'all active leaves broken conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(allBrokenConversationId);
+    const allBrokenRootId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'user',
+      content: 'all broken root',
+      promptKind: 'normal',
+    });
+    const allBrokenParentId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'character',
+      content: 'all broken parent',
+      parentMessageId: allBrokenRootId,
+      promptKind: 'normal',
+    });
+    const allBrokenLeafId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'user',
+      content: 'all broken leaf',
+      parentMessageId: allBrokenParentId,
+      promptKind: 'normal',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id IN (?, ?)', [
+      allBrokenRootId,
+      allBrokenParentId,
+    ]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      allBrokenLeafId,
+      allBrokenConversationId,
+    ]);
+    assert.equal(
+      await resolveSafeConversationLeafId(allBrokenConversationId, allBrokenLeafId),
+      null,
+      'safe leaf resolver should return null when every active leaf is undisplayable'
+    );
+    assert.equal(
+      await repairConversationCurrentMessageIfInvalid(allBrokenConversationId),
+      null,
+      'repair should clear current leaf when no displayable active leaf exists'
+    );
+    const allBrokenConversation = await getConversationById(allBrokenConversationId, userId);
+    assert.equal(
+      allBrokenConversation.current_message_id,
+      null,
+      'repair should persist null current leaf when no safe displayable leaf exists'
+    );
+
     let oldLeafMessageId = firstReplyMessageId;
 
     const cloneResult = await cloneConversationBranch({

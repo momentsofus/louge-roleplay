@@ -163,9 +163,7 @@ async function resolveSafeConversationLeafId(conversationId, candidateMessageId 
   }
 
   const latestLeaf = await getLatestActiveLeafMessage(normalizedConversationId);
-  const fallbackLeafId = latestLeaf?.id
-    ? Number(latestLeaf.id)
-    : Number((await getLatestActiveMessage(normalizedConversationId))?.id || 0) || null;
+  const fallbackLeafId = latestLeaf?.id ? Number(latestLeaf.id) : null;
 
   if (normalizedCandidateId || fallbackLeafId) {
     logger.warn('Resolved chat leaf to a safe displayable fallback', {
@@ -199,8 +197,8 @@ async function repairConversationCurrentMessageIfInvalid(conversationId) {
   if (!row) return null;
 
   const currentId = Number(row.current_message_id || 0) || null;
-  const currentIsValid = !currentId || (row.message_id && row.message_deleted_at === null);
-  if (currentIsValid) return currentId;
+  if (!currentId) return null;
+  if (await isDisplayableMessageLeaf(normalizedConversationId, currentId)) return currentId;
 
   const safeLeafId = await resolveSafeConversationLeafId(normalizedConversationId, null);
   await setConversationCurrentMessage(normalizedConversationId, safeLeafId);
