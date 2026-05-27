@@ -263,6 +263,56 @@ async function main() {
       'renderChatPage should use active sibling leaf instead of deleted current leaf'
     );
 
+    const deletedParentFallbackConversationId = await createConversation(userId, characterId, {
+      title: 'deleted parent fallback conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(deletedParentFallbackConversationId);
+    const fallbackRootId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'user',
+      content: 'fallback root',
+      promptKind: 'normal',
+    });
+    const deletedParentId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'character',
+      content: 'deleted parent',
+      parentMessageId: fallbackRootId,
+      promptKind: 'normal',
+    });
+    const doomedCurrentId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'user',
+      content: 'doomed current',
+      parentMessageId: deletedParentId,
+      promptKind: 'normal',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id = ?', [deletedParentId]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      doomedCurrentId,
+      deletedParentFallbackConversationId,
+    ]);
+    const deletedParentDeleteResult = await deleteMessageSafely(
+      deletedParentFallbackConversationId,
+      doomedCurrentId,
+      userId
+    );
+    assert.equal(
+      Number(deletedParentDeleteResult.fallbackMessageId),
+      Number(fallbackRootId),
+      'delete fallback should skip deleted parent and use active root leaf'
+    );
+    const deletedParentFallbackConversation = await getConversationById(
+      deletedParentFallbackConversationId,
+      userId
+    );
+    assert.equal(
+      Number(deletedParentFallbackConversation.current_message_id),
+      Number(fallbackRootId),
+      'current leaf should not point to deleted parent after deleting current message'
+    );
+
     let oldLeafMessageId = firstReplyMessageId;
 
     const cloneResult = await cloneConversationBranch({

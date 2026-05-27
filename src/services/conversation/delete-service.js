@@ -25,7 +25,7 @@ async function resolveConversationLeafId(conversationId, candidateMessageId = nu
   }
 }
 
-function createConversationDeleteService({ getConversationById }) {
+function createConversationDeleteService({ getConversationById, resolveSafeConversationLeafId }) {
   async function countChildConversations(conversationId) {
     const rows = await query(
       'SELECT COUNT(*) AS childCount FROM conversations WHERE parent_conversation_id = ? AND deleted_at IS NULL',
@@ -105,7 +105,7 @@ function createConversationDeleteService({ getConversationById }) {
       conversationId,
       targetMessage
     );
-    const fallbackMessageId = siblingFallbackMessageId
+    const rawFallbackMessageId = siblingFallbackMessageId
       ? await resolveConversationLeafId(conversationId, siblingFallbackMessageId)
       : targetMessage.parent_message_id
         ? Number(targetMessage.parent_message_id)
@@ -116,8 +116,22 @@ function createConversationDeleteService({ getConversationById }) {
       conversationId,
     ]);
 
-    if (Number(conversation.current_message_id || 0) === Number(messageId)) {
+    const fallbackMessageId = await resolveSafeConversationLeafId(
+      conversationId,
+      rawFallbackMessageId
+    );
+
+    const currentLeafWasDeleted = Number(conversation.current_message_id || 0) === Number(messageId);
+    if (currentLeafWasDeleted) {
       await setConversationCurrentMessage(conversationId, fallbackMessageId);
+    } else if (conversation.current_message_id) {
+      const safeCurrentLeafId = await resolveSafeConversationLeafId(
+        conversationId,
+        conversation.current_message_id
+      );
+      if (Number(safeCurrentLeafId || 0) !== Number(conversation.current_message_id || 0)) {
+        await setConversationCurrentMessage(conversationId, safeCurrentLeafId);
+      }
     }
 
     await invalidateConversationCache(conversationId);
