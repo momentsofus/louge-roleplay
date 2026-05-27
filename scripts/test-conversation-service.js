@@ -17,6 +17,8 @@ const {
   fetchPathMessages,
   buildConversationPathView,
   resolveConversationLeafId,
+  resolveSafeConversationLeafId,
+  repairConversationCurrentMessageIfInvalid,
   deleteMessageSafely,
 } = require('../src/services/conversation-service');
 const { buildChatRequestContext, renderChatPage } = require('../src/server-helpers/chat-view');
@@ -176,6 +178,55 @@ async function main() {
       Number(deleteFallbackConversation.current_message_id),
       Number(deleteFirstReplyLeafId),
       'conversation current leaf should switch to sibling branch leaf after deleting current branch'
+    );
+
+    const invalidCurrentConversationId = await createConversation(userId, characterId, {
+      title: 'invalid current leaf conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(invalidCurrentConversationId);
+    const invalidRootId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'user',
+      content: 'invalid current root',
+      promptKind: 'normal',
+    });
+    const invalidReplyId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'character',
+      content: 'invalid current reply',
+      parentMessageId: invalidRootId,
+      promptKind: 'normal',
+    });
+    const validSiblingId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'character',
+      content: 'valid sibling reply',
+      parentMessageId: invalidRootId,
+      branchFromMessageId: invalidReplyId,
+      promptKind: 'regenerate',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id = ?', [invalidReplyId]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      invalidReplyId,
+      invalidCurrentConversationId,
+    ]);
+
+    assert.equal(
+      await resolveSafeConversationLeafId(invalidCurrentConversationId, invalidReplyId),
+      validSiblingId,
+      'safe leaf resolver should replace deleted candidate with latest active leaf'
+    );
+    assert.equal(
+      await repairConversationCurrentMessageIfInvalid(invalidCurrentConversationId),
+      validSiblingId,
+      'repair should move deleted current leaf to active leaf'
+    );
+    const repairedConversation = await getConversationById(invalidCurrentConversationId, userId);
+    assert.equal(
+      Number(repairedConversation.current_message_id),
+      Number(validSiblingId),
+      'conversation current leaf should be persisted after repair'
     );
 
     let oldLeafMessageId = firstReplyMessageId;
