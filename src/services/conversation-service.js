@@ -96,6 +96,12 @@ const {
   listMessages,
   getMessageById,
   getLatestMessage,
+  getMessageByIdIncludingDeleted,
+  getLatestActiveMessage,
+  getLatestActiveLeafMessage,
+  isActiveMessage,
+  resolveSafeConversationLeafId,
+  repairConversationCurrentMessageIfInvalid,
   getConversationMessageCount,
   addMessage,
   addMessagesAtomically,
@@ -106,7 +112,7 @@ const { cloneConversationBranch } = createConversationCloneService({
   createConversation,
 });
 const { countChildConversations, deleteMessageSafely, deleteConversationSafely } =
-  createConversationDeleteService({ getConversationById });
+  createConversationDeleteService({ getConversationById, resolveSafeConversationLeafId });
 
 const { createEditedMessageVariant, buildConversationPathView, resolveConversationLeafId } =
   createBranchService({ getMessageById, addMessage, getConversationMessageCount });
@@ -123,6 +129,12 @@ module.exports = {
   listMessages,
   getMessageById,
   getLatestMessage,
+  getMessageByIdIncludingDeleted,
+  getLatestActiveMessage,
+  getLatestActiveLeafMessage,
+  isActiveMessage,
+  resolveSafeConversationLeafId,
+  repairConversationCurrentMessageIfInvalid,
   getConversationMessageCount,
   addMessage,
   addMessagesAtomically,

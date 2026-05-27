@@ -61,6 +61,108 @@ async function getLatestMessage(conversationId) {
   return rows[0] || null;
 }
 
+async function getMessageByIdIncludingDeleted(conversationId, messageId) {
+  const rows = await fetchMessagesFromDatabase(conversationId, {
+    includeDeleted: true,
+    extraWhere: ' AND id = ?',
+    extraParams: [messageId],
+  });
+  return rows[0] || null;
+}
+
+async function getLatestActiveMessage(conversationId) {
+  return getLatestMessage(conversationId);
+}
+
+async function getLatestActiveLeafMessage(conversationId) {
+  const rows = await query(
+    `SELECT m.id,
+            m.conversation_id,
+            m.sender_type,
+            m.content,
+            m.sequence_no,
+            m.status,
+            m.created_at,
+            m.parent_message_id,
+            m.branch_from_message_id,
+            m.edited_from_message_id,
+            m.prompt_kind,
+            m.metadata_json,
+            m.deleted_at
+       FROM messages m
+       WHERE m.conversation_id = ?
+         AND m.deleted_at IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+             FROM messages child
+            WHERE child.conversation_id = m.conversation_id
+              AND child.parent_message_id = m.id
+              AND child.deleted_at IS NULL
+         )
+       ORDER BY m.sequence_no DESC, m.id DESC
+       LIMIT 1`,
+    [conversationId]
+  );
+  return rows[0] || null;
+}
+
+async function isActiveMessage(conversationId, messageId) {
+  if (!messageId) return false;
+  const rows = await query(
+    'SELECT id FROM messages WHERE conversation_id = ? AND id = ? AND deleted_at IS NULL LIMIT 1',
+    [conversationId, messageId]
+  );
+  return Boolean(rows[0]?.id);
+}
+
+async function resolveSafeConversationLeafId(conversationId, candidateMessageId = null) {
+  const normalizedConversationId = Number(conversationId || 0);
+  const normalizedCandidateId = Number(candidateMessageId || 0) || null;
+  if (!normalizedConversationId) return null;
+
+  if (
+    normalizedCandidateId &&
+    (await isActiveMessage(normalizedConversationId, normalizedCandidateId))
+  ) {
+    return normalizedCandidateId;
+  }
+
+  const latestLeaf = await getLatestActiveLeafMessage(normalizedConversationId);
+  if (latestLeaf?.id) return Number(latestLeaf.id);
+
+  const latestActive = await getLatestActiveMessage(normalizedConversationId);
+  return latestActive?.id ? Number(latestActive.id) : null;
+}
+
+async function repairConversationCurrentMessageIfInvalid(conversationId) {
+  const normalizedConversationId = Number(conversationId || 0);
+  if (!normalizedConversationId) return null;
+
+  const rows = await query(
+    `SELECT c.current_message_id,
+            m.id AS message_id,
+            m.deleted_at AS message_deleted_at
+       FROM conversations c
+       LEFT JOIN messages m
+         ON m.id = c.current_message_id
+        AND m.conversation_id = c.id
+      WHERE c.id = ?
+      LIMIT 1`,
+    [normalizedConversationId]
+  );
+  const row = rows[0];
+  if (!row) return null;
+
+  const currentId = Number(row.current_message_id || 0) || null;
+  const currentIsValid = !currentId || (row.message_id && row.message_deleted_at === null);
+  if (currentIsValid) return currentId;
+
+  const safeLeafId = await resolveSafeConversationLeafId(normalizedConversationId, null);
+  await setConversationCurrentMessage(normalizedConversationId, safeLeafId);
+  await invalidateConversationCache(normalizedConversationId);
+  return safeLeafId;
+}
+
 async function getConversationMessageCount(conversationId) {
   const cached = await readMessageCountCache(conversationId);
   if (cached !== null) return cached;
@@ -203,6 +305,12 @@ module.exports = {
   listMessages,
   getMessageById,
   getLatestMessage,
+  getMessageByIdIncludingDeleted,
+  getLatestActiveMessage,
+  getLatestActiveLeafMessage,
+  isActiveMessage,
+  resolveSafeConversationLeafId,
+  repairConversationCurrentMessageIfInvalid,
   getConversationMessageCount,
   addMessage,
   addMessagesAtomically,
