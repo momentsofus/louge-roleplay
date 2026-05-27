@@ -8,6 +8,7 @@ function registerChatPageRoutes(app, ctx) {
     requireAuth,
     getLatestMessage,
     buildConversationPathView,
+    resolveSafeConversationLeafId,
     deleteConversationSafely,
     logger,
     renderPage,
@@ -56,17 +57,29 @@ function registerChatPageRoutes(app, ctx) {
         return;
       }
 
-      const latestMessage = conversation.current_message_id
-        ? null
-        : await getLatestMessage(conversationId);
-      const fallbackLeafId = conversation.current_message_id || latestMessage?.id || null;
-      const leafId =
-        parseIntegerField(req.query.leaf || fallbackLeafId || '', {
-          fieldLabel: '当前消息 ID',
-          min: 1,
-          allowEmpty: true,
-        }) || fallbackLeafId;
+      const requestedLeafId = parseIntegerField(req.query.leaf || '', {
+        fieldLabel: '当前消息 ID',
+        min: 1,
+        allowEmpty: true,
+      });
+      const fallbackLeafId = await resolveSafeConversationLeafId(
+        conversationId,
+        conversation.current_message_id || null
+      );
+      const leafId = requestedLeafId
+        ? await resolveSafeConversationLeafId(conversationId, requestedLeafId)
+        : fallbackLeafId;
       const view = await buildConversationPathView(conversationId, leafId);
+      if (!view.pathMessages.length) {
+        return res.json({
+          ok: true,
+          html: '',
+          count: 0,
+          hasMore: false,
+          nextBeforeId: beforeId || null,
+          leafId: leafId || null,
+        });
+      }
       const beforeIndex = beforeId
         ? view.pathMessages.findIndex((message) => Number(message.id) === Number(beforeId))
         : view.pathMessages.length;
