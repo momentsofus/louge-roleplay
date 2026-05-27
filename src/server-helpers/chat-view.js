@@ -15,6 +15,7 @@ const {
 const {
   getChatModelSelector: defaultGetChatModelSelector,
 } = require('../services/llm-gateway-service');
+const logger = require('../lib/logger');
 const { renderPage: defaultRenderPage } = require('./rendering');
 
 async function buildChatRequestContext(
@@ -32,7 +33,10 @@ async function buildChatRequestContext(
   const content = String(rawContent || '').trim() || (isFirstTurn ? '[开始一次新的对话]' : '');
   let fallbackLeafId = conversation.current_message_id || options.fallbackLeafId || null;
   if (!isFirstTurn) {
-    fallbackLeafId = await resolveSafeConversationLeafId(conversation.id, fallbackLeafId);
+    fallbackLeafId = await resolveSafeConversationLeafId(conversation.id, fallbackLeafId, {
+      requestId: options.requestId,
+      source: 'chat-request-context',
+    });
     if (!fallbackLeafId) {
       const latestMessage = await getLatestMessage(conversation.id);
       fallbackLeafId = latestMessage?.id || null;
@@ -70,11 +74,20 @@ async function renderChatPage(req, res, conversation, options = {}) {
   const rawFallbackLeafId = conversation.current_message_id || null;
   const safeFallbackLeafId = await resolveSafeConversationLeafId(
     conversation.id,
-    rawFallbackLeafId
+    rawFallbackLeafId,
+    {
+      requestId: req.requestId,
+      userId: req.session?.user?.id,
+      source: 'chat-page-default-leaf',
+    }
   );
   const requestedLeafId = Number(options.leafId || req.query.leaf || safeFallbackLeafId || 0) || null;
   const activeLeafId = requestedLeafId
-    ? await resolveSafeConversationLeafId(conversation.id, requestedLeafId)
+    ? await resolveSafeConversationLeafId(conversation.id, requestedLeafId, {
+        requestId: req.requestId,
+        userId: req.session?.user?.id,
+        source: 'chat-page-requested-leaf',
+      })
     : safeFallbackLeafId;
 
   const shouldRepairCurrentLeaf =
@@ -83,6 +96,13 @@ async function renderChatPage(req, res, conversation, options = {}) {
     !req.query.leaf &&
     Number(conversation.current_message_id || 0) !== Number(activeLeafId);
   if (shouldRepairCurrentLeaf) {
+    logger.warn('Repairing invalid conversation current leaf during chat page render', {
+      requestId: req.requestId,
+      userId: req.session?.user?.id,
+      conversationId: conversation.id,
+      previousCurrentMessageId: conversation.current_message_id || null,
+      repairedCurrentMessageId: activeLeafId,
+    });
     await setConversationCurrentMessage(conversation.id, activeLeafId);
     conversation.current_message_id = activeLeafId;
   }

@@ -1,6 +1,7 @@
 'use strict';
 
 const { query, withTransaction } = require('../../lib/db');
+const logger = require('../../lib/logger');
 const { normalizeMessagePromptKind } = require('./validators');
 const {
   invalidateConversationCache,
@@ -99,11 +100,19 @@ async function getLatestActiveLeafMessage(conversationId) {
               AND child.parent_message_id = m.id
               AND child.deleted_at IS NULL
          )
-       ORDER BY m.sequence_no DESC, m.id DESC
-       LIMIT 1`,
+       ORDER BY m.sequence_no DESC, m.id DESC`,
     [conversationId]
   );
-  return rows[0] || null;
+
+  for (const row of rows) {
+    // A leaf whose active parent chain is broken would render as a truncated path. Prefer the
+    // newest leaf that can be walked through active parents all the way back to the root.
+    // eslint-disable-next-line no-await-in-loop
+    if (await isDisplayableMessageLeaf(conversationId, row.id)) {
+      return row;
+    }
+  }
+  return null;
 }
 
 async function isActiveMessage(conversationId, messageId) {
@@ -115,23 +124,59 @@ async function isActiveMessage(conversationId, messageId) {
   return Boolean(rows[0]?.id);
 }
 
-async function resolveSafeConversationLeafId(conversationId, candidateMessageId = null) {
+async function isDisplayableMessageLeaf(conversationId, messageId) {
+  const normalizedConversationId = Number(conversationId || 0);
+  const normalizedMessageId = Number(messageId || 0);
+  if (!normalizedConversationId || !normalizedMessageId) return false;
+
+  const rows = await query(
+    `WITH RECURSIVE message_path AS (
+       SELECT id, parent_message_id, 0 AS reverse_depth
+         FROM messages
+        WHERE conversation_id = ? AND id = ? AND deleted_at IS NULL
+       UNION ALL
+       SELECT parent.id, parent.parent_message_id, message_path.reverse_depth + 1
+         FROM messages parent
+         JOIN message_path ON parent.id = message_path.parent_message_id
+        WHERE parent.conversation_id = ? AND parent.deleted_at IS NULL
+     )
+     SELECT COUNT(*) AS path_count,
+            SUM(CASE WHEN parent_message_id IS NULL THEN 1 ELSE 0 END) AS root_count
+       FROM message_path`,
+    [normalizedConversationId, normalizedMessageId, normalizedConversationId]
+  );
+  const pathCount = Number(rows[0]?.path_count || 0);
+  const rootCount = Number(rows[0]?.root_count || 0);
+  return pathCount > 0 && rootCount > 0;
+}
+
+async function resolveSafeConversationLeafId(conversationId, candidateMessageId = null, meta = {}) {
   const normalizedConversationId = Number(conversationId || 0);
   const normalizedCandidateId = Number(candidateMessageId || 0) || null;
   if (!normalizedConversationId) return null;
 
   if (
     normalizedCandidateId &&
-    (await isActiveMessage(normalizedConversationId, normalizedCandidateId))
+    (await isDisplayableMessageLeaf(normalizedConversationId, normalizedCandidateId))
   ) {
     return normalizedCandidateId;
   }
 
   const latestLeaf = await getLatestActiveLeafMessage(normalizedConversationId);
-  if (latestLeaf?.id) return Number(latestLeaf.id);
+  const fallbackLeafId = latestLeaf?.id
+    ? Number(latestLeaf.id)
+    : Number((await getLatestActiveMessage(normalizedConversationId))?.id || 0) || null;
 
-  const latestActive = await getLatestActiveMessage(normalizedConversationId);
-  return latestActive?.id ? Number(latestActive.id) : null;
+  if (normalizedCandidateId || fallbackLeafId) {
+    logger.warn('Resolved chat leaf to a safe displayable fallback', {
+      ...meta,
+      conversationId: normalizedConversationId,
+      candidateMessageId: normalizedCandidateId,
+      fallbackLeafId,
+    });
+  }
+
+  return fallbackLeafId;
 }
 
 async function repairConversationCurrentMessageIfInvalid(conversationId) {
@@ -309,6 +354,7 @@ module.exports = {
   getLatestActiveMessage,
   getLatestActiveLeafMessage,
   isActiveMessage,
+  isDisplayableMessageLeaf,
   resolveSafeConversationLeafId,
   repairConversationCurrentMessageIfInvalid,
   getConversationMessageCount,

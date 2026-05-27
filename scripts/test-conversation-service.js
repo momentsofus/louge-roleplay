@@ -19,6 +19,7 @@ const {
   resolveConversationLeafId,
   resolveSafeConversationLeafId,
   repairConversationCurrentMessageIfInvalid,
+  isDisplayableMessageLeaf,
   deleteMessageSafely,
 } = require('../src/services/conversation-service');
 const { buildChatRequestContext, renderChatPage } = require('../src/server-helpers/chat-view');
@@ -311,6 +312,16 @@ async function main() {
       Number(deletedParentFallbackConversation.current_message_id),
       Number(fallbackRootId),
       'current leaf should not point to deleted parent after deleting current message'
+    );
+    assert.equal(
+      await isDisplayableMessageLeaf(deletedParentFallbackConversationId, doomedCurrentId),
+      false,
+      'active child under a deleted parent should not be considered a displayable leaf'
+    );
+    assert.equal(
+      await resolveSafeConversationLeafId(deletedParentFallbackConversationId, doomedCurrentId),
+      fallbackRootId,
+      'safe leaf resolver should skip active children whose parent chain is deleted'
     );
 
     let oldLeafMessageId = firstReplyMessageId;

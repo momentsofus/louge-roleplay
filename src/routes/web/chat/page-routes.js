@@ -63,13 +63,30 @@ function registerChatPageRoutes(app, ctx) {
       });
       const fallbackLeafId = await resolveSafeConversationLeafId(
         conversationId,
-        conversation.current_message_id || null
+        conversation.current_message_id || null,
+        {
+          requestId: req.requestId,
+          userId: req.session.user.id,
+          source: 'chat-history-default-leaf',
+        }
       );
       const leafId = requestedLeafId
-        ? await resolveSafeConversationLeafId(conversationId, requestedLeafId)
+        ? await resolveSafeConversationLeafId(conversationId, requestedLeafId, {
+            requestId: req.requestId,
+            userId: req.session.user.id,
+            source: 'chat-history-requested-leaf',
+          })
         : fallbackLeafId;
       const view = await buildConversationPathView(conversationId, leafId);
       if (!view.pathMessages.length) {
+        logger.warn('Chat history returned an empty path after safe leaf resolution', {
+          requestId: req.requestId,
+          userId: req.session.user.id,
+          conversationId,
+          requestedLeafId,
+          resolvedLeafId: leafId || null,
+          beforeId: beforeId || null,
+        });
         return res.json({
           ok: true,
           html: '',
