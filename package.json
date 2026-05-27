@@ -56,7 +56,8 @@
     "format:check": "biome format .",
     "review:check": "biome lint .",
     "review:ci": "npm run review:check && npm run build && npm run i18n:check && npm run smoke:test",
-    "review:fix": "biome check --write ."
+    "review:fix": "biome check --write .",
+    "conversation-integrity:report": "node scripts/report-conversation-integrity.js"
   },
   "dependencies": {
     "@alicloud/dypnsapi20170525": "^2.0.0",

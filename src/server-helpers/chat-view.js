@@ -10,10 +10,12 @@ const {
   setConversationCurrentMessage,
   buildConversationPathView,
   fetchPathMessages,
+  resolveSafeConversationLeafId,
 } = require('../services/conversation-service');
 const {
   getChatModelSelector: defaultGetChatModelSelector,
 } = require('../services/llm-gateway-service');
+const logger = require('../lib/logger');
 const { renderPage: defaultRenderPage } = require('./rendering');
 
 async function buildChatRequestContext(
@@ -30,9 +32,15 @@ async function buildChatRequestContext(
   const isFirstTurn = messageCount === 0;
   const content = String(rawContent || '').trim() || (isFirstTurn ? '[开始一次新的对话]' : '');
   let fallbackLeafId = conversation.current_message_id || options.fallbackLeafId || null;
-  if (!fallbackLeafId && !isFirstTurn) {
-    const latestMessage = await getLatestMessage(conversation.id);
-    fallbackLeafId = latestMessage?.id || null;
+  if (!isFirstTurn) {
+    fallbackLeafId = await resolveSafeConversationLeafId(conversation.id, fallbackLeafId, {
+      requestId: options.requestId,
+      source: 'chat-request-context',
+    });
+    if (!fallbackLeafId) {
+      const latestMessage = await getLatestMessage(conversation.id);
+      fallbackLeafId = latestMessage?.id || null;
+    }
   }
   const history = await fetchPathMessages(
     conversation.id,
@@ -63,12 +71,41 @@ function buildNextConversationTitle(conversation, userContent) {
 }
 
 async function renderChatPage(req, res, conversation, options = {}) {
-  const latestMessage = conversation.current_message_id
-    ? null
-    : await getLatestMessage(conversation.id);
-  const fallbackLeafId = conversation.current_message_id || latestMessage?.id || null;
-  const requestedLeafId = Number(options.leafId || req.query.leaf || fallbackLeafId || 0) || null;
-  const activeLeafId = requestedLeafId || fallbackLeafId || null;
+  const rawFallbackLeafId = conversation.current_message_id || null;
+  const safeFallbackLeafId = await resolveSafeConversationLeafId(
+    conversation.id,
+    rawFallbackLeafId,
+    {
+      requestId: req.requestId,
+      userId: req.session?.user?.id,
+      source: 'chat-page-default-leaf',
+    }
+  );
+  const requestedLeafId = Number(options.leafId || req.query.leaf || safeFallbackLeafId || 0) || null;
+  const activeLeafId = requestedLeafId
+    ? await resolveSafeConversationLeafId(conversation.id, requestedLeafId, {
+        requestId: req.requestId,
+        userId: req.session?.user?.id,
+        source: 'chat-page-requested-leaf',
+      })
+    : safeFallbackLeafId;
+
+  const shouldRepairCurrentLeaf =
+    activeLeafId &&
+    !options.leafId &&
+    !req.query.leaf &&
+    Number(conversation.current_message_id || 0) !== Number(activeLeafId);
+  if (shouldRepairCurrentLeaf) {
+    logger.warn('Repairing invalid conversation current leaf during chat page render', {
+      requestId: req.requestId,
+      userId: req.session?.user?.id,
+      conversationId: conversation.id,
+      previousCurrentMessageId: conversation.current_message_id || null,
+      repairedCurrentMessageId: activeLeafId,
+    });
+    await setConversationCurrentMessage(conversation.id, activeLeafId);
+    conversation.current_message_id = activeLeafId;
+  }
 
   if (
     options.persistLeaf &&

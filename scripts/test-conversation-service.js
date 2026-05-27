@@ -17,6 +17,9 @@ const {
   fetchPathMessages,
   buildConversationPathView,
   resolveConversationLeafId,
+  resolveSafeConversationLeafId,
+  repairConversationCurrentMessageIfInvalid,
+  isDisplayableMessageLeaf,
   deleteMessageSafely,
 } = require('../src/services/conversation-service');
 const { buildChatRequestContext, renderChatPage } = require('../src/server-helpers/chat-view');
@@ -176,6 +179,199 @@ async function main() {
       Number(deleteFallbackConversation.current_message_id),
       Number(deleteFirstReplyLeafId),
       'conversation current leaf should switch to sibling branch leaf after deleting current branch'
+    );
+
+    const invalidCurrentConversationId = await createConversation(userId, characterId, {
+      title: 'invalid current leaf conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(invalidCurrentConversationId);
+    const invalidRootId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'user',
+      content: 'invalid current root',
+      promptKind: 'normal',
+    });
+    const invalidReplyId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'character',
+      content: 'invalid current reply',
+      parentMessageId: invalidRootId,
+      promptKind: 'normal',
+    });
+    const validSiblingId = await addMessage({
+      conversationId: invalidCurrentConversationId,
+      senderType: 'character',
+      content: 'valid sibling reply',
+      parentMessageId: invalidRootId,
+      branchFromMessageId: invalidReplyId,
+      promptKind: 'regenerate',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id = ?', [invalidReplyId]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      invalidReplyId,
+      invalidCurrentConversationId,
+    ]);
+
+    assert.equal(
+      await resolveSafeConversationLeafId(invalidCurrentConversationId, invalidReplyId),
+      validSiblingId,
+      'safe leaf resolver should replace deleted candidate with latest active leaf'
+    );
+    assert.equal(
+      await repairConversationCurrentMessageIfInvalid(invalidCurrentConversationId),
+      validSiblingId,
+      'repair should move deleted current leaf to active leaf'
+    );
+    const repairedConversation = await getConversationById(invalidCurrentConversationId, userId);
+    assert.equal(
+      Number(repairedConversation.current_message_id),
+      Number(validSiblingId),
+      'conversation current leaf should be persisted after repair'
+    );
+
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      invalidReplyId,
+      invalidCurrentConversationId,
+    ]);
+    const invalidRenderConversation = await getConversationById(invalidCurrentConversationId, userId);
+    const invalidRenderPayload = await new Promise((resolve, reject) => {
+      const req = {
+        query: {},
+        session: {
+          user: {
+            id: userId,
+            username: 'conversation-service-test',
+            chat_visible_message_count: 8,
+          },
+        },
+        t: (key) => key,
+      };
+      const res = { locals: {} };
+      renderChatPage(req, res, invalidRenderConversation, {
+        getChatModelSelector: async () => ({ options: [] }),
+        renderPage: (_res, view, params) => resolve({ view, params }),
+      }).catch(reject);
+    });
+    assert.equal(
+      invalidRenderPayload.params.view.pathMessages.length,
+      2,
+      'renderChatPage should recover from deleted current leaf and render active path'
+    );
+    assert.equal(
+      Number(invalidRenderPayload.params.view.activeLeafId),
+      Number(validSiblingId),
+      'renderChatPage should use active sibling leaf instead of deleted current leaf'
+    );
+
+    const deletedParentFallbackConversationId = await createConversation(userId, characterId, {
+      title: 'deleted parent fallback conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(deletedParentFallbackConversationId);
+    const fallbackRootId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'user',
+      content: 'fallback root',
+      promptKind: 'normal',
+    });
+    const deletedParentId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'character',
+      content: 'deleted parent',
+      parentMessageId: fallbackRootId,
+      promptKind: 'normal',
+    });
+    const doomedCurrentId = await addMessage({
+      conversationId: deletedParentFallbackConversationId,
+      senderType: 'user',
+      content: 'doomed current',
+      parentMessageId: deletedParentId,
+      promptKind: 'normal',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id = ?', [deletedParentId]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      doomedCurrentId,
+      deletedParentFallbackConversationId,
+    ]);
+    const deletedParentDeleteResult = await deleteMessageSafely(
+      deletedParentFallbackConversationId,
+      doomedCurrentId,
+      userId
+    );
+    assert.equal(
+      Number(deletedParentDeleteResult.fallbackMessageId),
+      Number(fallbackRootId),
+      'delete fallback should skip deleted parent and use active root leaf'
+    );
+    const deletedParentFallbackConversation = await getConversationById(
+      deletedParentFallbackConversationId,
+      userId
+    );
+    assert.equal(
+      Number(deletedParentFallbackConversation.current_message_id),
+      Number(fallbackRootId),
+      'current leaf should not point to deleted parent after deleting current message'
+    );
+    assert.equal(
+      await isDisplayableMessageLeaf(deletedParentFallbackConversationId, doomedCurrentId),
+      false,
+      'active child under a deleted parent should not be considered a displayable leaf'
+    );
+    assert.equal(
+      await resolveSafeConversationLeafId(deletedParentFallbackConversationId, doomedCurrentId),
+      fallbackRootId,
+      'safe leaf resolver should skip active children whose parent chain is deleted'
+    );
+
+    const allBrokenConversationId = await createConversation(userId, characterId, {
+      title: 'all active leaves broken conversation',
+      selectedModelMode: 'standard',
+    });
+    conversationIds.push(allBrokenConversationId);
+    const allBrokenRootId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'user',
+      content: 'all broken root',
+      promptKind: 'normal',
+    });
+    const allBrokenParentId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'character',
+      content: 'all broken parent',
+      parentMessageId: allBrokenRootId,
+      promptKind: 'normal',
+    });
+    const allBrokenLeafId = await addMessage({
+      conversationId: allBrokenConversationId,
+      senderType: 'user',
+      content: 'all broken leaf',
+      parentMessageId: allBrokenParentId,
+      promptKind: 'normal',
+    });
+    await query('UPDATE messages SET deleted_at = NOW() WHERE id IN (?, ?)', [
+      allBrokenRootId,
+      allBrokenParentId,
+    ]);
+    await query('UPDATE conversations SET current_message_id = ? WHERE id = ?', [
+      allBrokenLeafId,
+      allBrokenConversationId,
+    ]);
+    assert.equal(
+      await resolveSafeConversationLeafId(allBrokenConversationId, allBrokenLeafId),
+      null,
+      'safe leaf resolver should return null when every active leaf is undisplayable'
+    );
+    assert.equal(
+      await repairConversationCurrentMessageIfInvalid(allBrokenConversationId),
+      null,
+      'repair should clear current leaf when no displayable active leaf exists'
+    );
+    const allBrokenConversation = await getConversationById(allBrokenConversationId, userId);
+    assert.equal(
+      allBrokenConversation.current_message_id,
+      null,
+      'repair should persist null current leaf when no safe displayable leaf exists'
     );
 
     let oldLeafMessageId = firstReplyMessageId;
