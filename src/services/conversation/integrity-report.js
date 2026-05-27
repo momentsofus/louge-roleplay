@@ -2,7 +2,14 @@
 
 const { query } = require('../../lib/db');
 
+function normalizeLimit(limit) {
+  const value = Number(limit || 100);
+  if (!Number.isFinite(value) || value < 1) return 100;
+  return Math.min(Math.floor(value), 1000);
+}
+
 async function listCurrentLeafProblems({ limit = 100 } = {}) {
+  const safeLimit = normalizeLimit(limit);
   return query(
     `SELECT c.id AS conversation_id,
             c.user_id,
@@ -24,12 +31,12 @@ async function listCurrentLeafProblems({ limit = 100 } = {}) {
       WHERE c.current_message_id IS NOT NULL
         AND (m.id IS NULL OR m.deleted_at IS NOT NULL)
       ORDER BY c.updated_at DESC
-      LIMIT ?`,
-    [Number(limit || 100)]
+      LIMIT ${safeLimit}`
   );
 }
 
 async function listActiveChildDeletedParentProblems({ limit = 100 } = {}) {
+  const safeLimit = normalizeLimit(limit);
   return query(
     `SELECT child.conversation_id,
             COUNT(*) AS count,
@@ -43,8 +50,7 @@ async function listActiveChildDeletedParentProblems({ limit = 100 } = {}) {
         AND parent.deleted_at IS NOT NULL
       GROUP BY child.conversation_id
       ORDER BY count DESC, child.conversation_id ASC
-      LIMIT ?`,
-    [Number(limit || 100)]
+      LIMIT ${safeLimit}`
   );
 }
 

@@ -15,9 +15,7 @@ async function main() {
   await waitReady();
   const summary = await getConversationIntegritySummary({ limit: 200 });
   console.log(JSON.stringify(summary, null, 2));
-  if (summary.currentLeafProblemCount > 0) {
-    process.exitCode = 1;
-  }
+  process.exit(summary.currentLeafProblemCount > 0 ? 1 : 0);
 }
 
 main().catch((error) => {
