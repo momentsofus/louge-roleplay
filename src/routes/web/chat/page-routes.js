@@ -6,7 +6,6 @@
 function registerChatPageRoutes(app, ctx) {
   const {
     requireAuth,
-    getLatestMessage,
     buildConversationPathView,
     resolveSafeConversationLeafId,
     deleteConversationSafely,
