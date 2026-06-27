@@ -18,6 +18,7 @@ const {
   readProviderErrorBody,
   getProviderModelId,
 } = require('./provider-client-utils');
+const { normalizeBaseUrl } = require('../llm-provider/utils');
 
 const STREAM_DONE_SENTINEL = '[DONE]';
 
@@ -30,7 +31,7 @@ async function callProviderStream(
 ) {
   const startedAt = Date.now();
   const modelId = getProviderModelId(provider, modelMode);
-  const normalizedBaseUrl = String(provider.base_url || '').replace(/\/$/, '');
+  const normalizedBaseUrl = normalizeBaseUrl(provider.base_url || '');
   const timeoutMs = Math.max(1000, Number(provider.timeout_ms || 60000));
   const controller = new AbortController();
   const externalSignal = hooks.signal;
