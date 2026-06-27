@@ -293,6 +293,7 @@ const { registerAuthRoutes } = require('./web/auth-routes');
 const { registerAdminRoutes } = require('./web/admin-routes');
 const { registerCharacterRoutes } = require('./web/character-routes');
 const { registerChatRoutes } = require('./web/chat-routes');
+const { registerV2ReadRoutes } = require('./api/v2-read-routes');
 
 function registerWebRoutes(app) {
   logger.debug('Registering web routes', {
@@ -512,6 +513,8 @@ function registerWebRoutes(app) {
   registerAdminRoutes(app, routeContext);
   registerCharacterRoutes(app, routeContext);
   registerChatRoutes(app, routeContext);
+  // 只读 JSON API（v2）：供 Next 前端 SPA 消费，仅 GET，复用既有 service。
+  registerV2ReadRoutes(app, routeContext);
 }
 
 module.exports = { registerWebRoutes };
