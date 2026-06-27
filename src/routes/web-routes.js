@@ -295,6 +295,7 @@ const { registerCharacterRoutes } = require('./web/character-routes');
 const { registerChatRoutes } = require('./web/chat-routes');
 const { registerV2ReadRoutes } = require('./api/v2-read-routes');
 const { registerV2AuthRoutes } = require('./api/v2-auth-routes');
+const { registerV2UserRoutes } = require('./api/v2-user-routes');
 
 function registerWebRoutes(app) {
   logger.debug('Registering web routes', {
@@ -518,6 +519,8 @@ function registerWebRoutes(app) {
   registerV2ReadRoutes(app, routeContext);
   // 认证写接口 JSON 版（v2）：登录/注册/登出/CSRF，复用既有 service 与限流，不破坏旧表单路由。
   registerV2AuthRoutes(app, routeContext);
+  // 用户工作区写接口 + 缺失读接口 JSON 版（v2）：资料/会话批量/角色/站内信/工单，复用既有 service。
+  registerV2UserRoutes(app, routeContext);
 }
 
 module.exports = { registerWebRoutes };
