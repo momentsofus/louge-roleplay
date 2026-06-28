@@ -296,6 +296,8 @@ const { registerChatRoutes } = require('./web/chat-routes');
 const { registerV2ReadRoutes } = require('./api/v2-read-routes');
 const { registerV2AuthRoutes } = require('./api/v2-auth-routes');
 const { registerV2UserRoutes } = require('./api/v2-user-routes');
+const { registerV2AdminRoutes } = require('./api/v2-admin-routes');
+const { registerV2ChatRoutes } = require('./api/v2-chat-routes');
 
 function registerWebRoutes(app) {
   logger.debug('Registering web routes', {
@@ -521,6 +523,11 @@ function registerWebRoutes(app) {
   registerV2AuthRoutes(app, routeContext);
   // 用户工作区写接口 + 缺失读接口 JSON 版（v2）：资料/会话批量/角色/站内信/工单，复用既有 service。
   registerV2UserRoutes(app, routeContext);
+  // 管理后台 JSON 版（v2）：用户/角色卡/会话审计/套餐/模型/供应商/提示词/字体/站内信/通知/工单/日志，
+  // 全部走 requireAdminJson（401/403 JSON，不 302），复用既有 admin service 层。
+  registerV2AdminRoutes(app, routeContext);
+  // 聊天读取态 JSON 版（v2）：会话渲染数据 + 增量历史，复用聊天页同款 service；流式仍走旧 /chat/* 路由。
+  registerV2ChatRoutes(app, routeContext);
 }
 
 module.exports = { registerWebRoutes };
