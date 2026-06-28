@@ -7,6 +7,10 @@
  */
 
 const { apiOk, apiError } = require('../../server-helpers/view-models');
+const {
+  toApiUser,
+  toApiConversation,
+} = require('../../server-helpers/v2-view-mappers');
 
 /**
  * JSON 版鉴权中间件：缺失 session 时返回 401 JSON（不 302）。
@@ -49,25 +53,13 @@ function registerV2ReadRoutes(app, ctx) {
   } = ctx;
 
   // GET /api/v2/me —— 当前登录用户信息；未登录返回 user:null（200，不 302）。
+  // 输出 camelCase（对齐前端 src/lib/types.ts User），信封 { ok, data:{ user } } 不变。
   app.get('/api/v2/me', (req, res) => {
     const sessionUser = req.session?.user;
     if (!sessionUser?.id) {
       return res.json(apiOk({ user: null }));
     }
-    return res.json(
-      apiOk({
-        user: {
-          id: sessionUser.id,
-          username: sessionUser.username || null,
-          role: sessionUser.role || 'user',
-          status: sessionUser.status || 'active',
-          show_nsfw: Number(sessionUser.show_nsfw || 0),
-          reply_length_preference: sessionUser.reply_length_preference ?? null,
-          chat_visible_message_count: sessionUser.chat_visible_message_count ?? null,
-          chat_font_id: sessionUser.chat_font_id ?? null,
-        },
-      })
-    );
+    return res.json(apiOk({ user: toApiUser(sessionUser) }));
   });
 
   // GET /api/v2/characters/public —— 公开角色列表（query: q, sort, tags, tagMode, lang, page, pageSize）。
@@ -154,14 +146,56 @@ function registerV2ReadRoutes(app, ctx) {
         accounts: Array.isArray(quota?.accounts) ? quota.accounts : [],
         models: Array.isArray(quota?.models) ? quota.models : [],
       };
+      // 对齐前端 DashboardData（workspace-types.ts）：user(camelCase) + plan + stats + quotas + recentConversations。
+      // 同时保留原始 characters/conversations/subscription/quota/entitlements 字段，避免破坏其它潜在消费方。
+      const planName = subscription?.plan_name || subscription?.plan_code || null;
+      const conversationList = Array.isArray(conversations) ? conversations : [];
+      const characterList = Array.isArray(characters) ? characters : [];
+      const stats = {
+        characters: characterList.length,
+        conversations: conversationList.length,
+        messages: conversationList.reduce(
+          (sum, c) => sum + Number(c.message_count || 0),
+          0
+        ),
+        publicCharacters: characterList.filter(
+          (c) => String(c.visibility || '') === 'public'
+        ).length,
+        unreadMessages: Number(unreadSiteMessages || 0),
+      };
+      const quotas = [];
+      if (quota?.subscription) {
+        const sub = quota.subscription;
+        const reqQuota = Number(sub.request_quota || 0);
+        const tokQuota = Number(sub.token_quota || 0);
+        if (reqQuota > 0) {
+          quotas.push({
+            key: 'requests',
+            used: Number(quota.usage?.usedRequests || 0),
+            limit: reqQuota,
+            unit: 'requests',
+            resetAt: sub.quota_period || null,
+          });
+        }
+        if (tokQuota > 0) {
+          quotas.push({
+            key: 'tokens',
+            used: Number(quota.usage?.usedTokens || 0),
+            limit: tokQuota,
+            unit: 'tokens',
+            resetAt: sub.quota_period || null,
+          });
+        }
+      }
+      const recentConversations = conversationList.slice(0, 5).map(toApiConversation);
       return res.json(
         apiOk({
-          user: {
-            id: user.id,
-            username: user.username,
-            role: user.role || 'user',
-            status: user.status || 'active',
-          },
+          user: toApiUser(user),
+          plan: planName,
+          stats,
+          quotas,
+          recentConversations,
+          // 兼容字段（原始 service 输出，snake_case），保留以防其它调用方依赖。
           characters,
           conversations,
           subscription,
@@ -175,13 +209,22 @@ function registerV2ReadRoutes(app, ctx) {
     }
   });
 
-  // GET /api/v2/conversations —— 当前用户会话列表（需登录）。
+  // GET /api/v2/conversations —— 当前用户会话列表（需登录）。输出 camelCase，接 state/q 过滤。
   app.get('/api/v2/conversations', requireAuthJson, async (req, res, next) => {
     try {
       const { pageSize } = parsePageParams(req.query);
-      const conversations = await listUserConversations(req.session.user.id, {
+      // 前端 state：active/archived/deleted/all；缺省视为 available（除 deleted 外全部）。
+      const rawState = String(req.query.state || '').trim();
+      const status = ['active', 'archived', 'deleted', 'all'].includes(rawState)
+        ? rawState
+        : 'available';
+      const search = String(req.query.q || req.query.search || '').trim();
+      const rows = await listUserConversations(req.session.user.id, {
         limit: pageSize,
+        status,
+        search,
       });
+      const conversations = (Array.isArray(rows) ? rows : []).map(toApiConversation);
       return res.json(apiOk({ conversations }));
     } catch (error) {
       return next(error);

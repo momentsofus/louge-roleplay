@@ -16,6 +16,14 @@
 const { apiOk, apiError } = require('../../server-helpers/view-models');
 const { requireAuthJson } = require('./v2-read-routes');
 const { profileUpdateRateLimit } = require('../../middleware/request-rate-limits');
+const {
+  toProfileUser,
+  toFontOptions,
+  toApiCharacters,
+  toApiSupportTicket,
+  toApiSupportTickets,
+  toApiSupportMessages,
+} = require('../../server-helpers/v2-view-mappers');
 
 /**
  * 安全解析路径 ID 参数：失败返回 null（由调用方回 400 JSON），避免抛错走 HTML 错误页。
@@ -30,27 +38,10 @@ function safeParseId(parseIdParam, value, fieldLabel) {
 
 /**
  * 把当前 session.user 的偏好同步进数据库行后的安全资料视图（不含 password_hash 等敏感字段）。
+ * 输出 camelCase，对齐前端 ProfileData.user（workspace-types.ts / types.ts User）。
  */
-function toProfileView(user) {
-  if (!user) return null;
-  return {
-    id: user.id,
-    publicId: user.public_id || null,
-    username: user.username || null,
-    nickname: user.nickname || null,
-    email: user.email || null,
-    phone: user.phone || null,
-    country_type: user.country_type || null,
-    email_verified: Number(user.email_verified || 0),
-    phone_verified: Number(user.phone_verified || 0),
-    role: user.role || 'user',
-    status: user.status || 'active',
-    show_nsfw: Number(user.show_nsfw || 0),
-    reply_length_preference: user.reply_length_preference ?? 'medium',
-    chat_visible_message_count: Number(user.chat_visible_message_count || 8) || 8,
-    chat_font_id: user.chat_font_id ?? null,
-    created_at: user.created_at || null,
-  };
+function toProfileView(user, plan) {
+  return toProfileUser(user, { plan });
 }
 
 function normalizeConversationIds(value) {
@@ -89,6 +80,7 @@ function registerV2UserRoutes(app, ctx) {
     verifyPassword,
     hashPassword,
     listActiveFonts,
+    getActiveSubscriptionForUser,
     // 会话
     bulkSoftDeleteUserConversations,
     bulkArchiveUserConversations,
@@ -129,21 +121,35 @@ function registerV2UserRoutes(app, ctx) {
   const canShowNsfw = (req) =>
     Boolean(req.session?.user?.id && Number(req.session.user.show_nsfw || 0) === 1);
 
+  /**
+   * 组装 GET/POST /api/v2/profile 的统一响应：user(camelCase,含 plan) + fontOptions。
+   * plan 取自当前有效订阅（plan_name 优先，回退 plan_code）。
+   */
+  async function buildProfileData(userId) {
+    const [user, fonts, subscription] = await Promise.all([
+      findUserById(userId),
+      listActiveFonts ? listActiveFonts() : Promise.resolve([]),
+      getActiveSubscriptionForUser
+        ? getActiveSubscriptionForUser(userId).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    if (!user) return null;
+    const plan = subscription?.plan_name || subscription?.plan_code || null;
+    return { user: toProfileView(user, plan), fontOptions: toFontOptions(fonts) };
+  }
+
   // ---------------------------------------------------------------------------
   // 资料 Profile
   // ---------------------------------------------------------------------------
 
-  // GET /api/v2/profile —— 当前用户资料（账号/联系方式/偏好/字体）。复用 user-service.findUserById。
+  // GET /api/v2/profile —— 当前用户资料（账号/联系方式/偏好/套餐/字体选项）。输出 camelCase + fontOptions。
   app.get('/api/v2/profile', requireAuthJson, async (req, res, next) => {
     try {
-      const [user, fonts] = await Promise.all([
-        findUserById(req.session.user.id),
-        listActiveFonts ? listActiveFonts() : Promise.resolve([]),
-      ]);
-      if (!user) {
+      const data = await buildProfileData(req.session.user.id);
+      if (!data) {
         return res.status(401).json(apiError('用户不存在或会话失效', 'UNAUTHORIZED'));
       }
-      return res.json(apiOk({ user: toProfileView(user), fonts }));
+      return res.json(apiOk(data));
     } catch (error) {
       return next(error);
     }
@@ -176,16 +182,14 @@ function registerV2UserRoutes(app, ctx) {
         }
         await updateUsername(userId, username);
         req.session.user.username = username;
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       if (action === 'privacy') {
         const showNsfw = String(req.body.showNsfw || '').trim() === '1';
         await updateUserNsfwPreference(userId, showNsfw);
         req.session.user.show_nsfw = showNsfw ? 1 : 0;
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       if (action === 'replyLength') {
@@ -195,8 +199,7 @@ function registerV2UserRoutes(app, ctx) {
         }
         await updateUserReplyLengthPreference(userId, preference);
         req.session.user.reply_length_preference = preference;
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       if (action === 'chatDisplay') {
@@ -208,16 +211,14 @@ function registerV2UserRoutes(app, ctx) {
         }
         await updateUserChatVisibleMessageCount(userId, count);
         req.session.user.chat_visible_message_count = Math.max(4, Math.min(80, count));
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       if (action === 'chatFont') {
         const fontId = Number.parseInt(String(req.body.chatFontId || '0'), 10) || null;
         await updateUserChatFontPreference(userId, fontId);
         req.session.user.chat_font_id = fontId || null;
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       if (action === 'password') {
@@ -247,8 +248,7 @@ function registerV2UserRoutes(app, ctx) {
         }
         const passwordHash = await hashPassword(newPassword);
         await updatePasswordHash(userId, passwordHash);
-        const refreshed = await findUserById(userId);
-        return res.json(apiOk({ user: toProfileView(refreshed) }));
+        return res.json(apiOk(await buildProfileData(userId)));
       }
 
       return res
@@ -291,11 +291,11 @@ function registerV2UserRoutes(app, ctx) {
   // 角色（我的角色 / 增删改 / 点赞 / 评论）
   // ---------------------------------------------------------------------------
 
-  // GET /api/v2/characters/mine —— 当前用户创建的角色列表。复用 listUserCharacters。
+  // GET /api/v2/characters/mine —— 当前用户创建的角色列表。复用 listUserCharacters。输出 camelCase。
   app.get('/api/v2/characters/mine', requireAuthJson, async (req, res, next) => {
     try {
-      const characters = await listUserCharacters(req.session.user.id);
-      return res.json(apiOk({ characters }));
+      const rows = await listUserCharacters(req.session.user.id);
+      return res.json(apiOk({ characters: toApiCharacters(rows) }));
     } catch (error) {
       return next(error);
     }
@@ -524,17 +524,17 @@ function registerV2UserRoutes(app, ctx) {
   // 工单 Support
   // ---------------------------------------------------------------------------
 
-  // GET /api/v2/support —— 工单列表。复用 listSupportTicketsForUser。
+  // GET /api/v2/support —— 工单列表。复用 listSupportTicketsForUser。输出 camelCase。
   app.get('/api/v2/support', requireAuthJson, async (req, res, next) => {
     try {
       const tickets = await listSupportTicketsForUser(req.session.user.id, { limit: 120 });
-      return res.json(apiOk({ tickets }));
+      return res.json(apiOk({ tickets: toApiSupportTickets(tickets) }));
     } catch (error) {
       return next(error);
     }
   });
 
-  // GET /api/v2/support/:id —— 工单详情（含消息）。复用 getSupportTicketDetailForUser。
+  // GET /api/v2/support/:id —— 工单详情（含消息）。复用 getSupportTicketDetailForUser。输出 camelCase。
   app.get('/api/v2/support/:id', requireAuthJson, async (req, res, next) => {
     try {
       const ticketId = safeParseId(parseIdParam, req.params.id, '工单 ID');
@@ -545,25 +545,30 @@ function registerV2UserRoutes(app, ctx) {
       if (!detail) {
         return res.status(404).json(apiError('工单不存在或无权访问。', 'SUPPORT_TICKET_NOT_FOUND'));
       }
-      return res.json(apiOk(detail));
+      return res.json(
+        apiOk({
+          ticket: toApiSupportTicket(detail.ticket),
+          messages: toApiSupportMessages(detail.messages),
+        })
+      );
     } catch (error) {
       return next(error);
     }
   });
 
-  // POST /api/v2/support —— 建单。复用 createSupportTicket。
+  // POST /api/v2/support —— 建单。复用 createSupportTicket。输出 camelCase。
   app.post('/api/v2/support', requireAuthJson, async (req, res, next) => {
     try {
       const ticket = await createSupportTicket(req.session.user.id, req.body, {
         currentUrl: req.get('referer') || '',
       });
-      return res.json(apiOk({ ticket }));
+      return res.json(apiOk({ ticket: toApiSupportTicket(ticket) }));
     } catch (error) {
       return handleSupportError(error, res, next);
     }
   });
 
-  // POST /api/v2/support/:id/reply —— 追加回复。复用 addUserSupportTicketMessage。
+  // POST /api/v2/support/:id/reply —— 追加回复。复用 addUserSupportTicketMessage。输出 camelCase。
   app.post('/api/v2/support/:id/reply', requireAuthJson, async (req, res, next) => {
     try {
       const ticketId = safeParseId(parseIdParam, req.params.id, '工单 ID');
@@ -575,7 +580,7 @@ function registerV2UserRoutes(app, ctx) {
         ticketId,
         req.body.body
       );
-      return res.json(apiOk({ ticket }));
+      return res.json(apiOk({ ticket: toApiSupportTicket(ticket) }));
     } catch (error) {
       return handleSupportError(error, res, next);
     }
@@ -589,7 +594,7 @@ function registerV2UserRoutes(app, ctx) {
         return res.status(400).json(apiError('工单 ID 不合法。', 'INVALID_TICKET_ID'));
       }
       const ticket = await closeSupportTicketByUser(req.session.user.id, ticketId, req.body);
-      return res.json(apiOk({ ticket }));
+      return res.json(apiOk({ ticket: toApiSupportTicket(ticket) }));
     } catch (error) {
       return handleSupportError(error, res, next);
     }
