@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-06-27
+
+### Changed
+
+- 规范 LLM Provider base URL：统一去除结尾多余斜杠并剥离末尾 `/v1`，避免不同后台填写习惯导致请求地址拼接出 `/v1/v1` 或多斜杠。
+- 后台用户详情页拆分后的 partial 改为显式传入局部变量，修复变量作用域丢失导致的渲染缺失风险。
+
+### Added
+
+- 新增 `scripts/test-llm-provider-utils.js`，覆盖 `normalizeBaseUrl` 的尾斜杠/`v1` 归一化用例。
+- 记录“重构前基线”节点，作为 Next.js 重构起点的版本锚点。
+
 ## [1.6.2] - 2026-05-21
 
 ### Added

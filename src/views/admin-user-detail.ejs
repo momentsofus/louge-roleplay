@@ -18,9 +18,9 @@
   const getColor = (attr, fallback) => typeof locals[attr] === 'function' ? locals[attr] : (value) => fallback || value;
 %>
 <div class="admin-shell">
-  <%- include('partials/admin-user-detail/section-1') %>
-  <%- include('partials/admin-user-detail/section-2') %>
-  <%- include('partials/admin-user-detail/section-3') %>
-  <%- include('partials/admin-user-detail/section-4') %>
-  <%- include('partials/admin-user-detail/section-5') %>
+  <%- include('partials/admin-user-detail/section-1', { detailUser, instances, accounts }) %>
+  <%- include('partials/admin-user-detail/section-2', { detailUser, planList, baseInstance }) %>
+  <%- include('partials/admin-user-detail/section-3', { detailUser, planList, addonInstances }) %>
+  <%- include('partials/admin-user-detail/section-4', { accounts }) %>
+  <%- include('partials/admin-user-detail/section-5', { ledger }) %>
 </div>

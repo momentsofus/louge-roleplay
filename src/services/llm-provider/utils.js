@@ -14,7 +14,8 @@ function maskApiKey(apiKey = '') {
 function normalizeBaseUrl(baseUrl = '') {
   return String(baseUrl || '')
     .trim()
-    .replace(/\/$/, '');
+    .replace(/\/+$/, '')
+    .replace(/\/v1$/i, '');
 }
 
 function pickDefaultModel(models = []) {
