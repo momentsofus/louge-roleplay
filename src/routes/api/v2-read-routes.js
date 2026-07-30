@@ -48,6 +48,7 @@ function registerV2ReadRoutes(app, ctx) {
     getUserQuotaSnapshot,
     listInboxMessagesForUser,
     getUnreadSiteMessageCount,
+    getUnreadSupportTicketCountForUser,
     parseIdParam,
     logger,
   } = ctx;
@@ -133,13 +134,16 @@ function registerV2ReadRoutes(app, ctx) {
       if (!user) {
         return res.status(401).json(apiError('用户不存在或会话失效', 'UNAUTHORIZED'));
       }
-      const [characters, conversations, subscription, quota, unreadSiteMessages] =
+      const [characters, conversations, subscription, quota, unreadSiteMessages, unreadSupportTickets] =
         await Promise.all([
           listUserCharacters(userId),
           listUserConversations(userId),
           getActiveSubscriptionForUser(userId),
           getUserQuotaSnapshot(userId),
           getUnreadSiteMessageCount ? getUnreadSiteMessageCount(userId) : Promise.resolve(0),
+          getUnreadSupportTicketCountForUser
+            ? getUnreadSupportTicketCountForUser(userId)
+            : Promise.resolve(0),
         ]);
       const entitlements = {
         instances: Array.isArray(quota?.activeInstances) ? quota.activeInstances : [],
@@ -161,7 +165,9 @@ function registerV2ReadRoutes(app, ctx) {
         publicCharacters: characterList.filter(
           (c) => String(c.visibility || '') === 'public'
         ).length,
+        openTickets: Number(unreadSupportTickets || 0),
         unreadMessages: Number(unreadSiteMessages || 0),
+        unreadSupportTickets: Number(unreadSupportTickets || 0),
       };
       const quotas = [];
       if (quota?.subscription) {
@@ -202,6 +208,7 @@ function registerV2ReadRoutes(app, ctx) {
           quota,
           entitlements,
           unreadSiteMessages,
+          unreadSupportTickets,
         })
       );
     } catch (error) {
